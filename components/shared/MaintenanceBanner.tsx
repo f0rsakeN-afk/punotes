@@ -1,28 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { AlertTriangle, X } from "lucide-react";
 
-function CloseIcon(props: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M18 6l-12 12" />
-      <path d="M6 6l12 12" />
-    </svg>
-  );
-}
+import { Container } from "./Container";
 
 const STORAGE_KEY = "punotes_maintenance_banner_dismissed";
 
@@ -51,24 +33,30 @@ export function MaintenanceBanner() {
   if (!mounted || !bannerOpen) return null;
 
   return (
-    <div className="relative bg-destructive/10 border-b border-destructive/20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 pr-10 flex items-center justify-center gap-2 text-sm">
-        <span className="text-destructive font-medium">
-          ⚠️ This site is no longer actively maintained.
+    <div className="relative border-b border-warning/25 bg-warning/10">
+      <Container className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 py-2 pr-12 text-center text-xs sm:text-sm">
+        <span className="inline-flex items-center gap-1.5 font-medium text-warning">
+          <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
+          This site is no longer actively maintained.
         </span>
         <span className="text-muted-foreground">
-          Want to keep it alive? Help by uploading notes at{" "}
+          Help keep it alive by{" "}
+          <Link
+            href="/share"
+            className="font-medium text-foreground underline underline-offset-2 transition-colors hover:text-primary"
+          >
+            uploading notes
+          </Link>
+          .
         </span>
-        <Link href="/share" className="text-foreground hover:text-primary underline underline-offset-2 font-medium">
-          /share
-        </Link>
-      </div>
+      </Container>
       <button
+        type="button"
         aria-label="Dismiss announcement"
-        className="absolute right-2 top-1/2 -translate-y-1/2 p-1 cursor-pointer text-muted-foreground hover:text-foreground transition-colors rounded-md hover:bg-muted"
         onClick={() => setBannerOpen(false)}
+        className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
       >
-        <CloseIcon className="h-4 w-4" />
+        <X className="size-4" />
       </button>
     </div>
   );

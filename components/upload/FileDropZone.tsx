@@ -118,7 +118,7 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           className={cn(
-            "relative border-2 border-dashed rounded-xl p-8 text-center transition-all cursor-pointer",
+            "relative cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-all has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40",
             isDragging
               ? "border-primary bg-primary/5"
               : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50",
@@ -132,7 +132,7 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
             aria-describedby="file-hint"
             accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             onChange={handleInputChange}
-            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            className="absolute inset-0 h-full w-full cursor-pointer opacity-0 outline-none"
           />
           <Upload
             className={cn(
@@ -148,12 +148,12 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
           </p>
         </div>
       ) : (
-        <div className="border rounded-xl p-4 space-y-3">
+        <div className="space-y-3 rounded-xl border border-border/70 p-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-              <File className="w-5 h-5 text-primary" />
+            <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10">
+              <File className="size-5 text-primary" />
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-medium truncate">{file.name}</p>
               <p className="text-xs text-muted-foreground">{formatSize(file.size)}</p>
             </div>
@@ -165,7 +165,7 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
               aria-label="Remove selected file"
               className="shrink-0"
             >
-              <X className="w-4 h-4" />
+              <X className="size-4" />
             </Button>
           </div>
 
@@ -177,30 +177,30 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <Loader2 className="w-3 h-3 animate-spin" />
+              <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                <Loader2 className="size-3 animate-spin" />
                 Uploading... {Math.round(progress)}%
               </p>
             </div>
           )}
 
           {mutation.isSuccess && (
-            <div className="flex items-center gap-1 text-sm text-green-600 dark:text-green-400">
-              <CheckCircle2 className="w-4 h-4" />
+            <div className="flex items-center gap-1 text-sm text-success">
+              <CheckCircle2 className="size-4" />
               Uploaded successfully
             </div>
           )}
 
           {uploadError && (
             <div className="flex items-center gap-1 text-sm text-destructive">
-              <AlertCircle className="w-4 h-4" />
+              <AlertCircle className="size-4" />
               {uploadError}
             </div>
           )}
 
           {!mutation.isPending && !mutation.isSuccess && (
             <Button onClick={handleUpload} className="w-full">
-              <Upload data-icon="inline-start" className="w-4 h-4 mr-2" />
+              <Upload data-icon="inline-start" className="mr-2 size-4" />
               Upload File
             </Button>
           )}

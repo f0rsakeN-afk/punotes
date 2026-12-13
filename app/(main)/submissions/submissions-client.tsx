@@ -3,8 +3,8 @@
 import { FileText, BookOpen, ScrollText, Clock, CheckCircle, XCircle, ExternalLink } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { EmptyState } from "@/components/shared/EmptyState";
 
 interface Submission {
   id: string;
@@ -63,46 +63,39 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
       </div>
 
       {submissions.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-muted mb-4">
-              <FileText className="w-6 h-6 text-muted-foreground" />
-            </div>
-            <h3 className="text-lg font-medium mb-2">No submissions yet</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              Share your study materials by submitting a Google Drive link
-            </p>
-            <Button asChild>
-              <a href="/share">Share Resources</a>
-            </Button>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={<FileText className="size-6" />}
+          title="No submissions yet"
+          description="Share your study materials by submitting a Google Drive link."
+          actionLabel="Share Resources"
+          actionHref="/share"
+        />
       ) : (
-        <div className="space-y-4">
+        <div className="space-y-3">
           {submissions.map((submission) => {
             const Icon = typeIcons[submission.type];
             const status = statusConfig[submission.status];
             const StatusIcon = status.icon;
 
             return (
-              <Card key={submission.id}>
-                <CardContent className="p-4 sm:p-6">
+              <Card key={submission.id} className="transition-shadow hover:shadow-sm">
+                <CardContent className="p-4 sm:p-5">
                   <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                      <Icon className="w-5 h-5 text-primary" />
+                    <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                      <Icon className="size-5" />
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-start justify-between gap-3 mb-2">
-                        <div>
-                          <h3 className="font-medium text-foreground line-clamp-1">
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-2 flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="truncate font-heading font-medium text-foreground">
                             {submission.title}
                           </h3>
-                          <p className="text-sm text-muted-foreground mt-0.5">
+                          <p className="mt-0.5 text-sm text-muted-foreground">
                             {submission.branch} · Semester {submission.semester}
                           </p>
                         </div>
-                        <Badge variant={status.variant} className="shrink-0">
-                          <StatusIcon className="w-3 h-3 mr-1" />
+                        <Badge variant={status.variant} className="shrink-0 gap-1">
+                          <StatusIcon className="size-3" />
                           {status.label}
                         </Badge>
                       </div>
@@ -112,7 +105,7 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
                         </p>
                       )}
                       {submission.adminNotes && (
-                        <div className="mb-3 p-3 rounded-lg bg-muted/50 text-sm">
+                        <div className="mb-3 rounded-lg border border-border/70 bg-muted/40 p-3 text-sm">
                           <span className="font-medium">Admin note: </span>
                           <span className="text-muted-foreground">{submission.adminNotes}</span>
                         </div>
@@ -129,10 +122,10 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
                           href={submission.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                          className="inline-flex items-center gap-1 rounded-sm text-sm text-primary outline-none transition-colors hover:underline focus-visible:ring-3 focus-visible:ring-ring/40"
                         >
                           View Link
-                          <ExternalLink className="w-3 h-3" />
+                          <ExternalLink className="size-3.5" />
                         </a>
                       </div>
                     </div>

@@ -62,40 +62,32 @@ export function InstallPrompt() {
   }
 
   return (
-    <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-0 right-0 z-50 p-3 sm:p-4 pointer-events-none">
-      <div className="max-w-lg mx-auto bg-popover border border-border rounded-2xl p-4 shadow-2xl pointer-events-auto animate-in slide-in-from-bottom-4 duration-300">
+    <div className="pointer-events-none fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-0 right-0 z-50 p-3 sm:p-4">
+      <div className="pointer-events-auto mx-auto max-w-lg rounded-xl border border-border/70 bg-popover p-4 shadow-lg animate-in slide-in-from-bottom-4">
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-            <Download className="w-5 h-5 text-primary" />
+          <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+            <Download className="size-5" />
           </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="text-sm font-semibold text-popover-foreground mb-1">Install PuNotes</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
+          <div className="min-w-0 flex-1">
+            <h3 className="font-heading text-sm font-semibold text-popover-foreground">Install PuNotes</h3>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
               Add to your home screen for quick access and offline reading.
             </p>
           </div>
           <button
+            type="button"
             onClick={handleDismiss}
             aria-label="Dismiss install prompt"
-            className="text-muted-foreground hover:text-foreground transition-colors p-1 -mt-1 -mr-1"
+            className="-mr-1 -mt-1 grid size-7 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
           >
-            <X data-icon="inline-start" className="w-4 h-4" />
+            <X className="size-4" />
           </button>
         </div>
-        <div className="flex gap-2 mt-3">
-          <Button
-            onClick={handleInstall}
-            size="sm"
-            className="flex-1 h-9 text-xs font-medium"
-          >
+        <div className="mt-3 flex gap-2">
+          <Button onClick={handleInstall} size="sm" className="flex-1">
             Install
           </Button>
-          <Button
-            onClick={handleDismiss}
-            variant="ghost"
-            size="sm"
-            className="h-9 text-xs"
-          >
+          <Button onClick={handleDismiss} variant="ghost" size="sm">
             Not now
           </Button>
         </div>

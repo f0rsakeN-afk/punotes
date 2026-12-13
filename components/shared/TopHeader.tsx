@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import ThemeToggle from "./ThemeToggler";
+import { Container } from "./Container";
 import { cn } from "@/lib/utils";
 import { SearchDialog } from "@/components/common/SearchDialog";
 
@@ -81,21 +82,24 @@ export function TopHeader({
           : "border-border/40 bg-background/90"
       )}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14">
+      <Container>
+        <div className="flex items-center justify-between h-16">
 
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
+          <Link
+            href="/"
+            className="group flex shrink-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+          >
             <Image
               src="/logo.webp"
               width={28}
               height={28}
-              alt="PuNotes"
+              alt=""
               priority
               sizes="28px"
-              className="dark:invert transition-transform duration-200 group-hover:scale-105"
+              className="transition-transform duration-200 group-hover:scale-105"
             />
-            <span className="font-semibold text-base tracking-tight text-foreground hidden sm:inline">
+            <span className="font-heading text-sm font-semibold tracking-tight text-foreground sm:text-base">
               PuNotes
             </span>
           </Link>
@@ -112,7 +116,7 @@ export function TopHeader({
                   key={item.name}
                   href={item.route}
                   className={cn(
-                    "relative px-3 py-1.5 rounded-md text-sm font-medium transition-colors duration-150",
+                    "relative px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
                     active
                       ? "text-foreground bg-muted"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
@@ -125,18 +129,19 @@ export function TopHeader({
           </nav>
 
           {/* Right actions */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             {/* Global search */}
             <SearchDialog>
               <Button
                 variant="ghost"
-                size="icon"
+                size="sm"
                 aria-label="Search notes, syllabus and past questions"
-                className="w-9 h-9 text-muted-foreground hover:text-foreground relative"
+                className="h-9 gap-2 px-2.5 text-muted-foreground hover:text-foreground"
                 title="Search (Cmd+K)"
               >
-                <Search data-icon="inline-start" className="w-4 h-4" />
-                <kbd className="absolute -bottom-0.5 right-0 text-[10px] font-mono text-muted-foreground hidden sm:inline">
+                <Search className="size-4" />
+                <span className="hidden xl:inline text-xs font-medium">Search</span>
+                <kbd className="hidden xl:inline rounded border border-border bg-muted px-1 font-mono text-[10px] leading-4 text-muted-foreground">
                   ⌘K
                 </kbd>
               </Button>
@@ -145,9 +150,9 @@ export function TopHeader({
             <ThemeToggle />
 
             {/* Feedback shortcut — desktop only */}
-            <Button variant="ghost" size="icon" aria-label="Give feedback" className="w-9 h-9 text-muted-foreground hover:text-foreground hidden lg:flex" asChild>
+            <Button variant="ghost" size="icon" aria-label="Give feedback" className="text-muted-foreground hover:text-foreground max-lg:hidden" asChild>
               <Link href="/feedback" aria-label="Give feedback">
-                <MessageSquare data-icon="inline-start" className="w-4 h-4" />
+                <MessageSquare data-icon="inline-start" className="size-4" />
               </Link>
             </Button>
 
@@ -155,8 +160,8 @@ export function TopHeader({
             {displayUser ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button aria-label="Account menu" className="rounded-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ring-offset-background">
-                    <Avatar className="w-9 h-9 border border-border/60 transition-opacity hover:opacity-80">
+                  <button aria-label="Account menu" className="cursor-pointer rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
+                    <Avatar className="size-9 border border-border/60 transition-opacity hover:opacity-80">
                       <AvatarImage src={displayUser.profileImageUrl ?? ""} alt={displayUser.displayName ?? displayUser.primaryEmail ?? "User avatar"} />
                       <AvatarFallback className="bg-muted text-xs font-semibold">
                         {initials}
@@ -164,7 +169,7 @@ export function TopHeader({
                     </Avatar>
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel className="font-normal py-2">
                     <p className="text-sm font-semibold truncate">
                       {displayUser.displayName ?? "Account"}
@@ -176,19 +181,19 @@ export function TopHeader({
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href="/favorites" className="cursor-pointer">
-                      <Star data-icon="inline-start" className="w-4 h-4 mr-2" />
+                      <Star data-icon="inline-start" className="size-4 mr-2" />
                       My Favorites
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/submissions" className="cursor-pointer">
-                      <FileText data-icon="inline-start" className="w-4 h-4 mr-2" />
+                      <FileText data-icon="inline-start" className="size-4 mr-2" />
                       My Submissions
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/feedback" className="cursor-pointer">
-                      <MessageSquare data-icon="inline-start" className="w-4 h-4 mr-2" />
+                      <MessageSquare data-icon="inline-start" className="size-4 mr-2" />
                       Feedback
                     </Link>
                   </DropdownMenuItem>
@@ -198,13 +203,13 @@ export function TopHeader({
                       <DropdownMenuLabel className="text-xs text-muted-foreground">Admin</DropdownMenuLabel>
                       <DropdownMenuItem asChild>
                         <Link href="/admin/public-links" className="cursor-pointer">
-                          <Shield data-icon="inline-start" className="w-4 h-4 mr-2" />
+                          <Shield data-icon="inline-start" className="size-4 mr-2" />
                           Review Links
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
                         <Link href="/admin/audit-logs" className="cursor-pointer">
-                          <Shield data-icon="inline-start" className="w-4 h-4 mr-2" />
+                          <Shield data-icon="inline-start" className="size-4 mr-2" />
                           Audit Logs
                         </Link>
                       </DropdownMenuItem>
@@ -212,18 +217,18 @@ export function TopHeader({
                   )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
-                    className="text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400 focus:bg-red-50 dark:focus:bg-red-950/20 cursor-pointer"
+                    className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
                     onClick={() => user?.signOut()}
                   >
-                    <LogOut data-icon="inline-start" className="w-4 h-4 mr-2" />
+                    <LogOut data-icon="inline-start" className="size-4 mr-2" />
                     Log out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button size="sm" className="gap-1.5 h-8 px-4 text-xs" asChild>
+              <Button size="sm" className="gap-1.5 px-3.5" asChild>
                 <Link href="/handler/signin">
-                  <LogIn data-icon="inline-start" className="w-3.5 h-3.5" />
+                  <LogIn data-icon="inline-start" className="size-3.5" />
                   Sign in
                 </Link>
               </Button>
@@ -233,24 +238,23 @@ export function TopHeader({
             <div className="lg:hidden">
               <Sheet open={open} onOpenChange={setOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="ghost" size="icon" aria-label="Open menu" className="w-9 h-9">
-                    <Menu data-icon="inline-start" className="w-4 h-4" />
+                  <Button variant="ghost" size="icon" aria-label="Open menu">
+                    <Menu data-icon="inline-start" className="size-4" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-64 p-0" aria-describedby={undefined}>
+                <SheetContent side="right" className="w-72 p-0" aria-describedby={undefined}>
                   <SheetTitle className="sr-only">Navigation menu</SheetTitle>
                   <SheetDescription className="sr-only">Main navigation links</SheetDescription>
                   <div className="flex flex-col h-full">
                     {/* Sheet header */}
-                    <div className="flex items-center gap-2.5 px-5 py-4 border-b border-border/50">
+                    <div className="flex items-center gap-2.5 px-5 py-4 border-b border-border/60">
                       <Image
                         src="/logo.webp"
                         width={24}
                         height={24}
-                        alt="PuNotes"
-                        className="dark:invert"
+                        alt=""
                       />
-                      <span className="font-semibold text-base tracking-tight">PuNotes</span>
+                      <span className="font-heading font-semibold text-base tracking-tight">PuNotes</span>
                     </div>
 
                     {/* Nav links */}
@@ -266,7 +270,7 @@ export function TopHeader({
                             href={item.route}
                             onClick={() => setOpen(false)}
                             className={cn(
-                              "flex items-center px-3 py-2.5 rounded-md text-sm font-medium transition-colors",
+                              "flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
                               active
                                 ? "bg-muted text-foreground"
                                 : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
@@ -279,12 +283,12 @@ export function TopHeader({
                     </nav>
 
                     {/* Sheet footer */}
-                    <div className="mt-auto border-t border-border/50 px-5 py-4">
+                    <div className="mt-auto border-t border-border/60 px-5 py-4">
                       {displayUser ? (
                         <>
                           <div className="flex items-center gap-3">
-                            <Avatar className="w-9 h-9 border border-border/60">
-                      <AvatarImage src={displayUser.profileImageUrl ?? ""} alt={displayUser.displayName ?? displayUser.primaryEmail ?? "User avatar"} />
+                            <Avatar className="size-9 border border-border/60">
+                              <AvatarImage src={displayUser.profileImageUrl ?? ""} alt={displayUser.displayName ?? displayUser.primaryEmail ?? "User avatar"} />
                               <AvatarFallback className="bg-muted text-xs font-semibold">
                                 {initials}
                               </AvatarFallback>
@@ -296,9 +300,9 @@ export function TopHeader({
                           </div>
                           <button
                             onClick={() => { user?.signOut(); setOpen(false); }}
-                            className="mt-3 flex w-full items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors"
+                            className="mt-3 flex w-full items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-destructive transition-colors hover:bg-destructive/10 outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
                           >
-                            <LogOut data-icon="inline-start" className="w-4 h-4" />
+                            <LogOut data-icon="inline-start" className="size-4" />
                             Log out
                           </button>
                         </>
@@ -308,7 +312,7 @@ export function TopHeader({
                               href="/handler/signin"
                               onClick={() => setOpen(false)}
                             >
-                              <LogIn data-icon="inline-start" className="w-4 h-4" />
+                              <LogIn data-icon="inline-start" className="size-4" />
                               Sign in
                             </Link>
                           </Button>
@@ -320,7 +324,7 @@ export function TopHeader({
             </div>
           </div>
         </div>
-      </div>
+      </Container>
     </header>
   );
 }

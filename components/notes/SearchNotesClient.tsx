@@ -77,7 +77,7 @@ export function SearchNotesClient({ initialData }: { initialData: NotesData[] })
             >
               {/* Top row */}
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 shrink-0 w-8 h-8 rounded-lg bg-primary/8 flex items-center justify-center text-primary">
+                <div className="mt-0.5 shrink-0 w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
                   <FileText data-icon="inline-start" className="w-4 h-4" strokeWidth={1.75} />
                 </div>
                 <div className="min-w-0">

@@ -72,7 +72,7 @@ export default function PublicLinksClient({
       <Tabs defaultValue="pending" className="w-full">
         <TabsList className="mb-6">
           <TabsTrigger value="pending" className="gap-2">
-            <Clock className="w-4 h-4" />
+            <Clock className="size-4" />
             Pending
             {pending.length > 0 && (
               <Badge variant="secondary" className="ml-1">
@@ -81,7 +81,7 @@ export default function PublicLinksClient({
             )}
           </TabsTrigger>
           <TabsTrigger value="reviewed" className="gap-2">
-            <CheckCircle className="w-4 h-4" />
+            <CheckCircle className="size-4" />
             Reviewed
           </TabsTrigger>
         </TabsList>
@@ -103,12 +103,12 @@ export default function PublicLinksClient({
                         <div className="flex items-center gap-2 mb-2">
                           {(() => {
                             const Icon = typeIcons[link.type];
-                            return Icon ? <Icon className="w-4 h-4 text-primary" /> : null;
+                            return Icon ? <Icon className="size-4 text-primary" /> : null;
                           })()}
-                          <h3 className="font-semibold text-foreground truncate">
+                          <h3 className="truncate font-heading font-semibold text-foreground">
                             {link.title}
                           </h3>
-                          <Badge variant="outline" className="text-xs">
+                          <Badge variant="outline">
                             {link.type}
                           </Badge>
                         </div>
@@ -131,29 +131,29 @@ export default function PublicLinksClient({
                           href={link.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+                          className="inline-flex items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
                         >
-                          <ExternalLink className="w-3.5 h-3.5" />
+                          <ExternalLink className="size-3.5" />
                           View Link
                         </a>
                         <Button
                           size="sm"
                           variant="outline"
-                          className="text-green-600 hover:text-green-700 hover:bg-green-50 dark:text-green-400 dark:hover:text-green-300 dark:hover:bg-green-950/30"
+                          className="text-success hover:bg-success/10"
                           onClick={() => handleReview(link.id, "APPROVED")}
                           disabled={processing === link.id}
                         >
-                          <CheckCircle data-icon="inline-start" className="w-4 h-4 mr-1" />
+                          <CheckCircle className="size-4" />
                           Approve
                         </Button>
                         <Button
                           size="sm"
                           variant="outline"
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950/30"
+                          className="text-destructive hover:bg-destructive/10"
                           onClick={() => handleReview(link.id, "REJECTED")}
                           disabled={processing === link.id}
                         >
-                          <XCircle data-icon="inline-start" className="w-4 h-4 mr-1" />
+                          <XCircle className="size-4" />
                           Reject
                         </Button>
                       </div>
@@ -182,9 +182,9 @@ export default function PublicLinksClient({
                         <div className="flex items-center gap-2 mb-2">
                           {(() => {
                             const Icon = typeIcons[link.type];
-                            return Icon ? <Icon className="w-4 h-4 text-primary" /> : null;
+                            return Icon ? <Icon className="size-4 text-primary" /> : null;
                           })()}
-                          <h3 className="font-semibold text-foreground truncate">
+                          <h3 className="truncate font-heading font-semibold text-foreground">
                             {link.title}
                           </h3>
                           <Badge
@@ -206,9 +206,9 @@ export default function PublicLinksClient({
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground shrink-0"
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
                       >
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        <ExternalLink className="size-3.5" />
                         View Link
                       </a>
                     </div>

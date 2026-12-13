@@ -54,7 +54,7 @@ export function KeyboardShortcuts() {
         e.preventDefault();
         const newTheme = theme === "dark" ? "light" : "dark";
         setTheme(newTheme);
-        toast.success(`${newTheme === "dark" ? "🌙" : "☀️"} ${newTheme.charAt(0).toUpperCase() + newTheme.slice(1)} mode`);
+        toast.success(`${newTheme.charAt(0).toUpperCase() + newTheme.slice(1)} mode`);
       }
 
       // 'f' - Go to favorites

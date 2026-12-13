@@ -40,11 +40,11 @@ interface AuditLog {
 }
 
 const actionColors: Record<string, string> = {
-  ROLE_CHANGE: "bg-blue-100 text-blue-800",
-  USER_SUSPEND: "bg-yellow-100 text-yellow-800",
-  USER_UNSUSPEND: "bg-green-100 text-green-800",
-  USER_BAN: "bg-red-100 text-red-800",
-  USER_UNBAN: "bg-green-100 text-green-800",
+  ROLE_CHANGE: "bg-info/10 text-info",
+  USER_SUSPEND: "bg-warning/10 text-warning",
+  USER_UNSUSPEND: "bg-success/10 text-success",
+  USER_BAN: "bg-destructive/10 text-destructive",
+  USER_UNBAN: "bg-success/10 text-success",
 };
 
 const actionLabels: Record<string, string> = {
@@ -88,7 +88,7 @@ export function AdminActivity() {
         <Link href="/admin/audit-logs">
           <Button variant="outline" size="sm">
             View All
-            <ArrowRight className="h-4 w-4 ml-2" />
+            <ArrowRight className="size-4 ml-2" />
           </Button>
         </Link>
       </CardHeader>
@@ -110,7 +110,7 @@ export function AdminActivity() {
                 key={log.id}
                 className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-900 transition"
               >
-                <Avatar className="h-8 w-8">
+                <Avatar className="size-8">
                   <AvatarImage src={log.admin.profileImageUrl || undefined} />
                   <AvatarFallback>{log.admin.email[0]}</AvatarFallback>
                 </Avatar>

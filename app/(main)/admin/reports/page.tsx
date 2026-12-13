@@ -25,6 +25,19 @@ import { PageHeader } from "@/components/shared/PageHeader";
 
 type Period = "daily" | "weekly" | "monthly";
 
+function SummaryStat({ label, value }: { label: string; value: number }) {
+  return (
+    <Card>
+      <CardContent className="p-5">
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="mt-1 font-heading text-2xl font-bold tabular-nums text-foreground">
+          {value.toLocaleString()}
+        </p>
+      </CardContent>
+    </Card>
+  );
+}
+
 interface ReportData {
   period: string;
   dateRange: { start: string; end: string };
@@ -162,7 +175,7 @@ export default function ReportsPage() {
                 disabled={loading || !report}
                 className="w-full"
               >
-                <Download data-icon="inline-start" className="h-4 w-4 mr-2" />
+                <Download data-icon="inline-start" className="size-4 mr-2" />
                 Export CSV
               </Button>
             </div>
@@ -172,51 +185,12 @@ export default function ReportsPage() {
 
       {/* Summary Cards */}
       {report && (
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Messages</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{report.summary.totalMessages}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Reactions</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{report.summary.totalReactions}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Visits</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{report.summary.totalVisits}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Active Users</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{report.summary.activeUsers}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">New Users</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{report.summary.newUsers}</div>
-            </CardContent>
-          </Card>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <SummaryStat label="Messages" value={report.summary.totalMessages} />
+          <SummaryStat label="Reactions" value={report.summary.totalReactions} />
+          <SummaryStat label="Visits" value={report.summary.totalVisits} />
+          <SummaryStat label="Active Users" value={report.summary.activeUsers} />
+          <SummaryStat label="New Users" value={report.summary.newUsers} />
         </div>
       )}
 

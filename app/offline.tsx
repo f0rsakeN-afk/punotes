@@ -1,15 +1,20 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { WifiOff } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 
 export default function Offline() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-dvh text-center px-4">
-      <WifiOff className="w-16 h-16 text-muted-foreground mb-4" />
-      <h1 className="text-2xl font-bold mb-2">You are offline</h1>
-      <p className="text-muted-foreground max-w-md mb-6">Check your internet connection. Some pages are available offline once visited.</p>
-      <Button asChild>
-        <Link href="/">Go Home</Link>
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
+      <div className="grid size-14 place-items-center rounded-full bg-muted text-muted-foreground">
+        <WifiOff className="size-6" />
+      </div>
+      <h1 className="font-heading text-2xl font-bold tracking-tight">You are offline</h1>
+      <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+        Check your internet connection. Some pages are available offline once visited.
+      </p>
+      <Button asChild className="mt-2">
+        <Link href="/">Go home</Link>
       </Button>
     </div>
   );

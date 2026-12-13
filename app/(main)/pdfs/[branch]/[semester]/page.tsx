@@ -1,7 +1,6 @@
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { cacheGet, cacheSet, buildCacheKey } from "@/lib/cache";
-import { PageHeader } from "@/components/shared/PageHeader";
 import { SearchNotesClient as NotesClient } from "./notes-client";
 
 const branches = [
@@ -94,27 +93,8 @@ export default async function NotesPage({
   params: Promise<{ branch: string; semester: string }>;
 }) {
   const { branch, semester } = await params;
-  const decodedBranch = decodeURIComponent(branch).replace(/-/g, " ");
   const data = await getNotes(branch, semester);
   const notesData = Array.isArray(data) ? data : [];
 
-  return (
-    <>
-      <div className="mb-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-2">
-          {decodedBranch} · Semester {semester}
-        </p>
-        <PageHeader
-          title="Notes"
-          description={
-            notesData.length > 0
-              ? `${notesData.length} file${notesData.length !== 1 ? "s" : ""}`
-              : undefined
-          }
-        />
-      </div>
-
-      <NotesClient initialData={notesData} />
-    </>
-  );
+  return <NotesClient initialData={notesData} />;
 }

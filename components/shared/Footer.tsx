@@ -1,4 +1,4 @@
-import { Heart } from "lucide-react";
+import Image from "next/image";
 
 function GithubIcon({ className }: { className?: string }) {
   return (
@@ -17,8 +17,8 @@ function GithubIcon({ className }: { className?: string }) {
     </svg>
   );
 }
-import Image from "next/image";
 import Link from "next/link";
+import { Container } from "./Container";
 
 const resources = [
   { title: "Browse Notes", href: "/pdfs" },
@@ -40,8 +40,8 @@ const legal = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border/40 bg-muted/20 mt-auto">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <footer className="border-t border-border/60 bg-muted/20 mt-auto">
+      <Container className="py-12 lg:py-14">
         {/* Main grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
           {/* Brand column */}
@@ -51,10 +51,9 @@ export default function Footer() {
                 src="/logo.webp"
                 width={28}
                 height={28}
-                alt="PuNotes"
-                className="dark:invert"
+                alt=""
               />
-              <span className="font-bold text-base tracking-tight">PuNotes</span>
+              <span className="font-heading font-semibold text-base tracking-tight">PuNotes</span>
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed mb-4">
               Free academic resources for Purbanchal University students. Notes, syllabus, and past questions — all in one place.
@@ -65,22 +64,22 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="PuNotes on GitHub"
-                className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-background border border-border hover:border-primary/40 hover:text-primary transition-all duration-150"
+                className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
               >
-                <GithubIcon className="h-4 w-4" />
+                <GithubIcon className="size-4" />
               </a>
             </div>
           </div>
 
           {/* Resources */}
           <div>
-            <h2 className="font-semibold text-sm mb-4">Resources</h2>
+            <h2 className="mb-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Resources</h2>
             <ul className="space-y-2.5">
               {resources.map(({ title, href }) => (
                 <li key={title}>
                   <Link
                     href={href}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-150"
+                    className="rounded-sm text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
                   >
                     {title}
                   </Link>
@@ -91,13 +90,13 @@ export default function Footer() {
 
           {/* Company */}
           <div>
-            <h2 className="font-semibold text-sm mb-4">Company</h2>
+            <h2 className="mb-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Company</h2>
             <ul className="space-y-2.5">
               {company.map(({ title, href }) => (
                 <li key={title}>
                   <Link
                     href={href}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-150"
+                    className="rounded-sm text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
                   >
                     {title}
                   </Link>
@@ -108,13 +107,13 @@ export default function Footer() {
 
           {/* Legal */}
           <div>
-            <h2 className="font-semibold text-sm mb-4">Legal</h2>
+            <h2 className="mb-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Legal</h2>
             <ul className="space-y-2.5">
               {legal.map(({ title, href }) => (
                 <li key={title}>
                   <Link
                     href={href}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors duration-150"
+                    className="rounded-sm text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
                   >
                     {title}
                   </Link>
@@ -125,13 +124,13 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="pt-6 border-t border-border/40 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="pt-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-muted-foreground">
             &copy; {new Date().getFullYear()} PuNotes. Built with{" "}
             <span className="inline-flex items-center gap-1 text-primary">
-              <Heart className="w-3 h-3 fill-primary" />
-              by PU students
-            </span>
+              care
+            </span>{" "}
+            by PU students.
           </p>
           <p className="text-xs text-muted-foreground">
             Made by{" "}
@@ -148,14 +147,14 @@ export default function Footer() {
               href="https://github.com/f0rsakeN-afk"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-foreground transition-colors"
+              className="rounded-sm transition-colors hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
             >
               GitHub
             </a>{" "}
             &middot; Open source
           </p>
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }

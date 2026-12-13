@@ -40,25 +40,21 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
     {
       name: "WhatsApp",
       icon: MessageCircle,
-      color: "text-green-600 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-950/30",
       href: `https://wa.me/?text=${encodedTitle}%0A%0A${encodedUrl}`,
     },
     {
       name: "Facebook",
       icon: FacebookIcon as ComponentType<{ className?: string }>,
-      color: "text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/30",
       href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
     },
     {
       name: "Twitter",
       icon: TwitterIcon as ComponentType<{ className?: string }>,
-      color: "text-sky-500 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950/30",
       href: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
     },
     {
       name: "Email",
       icon: Mail,
-      color: "text-gray-600 hover:bg-gray-50 dark:text-gray-400 dark:hover:bg-gray-800",
       href: `mailto:?subject=${encodedTitle}&body=${encodedUrl}`,
     },
   ];
@@ -91,15 +87,17 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby={undefined} className="p-0 gap-0 max-w-sm overflow-hidden">
+      <DialogContent aria-describedby={undefined} className="gap-0 overflow-hidden p-0 sm:max-w-sm">
         <DialogTitle className="sr-only">Share {title}</DialogTitle>
         <DialogDescription className="sr-only">Share this resource via QR code or social links</DialogDescription>
         <div className="p-6 text-center">
-          <h3 className="text-sm font-semibold mb-1">Share this {title.includes("Semester") ? "resource" : title.split(" ").pop()}</h3>
-          <p className="text-xs text-muted-foreground mb-4 truncate">{title}</p>
+          <h3 className="mb-1 font-heading text-base font-semibold">
+            Share this resource
+          </h3>
+          <p className="mb-4 truncate text-xs text-muted-foreground">{title}</p>
 
           {/* QR Code */}
-          <div className="bg-white p-4 rounded-xl mx-auto w-fit mb-4">
+          <div className="mx-auto mb-4 w-fit rounded-xl bg-white p-4 ring-1 ring-border/60">
             <QRCodeSVG
               id="qr-code-svg"
               value={url}
@@ -112,16 +110,16 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
           </div>
 
           {/* Social Share Options */}
-          <div className="grid grid-cols-4 gap-2 mb-3">
+          <div className="mb-3 grid grid-cols-4 gap-2">
             {socials.map((social) => (
               <a
                 key={social.name}
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`flex flex-col items-center gap-1.5 p-2.5 rounded-lg border border-transparent transition-colors ${social.color}`}
+                className="flex flex-col items-center gap-1.5 rounded-lg border border-transparent p-2.5 text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
               >
-                <social.icon className="w-5 h-5" />
+                <social.icon className="size-5" />
                 <span className="text-xs font-medium">{social.name}</span>
               </a>
             ))}
@@ -132,19 +130,19 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
             <Button
               variant="outline"
               size="sm"
-              className="flex-1 h-9"
+              className="flex-1"
               onClick={handleCopy}
             >
-              {copied ? <Check data-icon="inline-start" className="w-4 h-4 mr-1.5" /> : <Link2 data-icon="inline-start" className="w-4 h-4 mr-1.5" />}
+              {copied ? <Check /> : <Link2 />}
               {copied ? "Copied!" : "Copy Link"}
             </Button>
             <Button
               variant="outline"
               size="sm"
-              className="flex-1 h-9"
+              className="flex-1"
               onClick={handleDownload}
             >
-              <Download data-icon="inline-start" className="w-4 h-4 mr-1.5" />
+              <Download />
               QR Code
             </Button>
           </div>

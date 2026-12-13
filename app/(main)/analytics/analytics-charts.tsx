@@ -51,8 +51,8 @@ const chartConfig = {
   notes: { label: "Notes", color: "var(--chart-1)" },
   syllabus: { label: "Syllabus", color: "var(--chart-2)" },
   pyqs: { label: "PYQs", color: "var(--chart-3)" },
-  approved: { label: "Approved", color: "hsl(142 76% 36%)" },
-  pending: { label: "Pending", color: "hsl(38 92% 50%)" },
+  approved: { label: "Approved", color: "var(--success)" },
+  pending: { label: "Pending", color: "var(--warning)" },
   desktop: { label: "Desktop", color: "var(--chart-1)" },
   mobile: { label: "Mobile", color: "var(--chart-2)" },
 } satisfies ChartConfig;
@@ -61,8 +61,8 @@ function VisitsChart({ data }: { data: AnalyticsData["dailyVisits"] }) {
   return (
     <Card className="col-span-full lg:col-span-2">
       <CardHeader>
-        <CardTitle className="text-base flex items-center gap-2">
-          <Clock className="w-4 h-4" />
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Clock className="size-4" />
           Page Views Trend
         </CardTitle>
         <CardDescription>Last 14 days</CardDescription>
@@ -114,8 +114,8 @@ function TopPagesChart({ data }: { data: AnalyticsData["topPages"] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base flex items-center gap-2">
-          <LayoutGrid className="w-4 h-4" />
+        <CardTitle className="flex items-center gap-2 text-base">
+          <LayoutGrid className="size-4" />
           Popular Pages
         </CardTitle>
         <CardDescription>Top 10 by views</CardDescription>
@@ -161,8 +161,8 @@ function ContentDistributionChart({ data }: { data: AnalyticsData["content"] }) 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base flex items-center gap-2">
-          <FileText data-icon="inline-start" className="w-4 h-4" />
+        <CardTitle className="flex items-center gap-2 text-base">
+          <FileText className="size-4" />
           Content Distribution
         </CardTitle>
         <CardDescription>Notes, Syllabus, PYQs</CardDescription>
@@ -188,15 +188,15 @@ function ContentDistributionChart({ data }: { data: AnalyticsData["content"] }) 
 function SubmissionsStatusChart({ pending, total }: { pending: number; total: number }) {
   const approved = total - pending;
   const data = [
-    { label: "Approved", value: approved, fill: "hsl(142 76% 36%)" },
-    { label: "Pending", value: pending, fill: "hsl(38 92% 50%)" },
+    { label: "Approved", value: approved, fill: "var(--success)" },
+    { label: "Pending", value: pending, fill: "var(--warning)" },
   ];
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base flex items-center gap-2">
-          <Link2 data-icon="inline-start" className="w-4 h-4" />
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Link2 className="size-4" />
           Submissions Status
         </CardTitle>
         <CardDescription>Approved vs pending review</CardDescription>
@@ -222,7 +222,7 @@ function SubmissionsStatusChart({ pending, total }: { pending: number; total: nu
 
 export function AnalyticsCharts({ data }: { data: AnalyticsData }) {
   return (
-    <div className="grid lg:grid-cols-2 gap-4">
+    <div className="grid gap-4 lg:grid-cols-2">
       <VisitsChart data={data.dailyVisits} />
       <TopPagesChart data={data.topPages} />
       <ContentDistributionChart data={data.content} />

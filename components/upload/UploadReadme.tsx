@@ -88,7 +88,7 @@ export default function UploadReadme() {
                                             onValueChange={field.onChange}
                                             value={field.value?.toString()}
                                         >
-                                            <SelectTrigger aria-label="Select semester" className="w-full">
+                                            <SelectTrigger aria-label="Select semester" className="w-full h-11">
                                                 <SelectValue placeholder="Select a semester" />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -139,7 +139,7 @@ export default function UploadReadme() {
                                 <FormLabel>Page Title</FormLabel>
                                 <FormControl>
                                     <Input
-                                        className="h-12"
+                                        className="h-11"
                                         placeholder="Enter readme title"
                                         {...field}
                                     />
@@ -174,7 +174,7 @@ export default function UploadReadme() {
                     >
                         {isPending ? (
                             <span className="flex items-center gap-2">
-                                <Loader className="animate-spin h-4 w-4" /> Submitting to GitHub...
+                                <Loader className="size-4 animate-spin" /> Submitting to GitHub...
                             </span>
                         ) : (
                             <span className="flex items-center gap-2">

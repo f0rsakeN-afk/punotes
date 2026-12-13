@@ -5,17 +5,19 @@ import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import {
-  Users,
-  FileText,
   BookOpen,
-  ScrollText,
-  Eye,
-  TrendingUp,
-  TrendingDown,
   Clock,
+  Eye,
+  FileText,
+  ScrollText,
+  TrendingDown,
+  TrendingUp,
+  Users,
 } from "lucide-react";
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 import type { AnalyticsData } from "./analytics-charts";
 
@@ -25,9 +27,9 @@ const AnalyticsCharts = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="grid lg:grid-cols-2 gap-4">
-        <Skeleton className="h-[380px]" />
-        <Skeleton className="h-[380px]" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Skeleton className="h-[380px] rounded-xl" />
+        <Skeleton className="h-[380px] rounded-xl" />
       </div>
     ),
   }
@@ -48,37 +50,38 @@ function StatCard({
 }) {
   return (
     <Card>
-      <CardContent className="p-6">
-        <div className="flex items-center justify-between">
+      <CardContent className="p-5">
+        <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-              <Icon className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <p className="text-sm text-muted-foreground">{title}</p>
-              <p className="text-2xl font-bold">{value}</p>
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+              <Icon className="size-5" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">{title}</p>
+              <p className="text-xl font-bold tabular-nums text-foreground">{value}</p>
             </div>
           </div>
-          {trend && trendValue && (
+          {trend && trendValue ? (
             <div
-              className={`flex items-center gap-1 text-xs font-medium ${
-                trend === "up" ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"
+              className={`flex shrink-0 items-center gap-1 text-xs font-medium ${
+                trend === "up"
+                  ? "text-success"
+                  : "text-destructive"
               }`}
             >
               {trend === "up" ? (
-                <TrendingUp className="w-3 h-3" />
+                <TrendingUp className="size-3" />
               ) : (
-                <TrendingDown className="w-3 h-3" />
+                <TrendingDown className="size-3" />
               )}
               {trendValue}
             </div>
-          )}
+          ) : null}
         </div>
       </CardContent>
     </Card>
   );
 }
-
 
 export default function AnalyticsClient() {
   const { data, isLoading, error } = useQuery({
@@ -93,31 +96,23 @@ export default function AnalyticsClient() {
   if (isLoading) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-            <Eye className="w-5 h-5 text-primary" />
-          </div>
-          <PageHeader
-            title="Analytics"
-            description="Track site performance and engagement"
-          />
-        </div>
+        <PageHeader title="Analytics" description="Track site performance and engagement" />
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Card key={i}>
-              <CardContent className="p-6">
-                <Skeleton className="h-10 w-10 rounded-lg" />
-                <Skeleton className="h-4 w-20 mt-3" />
-                <Skeleton className="h-8 w-16 mt-2" />
+              <CardContent className="p-5">
+                <Skeleton className="size-10 rounded-lg" />
+                <Skeleton className="mt-3 h-3 w-20" />
+                <Skeleton className="mt-2 h-6 w-16" />
               </CardContent>
             </Card>
           ))}
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-4">
-          <Skeleton className="h-[380px] lg:col-span-2" />
-          <Skeleton className="h-[380px]" />
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Skeleton className="h-[380px] rounded-xl lg:col-span-2" />
+          <Skeleton className="h-[380px] rounded-xl" />
         </div>
       </div>
     );
@@ -125,10 +120,13 @@ export default function AnalyticsClient() {
 
   if (error || !data) {
     return (
-      <div className="flex flex-col items-center justify-center py-24 gap-3" role="status" aria-live="polite">
-        <Eye className="h-8 w-8 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">Failed to load analytics</p>
-        <p className="text-xs text-muted-foreground">No data available yet — analytics will appear once visits are tracked.</p>
+      <div className="space-y-6">
+        <PageHeader title="Analytics" description="Track site performance and engagement" />
+        <EmptyState
+          icon={<Eye className="size-6" />}
+          title="Analytics unavailable"
+          description="No data available yet — analytics will appear once visits are tracked."
+        />
       </div>
     );
   }
@@ -142,40 +140,22 @@ export default function AnalyticsClient() {
   if (isEmpty) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-            <Eye className="w-5 h-5 text-primary" />
-          </div>
-          <PageHeader title="Analytics" description="Track site performance and engagement" />
-        </div>
-        <Card>
-          <CardContent className="py-16 text-center space-y-3">
-            <Eye className="w-10 h-10 mx-auto text-muted-foreground/40" />
-            <h3 className="font-medium">No analytics data yet</h3>
-            <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-              Once students start visiting and interacting, your engagement metrics will appear here.
-            </p>
-          </CardContent>
-        </Card>
+        <PageHeader title="Analytics" description="Track site performance and engagement" />
+        <EmptyState
+          icon={<Eye className="size-6" />}
+          title="No analytics data yet"
+          description="Once students start visiting and interacting, your engagement metrics will appear here."
+        />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-          <Eye className="w-5 h-5 text-primary" />
-        </div>
-        <PageHeader
-          title="Analytics"
-          description="Track site performance and engagement"
-        />
-      </div>
+      <PageHeader title="Analytics" description="Track site performance and engagement" />
 
       {/* Overview Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
           title="Total Views"
           value={data.overview.totalVisits.toLocaleString()}
@@ -201,7 +181,7 @@ export default function AnalyticsClient() {
       </div>
 
       {/* Content Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
           title="Notes"
           value={data.content.totalNotes.toLocaleString()}

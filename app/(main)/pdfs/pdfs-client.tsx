@@ -2,11 +2,12 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Cpu, Building2, Network, Zap, Layers, Laptop, Database, ArrowRight } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { FilterChip } from "@/components/shared/FilterChip";
+import { SearchInput } from "@/components/shared/SearchInput";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { EmptyState } from "@/components/shared/EmptyState";
 
 const branches = [
   "Computer Engineering",
@@ -48,9 +49,9 @@ const icon: Record<Branch, React.ElementType> = {
 };
 
 const filters: { label: Category; icon: React.ReactNode }[] = [
-  { label: "All", icon: <Layers className="w-3.5 h-3.5" /> },
-  { label: "Engineering", icon: <Zap className="w-3.5 h-3.5" /> },
-  { label: "IT", icon: <Laptop className="w-3.5 h-3.5" /> },
+  { label: "All", icon: <Layers className="size-3.5" /> },
+  { label: "Engineering", icon: <Zap className="size-3.5" /> },
+  { label: "IT", icon: <Laptop className="size-3.5" /> },
 ];
 
 export default function BranchesPage() {
@@ -69,7 +70,6 @@ export default function BranchesPage() {
 
   return (
     <>
-      {/* Header */}
       <div className="mb-8">
         <PageHeader
           title="Explore Branches"
@@ -77,44 +77,39 @@ export default function BranchesPage() {
         />
       </div>
 
-      {/* Controls */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-8">
-        {/* Filter pills */}
-        <div className="flex items-center gap-2">
+      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
           {filters.map((f) => (
-            <button
+            <FilterChip
               key={f.label}
+              active={active === f.label}
               onClick={() => setActive(f.label)}
-              className={cn(
-                "inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full text-sm font-medium border transition-all duration-150",
-                active === f.label
-                  ? "bg-foreground text-background border-foreground"
-                  : "bg-transparent text-muted-foreground border-border hover:text-foreground hover:border-foreground/40"
-              )}
+              className="h-9 px-3.5 text-sm"
             >
               {f.icon}
               {f.label}
-            </button>
+            </FilterChip>
           ))}
         </div>
 
-        {/* Search */}
-        <Input
+        <SearchInput
           placeholder="Search branches…"
           aria-label="Search branches"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="h-9 sm:max-w-52"
+          className="sm:max-w-56"
         />
       </div>
 
-      {/* Grid */}
       {filtered.length === 0 ? (
-        <div className="py-20 text-center text-muted-foreground text-sm">
-          No branches match your search.
-        </div>
+        <EmptyState
+          title="No branches found"
+          description={`No departments match “${query}”. Try a different search.`}
+          actionLabel="Clear search"
+          onAction={() => setQuery("")}
+        />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((b) => {
             const Icon = icon[b];
             return (
@@ -122,32 +117,29 @@ export default function BranchesPage() {
                 key={b}
                 href={`/pdfs/${encodeURIComponent(b)}`}
                 prefetch
-                className="group flex flex-col gap-4 p-5 rounded-xl border border-border/60 bg-background hover:border-border hover:shadow-md transition-all duration-150 h-full animate-in fade-in slide-in-from-bottom-4 duration-300"
+                className="group flex h-full flex-col gap-4 rounded-xl border border-border/70 bg-card p-5 shadow-xs transition-all duration-150 hover:border-border hover:shadow-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40 animate-in fade-in slide-in-from-bottom-4"
               >
                 <div className="flex items-start justify-between">
-                  <div className="w-9 h-9 rounded-lg bg-primary/8 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors duration-200">
-                    <Icon className="w-4.5 h-4.5" strokeWidth={1.75} />
+                  <div className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
+                    <Icon className="size-4.5" strokeWidth={1.75} />
                   </div>
-                  <Badge
-                    variant="secondary"
-                    className="text-[11px] font-medium"
-                  >
+                  <Badge variant="secondary" className="text-xs font-medium">
                     {category[b]}
                   </Badge>
                 </div>
 
-                <div>
-                  <h3 className="font-semibold text-foreground mb-1 group-hover:text-primary transition-colors duration-150">
+                <div className="space-y-1">
+                  <h3 className="font-heading font-semibold text-foreground transition-colors duration-150 group-hover:text-primary">
                     {b}
                   </h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                  <p className="text-sm leading-relaxed text-muted-foreground line-clamp-2">
                     {description[b]}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground group-hover:text-primary transition-colors mt-auto">
+                <div className="mt-auto flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary">
                   Select semester
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </Link>
             );

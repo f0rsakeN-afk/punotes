@@ -85,7 +85,7 @@ export default function UploadPYQ() {
                     onValueChange={field.onChange}
                     value={field.value?.toString()}
                   >
-                    <SelectTrigger aria-label="Select semester" className="w-full">
+                    <SelectTrigger aria-label="Select semester" className="w-full h-11">
                       <SelectValue placeholder="Select a semester" />
                     </SelectTrigger>
                     <SelectContent>
@@ -110,7 +110,7 @@ export default function UploadPYQ() {
                 <FormLabel>Branch</FormLabel>
                 <FormControl>
                   <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger aria-label="Select branch" className="w-full h-16">
+                    <SelectTrigger aria-label="Select branch" className="w-full h-11">
                       <SelectValue placeholder="Select a branch" />
                     </SelectTrigger>
                     <SelectContent>
@@ -135,7 +135,7 @@ export default function UploadPYQ() {
                 <FormLabel>Select year(eg. 2026)</FormLabel>
                 <FormControl>
                   <Input
-                    className="h-12"
+                    className="h-11"
                     type="text"
                     placeholder="Enter year"
                     {...field}
@@ -154,7 +154,7 @@ export default function UploadPYQ() {
                 <FormLabel>File Size (e.g., 2MB)</FormLabel>
                 <FormControl>
                   <Input
-                    className="h-12"
+                    className="h-11"
                     type="text"
                     placeholder="Enter file size"
                     {...field}
@@ -180,8 +180,8 @@ export default function UploadPYQ() {
                     }}
                   />
                 ) : (
-                  <div className="flex items-center gap-2 p-3 border rounded-lg bg-muted/50">
-                    <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400 shrink-0" />
+                  <div className="flex items-center gap-2 rounded-lg border border-border/70 bg-muted/40 p-3">
+                    <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                     <span className="text-sm truncate flex-1">{uploadedUrl.split("/").pop()}</span>
                     <Button
                       type="button"
@@ -208,13 +208,13 @@ export default function UploadPYQ() {
           >
             {mutation.isPending ? (
               <span className="flex items-center gap-2">
-                <Loader className="animate-spin ease-linear repeat-infinite " />{" "}
+                <Loader className="size-4 animate-spin" />{" "}
                 Submitting...
               </span>
             ) : (
               <span className="flex items-center gap-2">
                 Upload PYQs
-                <CheckCircle2 className="w-5 h-5" />
+                <CheckCircle2 className="size-5" />
               </span>
             )}
           </Button>

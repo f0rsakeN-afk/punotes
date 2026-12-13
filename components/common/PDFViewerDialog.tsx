@@ -60,39 +60,39 @@ export function PDFViewerDialog({ url, title, buttonClassName }: PDFViewerDialog
   return (
     <>
       <Button size="sm" className={buttonClassName} onClick={handleOpen}>
-        <Eye data-icon="inline-start" className="w-3.5 h-3.5" />
+        <Eye data-icon="inline-start" className="size-3.5" />
         View
       </Button>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent
-          className="p-0 gap-0 flex flex-col overflow-hidden"
+          className="flex flex-col gap-0 overflow-hidden p-0"
           style={{ width: "95vw", height: "92vh", maxWidth: "none" }}
         >
-          <DialogHeader className="px-5 py-3 border-b shrink-0 flex-row items-center justify-between">
-            <DialogTitle className="text-sm font-medium truncate">{title}</DialogTitle>
+          <DialogHeader className="shrink-0 flex-row items-center justify-between border-b border-border/70 px-5 py-3">
+            <DialogTitle className="truncate font-heading text-sm font-medium">{title}</DialogTitle>
             <a
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mr-8"
+              className="mr-8 flex shrink-0 items-center gap-1.5 rounded-sm text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
             >
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ExternalLink className="size-3.5" />
               Open in Drive
             </a>
           </DialogHeader>
 
-          <div className="relative flex-1 min-h-0">
+          <div className="relative min-h-0 flex-1">
             {!loaded && (
               <div className="absolute inset-0 flex items-center justify-center bg-background">
-                <Loader className="w-5 h-5 animate-spin text-muted-foreground" />
+                <Loader className="size-5 animate-spin text-muted-foreground" />
               </div>
             )}
             <iframe
               src={previewUrl}
               title={`${title} preview`}
               aria-label={`PDF preview: ${title}`}
-              className="w-full h-full border-0"
+              className="h-full w-full border-0"
               onLoad={() => setLoaded(true)}
               allow="autoplay"
             />

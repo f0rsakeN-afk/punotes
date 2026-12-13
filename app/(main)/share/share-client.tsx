@@ -118,9 +118,9 @@ export default function ShareClient({ branches }: ShareClientProps) {
   return (
     <>
       {/* Header */}
-      <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-6">
-          <Link2 className="w-8 h-8 text-primary" />
+      <div className="mb-8 text-center">
+        <div className="mb-6 inline-grid size-16 place-items-center rounded-xl bg-primary/10 text-primary">
+          <Link2 className="size-8" />
         </div>
         <PageHeader
           center
@@ -131,59 +131,27 @@ export default function ShareClient({ branches }: ShareClientProps) {
 
       {/* Stats Section */}
       {stats && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <Users className="w-5 h-5 text-primary" />
+        <div className="mb-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[
+            { icon: Users, label: "Contributors", value: `${stats.userCount}+` },
+            { icon: FileUp, label: "Notes Shared", value: stats.notesCount },
+            { icon: BookMarked, label: "Syllabus Files", value: stats.syllabusCount },
+            { icon: HelpCircle, label: "PYQs Shared", value: stats.pyqCount },
+          ].map((stat) => (
+            <Card key={stat.label}>
+              <CardContent className="flex items-center gap-3 p-4">
+                <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                  <stat.icon className="size-5" />
                 </div>
-                <div>
-                  <p className="text-2xl font-bold">{stats.userCount}+</p>
-                  <p className="text-xs text-muted-foreground">Contributors</p>
+                <div className="min-w-0">
+                  <p className="font-heading text-xl font-bold leading-tight tabular-nums">
+                    {stat.value}
+                  </p>
+                  <p className="truncate text-xs text-muted-foreground">{stat.label}</p>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <FileUp className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold">{stats.notesCount}</p>
-                  <p className="text-xs text-muted-foreground">Notes Shared</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <BookMarked className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold">{stats.syllabusCount}</p>
-                  <p className="text-xs text-muted-foreground">Syllabus Files</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <HelpCircle className="w-5 h-5 text-primary" />
-                </div>
-                <div>
-                  <p className="text-2xl font-bold">{stats.pyqCount}</p>
-                  <p className="text-xs text-muted-foreground">PYQs Shared</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       )}
 
@@ -197,11 +165,11 @@ export default function ShareClient({ branches }: ShareClientProps) {
                 <Tabs value={uploadMethod} onValueChange={(v) => setUploadMethod(v as "link" | "upload")}>
                   <TabsList className="w-full">
                     <TabsTrigger value="link" className="flex-1 gap-2">
-                      <Link2 className="w-4 h-4" />
+                      <Link2 className="size-4" />
                       Google Drive Link
                     </TabsTrigger>
                     <TabsTrigger value="upload" className="flex-1 gap-2">
-                      <Upload className="w-4 h-4" />
+                      <Upload className="size-4" />
                       Upload File
                     </TabsTrigger>
                   </TabsList>
@@ -271,19 +239,19 @@ export default function ShareClient({ branches }: ShareClientProps) {
                     <SelectContent>
                       <SelectItem value="NOTES">
                         <div className="flex items-center gap-2">
-                          <FileText className="w-4 h-4" />
+                          <FileText className="size-4" />
                           Notes
                         </div>
                       </SelectItem>
                       <SelectItem value="SYLLABUS">
                         <div className="flex items-center gap-2">
-                          <BookOpen className="w-4 h-4" />
+                          <BookOpen className="size-4" />
                           Syllabus
                         </div>
                       </SelectItem>
                       <SelectItem value="PYQ">
                         <div className="flex items-center gap-2">
-                          <ScrollText className="w-4 h-4" />
+                          <ScrollText className="size-4" />
                           Past Questions
                         </div>
                       </SelectItem>
@@ -363,18 +331,18 @@ export default function ShareClient({ branches }: ShareClientProps) {
 
                 <Button
                   type="submit"
-                  className="w-full h-11"
+                  className="h-11 w-full"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      <Loader2 className="mr-2 size-4 animate-spin" />
                       Submitting...
                     </>
                   ) : (
                     <>
                       Submit
-                      <CheckCircle className="w-4 h-4 ml-2" />
+                      <CheckCircle className="ml-2 size-4" />
                     </>
                   )}
                 </Button>
@@ -397,25 +365,25 @@ export default function ShareClient({ branches }: ShareClientProps) {
         <div className="lg:col-span-2 min-w-0">
           <Card className="h-full min-w-0 overflow-hidden">
             <CardHeader>
-              <CardTitle className="text-lg">Guidelines</CardTitle>
+              <CardTitle>Guidelines</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <Alert variant="warning">
-                <AlertTriangle className="w-4 h-4" />
+                <AlertTriangle className="size-4" />
                 <AlertTitle>Limited Storage</AlertTitle>
-                <AlertDescription className="text-xs">
+                <AlertDescription>
                   We have limited storage space. Please only upload necessary files. Avoid duplicates or low-quality scans. Compress images before uploading.
                 </AlertDescription>
               </Alert>
               <div>
-                <h2 className="text-sm font-medium mb-1">Use Your Own Google Drive</h2>
+                <h2 className="mb-1 font-heading text-sm font-semibold">Use Your Own Google Drive</h2>
                 <p className="text-muted-foreground">
                   Upload your study materials to your own Google Drive and paste the share link here. Make sure the file is publicly accessible.
                 </p>
               </div>
               <div>
-                <h2 className="text-sm font-medium mb-1">Link Requirements</h2>
-                <ul className="text-muted-foreground space-y-1 list-disc list-inside">
+                <h2 className="mb-1 font-heading text-sm font-semibold">Link Requirements</h2>
+                <ul className="list-inside list-disc space-y-1 text-muted-foreground">
                   <li>Must be a Google Drive link you own, OR upload a file directly</li>
                   <li>Google Drive: file must be publicly viewable (anyone with link can view)</li>
                   <li>Accepted formats: PDF, DOCX</li>
@@ -423,7 +391,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
                 </ul>
               </div>
               <div>
-                <h2 className="text-sm font-medium mb-1">What Happens Next?</h2>
+                <h2 className="mb-1 font-heading text-sm font-semibold">What Happens Next?</h2>
                 <p className="text-muted-foreground">
                   Admins will review your submission. Approved links are added to the resource library for everyone.
                 </p>

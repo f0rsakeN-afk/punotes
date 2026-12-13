@@ -1,16 +1,26 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Star, FileText, BookOpen, HelpCircle, Plus, FolderOpen, Folder, Trash2, X, Check, GripVertical } from "lucide-react";
+import { Star, FileText, BookOpen, HelpCircle, Plus, FolderOpen, Folder, Trash2, Check, GripVertical } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { toast } from "react-hot-toast";
 import axios from "axios";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { FilterChip } from "@/components/shared/FilterChip";
+import { ResourceSkeleton } from "@/components/shared/ResourceCard";
 import {
   DndContext,
   DragEndEvent,
@@ -62,13 +72,13 @@ function DraggableFavorite({
   const getIcon = (type: string) => {
     switch (type) {
       case "NOTES":
-        return <FileText className="w-4 h-4" />;
+        return <FileText className="size-4" />;
       case "SYLLABUS":
-        return <BookOpen className="w-4 h-4" />;
+        return <BookOpen className="size-4" />;
       case "PYQ":
-        return <HelpCircle className="w-4 h-4" />;
+        return <HelpCircle className="size-4" />;
       default:
-        return <FileText className="w-4 h-4" />;
+        return <FileText className="size-4" />;
     }
   };
 
@@ -90,7 +100,7 @@ function DraggableFavorite({
       ref={setNodeRef}
       className={cn(
         "relative",
-        isDragging && "opacity-50 z-50"
+        isDragging && "z-50 opacity-50"
       )}
     >
       <Card className={cn("hover:border-border/80 transition-colors", showAddToCollection && "cursor-grab active:cursor-grabbing")}>
@@ -103,54 +113,56 @@ function DraggableFavorite({
                 className="mt-1 shrink-0 cursor-grab text-muted-foreground hover:text-foreground"
                 onPointerDown={onDragStart}
               >
-                <GripVertical className="w-4 h-4" />
+                <GripVertical className="size-4" />
               </div>
             )}
-            <div className="mt-0.5 shrink-0 w-8 h-8 rounded-lg bg-primary/8 flex items-center justify-center text-primary">
+            <div className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
               {getIcon(favorite.type)}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-foreground leading-snug">
+              <p className="text-sm font-semibold leading-snug text-foreground">
                 {getTypeLabel(favorite.type)}
               </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Saved {new Date(favorite.createdAt).toLocaleDateString()}
               </p>
             </div>
-            <Badge variant="secondary" className="shrink-0 text-[10px]">
+            <Badge variant="secondary" className="shrink-0">
               {favorite.type}
             </Badge>
           </div>
-          <div className="flex items-center gap-2 mt-3 ml-11">
-            <Button size="sm" className="h-7 text-xs" asChild>
+          <div className="ml-11 mt-3 flex items-center gap-2">
+            <Button size="sm" asChild>
               <Link href={favorite.type === "NOTES" ? "/pdfs" : favorite.type === "SYLLABUS" ? "/syllabus" : "/pyqs"}>
                 Browse
               </Link>
             </Button>
             {onAddToCollection && collections && collections.length > 0 && (
-              <div className="relative group">
-                <Button size="sm" variant="outline" className="h-7 text-xs">
-                  <Folder data-icon="inline-start" className="w-3 h-3 mr-1" />
-                  Add to
-                </Button>
-                <div className="absolute top-full left-0 mt-1 bg-background border border-border rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-10 min-w-[140px]">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="sm" variant="outline" className="gap-1.5">
+                    <Folder className="size-3.5" />
+                    Add to
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-44">
                   {collections.map((col) => (
-                    <button
+                    <DropdownMenuItem
                       key={col.id}
-                      onClick={() => onAddToCollection?.(favorite.id, col.id)}
-                      className="w-full text-left px-3 py-2 text-xs hover:bg-muted flex items-center gap-2 first:rounded-t-lg last:rounded-b-lg"
+                      onSelect={() => onAddToCollection(favorite.id, col.id)}
+                      className="gap-2"
                     >
-                      <Folder className="w-3 h-3" />
+                      <Folder className="size-3.5" />
                       {col.name}
-                    </button>
+                    </DropdownMenuItem>
                   ))}
-                </div>
-              </div>
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
             <Button
               size="sm"
               variant="ghost"
-              className="h-7 text-xs text-muted-foreground hover:text-destructive"
+              className="text-muted-foreground hover:text-destructive"
               onClick={onRemove}
             >
               Remove
@@ -189,7 +201,7 @@ function DroppableCollection({
       }}
       aria-label={`Open collection ${collection.name}`}
       className={cn(
-        "transition-all rounded-xl border-2 border-dashed",
+        "rounded-xl border-2 border-dashed outline-none transition-all focus-visible:ring-3 focus-visible:ring-ring/40",
         isOver
           ? "border-primary bg-primary/5 scale-[1.02]"
           : "border-border/60 hover:border-border/80",
@@ -200,16 +212,16 @@ function DroppableCollection({
         <CardContent className="p-4">
           <div className="flex items-start gap-3">
             <div className={cn(
-              "mt-0.5 shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-colors",
-              isOver ? "bg-primary text-primary-foreground" : "bg-primary/8 text-primary"
+              "mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg transition-colors",
+              isOver ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
             )}>
-              <Folder className="w-4 h-4" />
+              <Folder className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold text-foreground leading-snug truncate">
+              <p className="truncate text-sm font-semibold leading-snug text-foreground">
                 {collection.name}
               </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {collection.itemCount} item{collection.itemCount !== 1 ? "s" : ""}
               </p>
             </div>
@@ -224,18 +236,7 @@ function DroppableCollection({
 }
 
 function SkeletonCard() {
-  return (
-    <div className="flex flex-col gap-3 p-4 rounded-xl border border-border/60 bg-background animate-pulse">
-      <div className="flex items-start gap-3">
-        <div className="w-8 h-8 rounded-lg bg-muted shrink-0" />
-        <div className="space-y-2 flex-1">
-          <div className="h-4 w-3/4 bg-muted rounded" />
-          <div className="h-3 w-1/2 bg-muted rounded" />
-        </div>
-      </div>
-      <div className="h-3 w-1/4 ml-11 bg-muted rounded" />
-    </div>
-  );
+  return <ResourceSkeleton />;
 }
 
 export default function FavoritesClient({
@@ -430,67 +431,49 @@ export default function FavoritesClient({
     >
       <>
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-              <Star className="w-5 h-5 text-amber-500 fill-amber-500 dark:text-amber-400 dark:fill-amber-400" />
-            </div>
-            <div>
-              <PageHeader
-                title="My Library"
-                description="Drag items to collections to organize"
-              />
-            </div>
-          </div>
+        <div className="mb-6">
+          <PageHeader
+            eyebrow="Library"
+            title="My Library"
+            description="Drag items into collections to keep them organized."
+            className="mb-4"
+          />
 
           {/* Main Tabs */}
           <div className="flex items-center gap-2 mb-4">
-            <button
+            <FilterChip
+              active={activeTab === "FAVORITES"}
               onClick={() => setActiveTab("FAVORITES")}
-              className={cn(
-                "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-                activeTab === "FAVORITES"
-                  ? "bg-foreground text-background"
-                  : "bg-muted text-muted-foreground hover:text-foreground"
-              )}
+              className="h-9 gap-1.5 px-4 text-sm"
             >
-              <Star className="w-4 h-4 mr-1.5 inline" />
+              <Star className="size-4" />
               Favorites
-            </button>
-            <button
+            </FilterChip>
+            <FilterChip
+              active={activeTab === "COLLECTIONS"}
               onClick={() => setActiveTab("COLLECTIONS")}
-              className={cn(
-                "px-4 py-2 rounded-lg text-sm font-medium transition-colors",
-                activeTab === "COLLECTIONS"
-                  ? "bg-foreground text-background"
-                  : "bg-muted text-muted-foreground hover:text-foreground"
-              )}
+              className="h-9 gap-1.5 px-4 text-sm"
             >
-              <FolderOpen className="w-4 h-4 mr-1.5 inline" />
+              <FolderOpen className="size-4" />
               Collections
-            </button>
+            </FilterChip>
           </div>
 
           {activeTab === "FAVORITES" && (
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex flex-wrap items-center gap-2">
               {(["ALL", "NOTES", "SYLLABUS", "PYQ"] as const).map((tab) => (
-                <button
+                <FilterChip
                   key={tab}
+                  active={favoriteTab === tab}
                   onClick={() => setFavoriteTab(tab)}
-                  className={cn(
-                    "px-3 py-1.5 rounded-full text-xs font-medium transition-colors",
-                    favoriteTab === tab
-                      ? "bg-foreground text-background"
-                      : "bg-muted text-muted-foreground hover:text-foreground"
-                  )}
                 >
                   {tab === "ALL" ? "All" : getTypeLabel(tab)}
                   {tab !== "ALL" && (
-                    <span className="ml-1.5 opacity-60">
+                    <span className="opacity-60">
                       ({favorites.filter((f) => f.type === tab).length})
                     </span>
                   )}
-                </button>
+                </FilterChip>
               ))}
             </div>
           )}
@@ -503,10 +486,10 @@ export default function FavoritesClient({
                 <Button
                 size="sm"
                 variant="outline"
-                className="h-8 text-xs gap-1.5"
+                className="gap-1.5"
                 onClick={() => setShowCreateCollection(true)}
               >
-                <Plus data-icon="inline-start" className="w-3.5 h-3.5" />
+                <Plus className="size-3.5" />
                 New Collection
               </Button>
             </div>
@@ -514,45 +497,39 @@ export default function FavoritesClient({
         </div>
 
         {/* Create Collection Modal */}
-        {showCreateCollection && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-            <Card className="w-full max-w-sm mx-4">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold">Create Collection</h3>
-                  <button
-                    onClick={() => setShowCreateCollection(false)}
-                    aria-label="Close new collection dialog"
-                    className="text-muted-foreground hover:text-foreground"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-                <div className="flex gap-2">
-                  <Input
-                    value={newCollectionName}
-                    onChange={(e) => setNewCollectionName(e.target.value)}
-                    placeholder="e.g. Exam Prep, Semester 5..."
-                    aria-label="New collection name"
-                    className="flex-1"
-                    onKeyDown={(e) => e.key === "Enter" && createCollection()}
-                  />
-                  <Button onClick={createCollection} disabled={creating || !newCollectionName.trim()} aria-label="Create collection">
-                    <Check className="w-4 h-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+        <Dialog open={showCreateCollection} onOpenChange={setShowCreateCollection}>
+          <DialogContent className="sm:max-w-sm">
+            <DialogTitle className="font-heading text-base font-semibold">
+              Create Collection
+            </DialogTitle>
+            <div className="flex gap-2">
+              <Input
+                value={newCollectionName}
+                onChange={(e) => setNewCollectionName(e.target.value)}
+                placeholder="e.g. Exam Prep, Semester 5..."
+                aria-label="New collection name"
+                className="flex-1"
+                autoFocus
+                onKeyDown={(e) => e.key === "Enter" && createCollection()}
+              />
+              <Button
+                onClick={createCollection}
+                disabled={creating || !newCollectionName.trim()}
+                aria-label="Create collection"
+              >
+                <Check className="size-4" />
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Selected Collection View */}
         {selectedCollection && activeTab === "COLLECTIONS" && (
-          <div className="mb-6 p-4 bg-muted/30 rounded-xl border border-border/60">
-            <div className="flex items-center justify-between mb-4">
+          <div className="mb-6 rounded-xl border border-border/70 bg-muted/30 p-4">
+            <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Folder className="w-5 h-5 text-primary" />
-                <h3 className="font-semibold">{selectedCollection.name}</h3>
+                <Folder className="size-5 text-primary" />
+                <h3 className="font-heading font-semibold">{selectedCollection.name}</h3>
                 <Badge variant="secondary" className="text-xs">
                   {collectionItems.length} items
                 </Badge>
@@ -561,16 +538,15 @@ export default function FavoritesClient({
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="h-8 text-xs text-destructive"
+                  className="text-destructive"
                   onClick={() => deleteCollection(selectedCollection.id)}
                   aria-label="Delete collection"
                 >
-                  <Trash2 data-icon="inline-start" className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Trash2 className="size-3.5" aria-hidden="true" />
                 </Button>
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="h-8 text-xs"
                   onClick={() => setSelectedCollection(null)}
                 >
                   Close
@@ -579,44 +555,44 @@ export default function FavoritesClient({
             </div>
 
             {loadingCollection ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {Array.from({ length: 3 }).map((_, i) => (
                   <SkeletonCard key={i} />
                 ))}
               </div>
             ) : collectionItems.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">
+              <p className="py-8 text-center text-sm text-muted-foreground">
                 This collection is empty. Drag favorites here to add them.
               </p>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {collectionItems.map((fav) => (
                   <Card key={fav.itemId} className="hover:border-border/80 transition-colors">
                     <CardContent className="p-4">
                       <div className="flex items-start gap-3">
-                        <div className="mt-0.5 shrink-0 w-8 h-8 rounded-lg bg-primary/8 flex items-center justify-center text-primary">
-                          <FileText className="w-4 h-4" />
+                        <div className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                          <FileText className="size-4" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-foreground leading-snug">
+                          <p className="text-sm font-semibold leading-snug text-foreground">
                             {getTypeLabel(fav.type)}
                           </p>
-                          <p className="text-xs text-muted-foreground mt-0.5">
+                          <p className="mt-0.5 text-xs text-muted-foreground">
                             Added {new Date(fav.createdAt).toLocaleDateString()}
                           </p>
                         </div>
-                        <Badge variant="secondary" className="shrink-0 text-[10px]">
+                        <Badge variant="secondary" className="shrink-0">
                           {fav.type}
                         </Badge>
                       </div>
-                      <div className="flex items-center gap-2 mt-3 ml-11">
+                      <div className="ml-11 mt-3 flex items-center gap-2">
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-7 text-xs text-muted-foreground hover:text-destructive"
+                          className="text-muted-foreground hover:text-destructive"
                           onClick={() => removeFromCollection(fav.itemId)}
                         >
-                          <Trash2 data-icon="inline-start" className="w-3 h-3 mr-1" />
+                          <Trash2 className="size-3.5" />
                           Remove
                         </Button>
                       </div>
@@ -632,30 +608,21 @@ export default function FavoritesClient({
         {activeTab === "COLLECTIONS" && !selectedCollection && (
           <>
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {Array.from({ length: 3 }).map((_, i) => (
                   <SkeletonCard key={i} />
                 ))}
               </div>
             ) : collections.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-24 gap-4 text-muted-foreground">
-                <FolderOpen className="w-12 h-12 opacity-20" />
-                <div className="text-center">
-                  <p className="text-sm font-medium">No collections yet</p>
-                  <p className="text-xs mt-1">Create collections to organize your favorites</p>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-2"
-                  onClick={() => setShowCreateCollection(true)}
-                >
-                  <Plus data-icon="inline-start" className="w-4 h-4 mr-1.5" />
-                  Create Collection
-                </Button>
-              </div>
+              <EmptyState
+                icon={<FolderOpen className="size-6" />}
+                title="No collections yet"
+                description="Create collections to organize your favourites into exam-ready groups."
+                actionLabel="Create Collection"
+                onAction={() => setShowCreateCollection(true)}
+              />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {collections.map((col) => (
                   <DroppableCollection
                     key={col.id}
@@ -673,32 +640,27 @@ export default function FavoritesClient({
         {activeTab === "FAVORITES" && (
           <>
             {activeDragId && collections.length > 0 && (
-              <div className="mb-4 p-3 bg-primary/5 border border-primary/20 rounded-lg text-sm text-center">
-                <Folder className="w-4 h-4 inline mr-1.5" />
+              <div className="mb-4 rounded-lg border border-primary/20 bg-primary/5 p-3 text-center text-sm">
+                <Folder className="mr-1.5 inline size-4" />
                 Drop on a collection to add it
               </div>
             )}
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <SkeletonCard key={i} />
                 ))}
               </div>
             ) : filteredFavorites.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-24 gap-4 text-muted-foreground">
-                <Star className="w-12 h-12 opacity-20" />
-                <div className="text-center">
-                  <p className="text-sm font-medium">No favorites yet</p>
-                  <p className="text-xs mt-1">Star notes, syllabus, or PYQs to save them here</p>
-                </div>
-                <Button variant="outline" size="sm" className="mt-2" asChild>
-                  <Link href="/pdfs">
-                    Browse Notes
-                  </Link>
-                </Button>
-              </div>
+              <EmptyState
+                icon={<Star className="size-6" />}
+                title="No favourites yet"
+                description="Star notes, syllabus, or past questions to save them here."
+                actionLabel="Browse Notes"
+                actionHref="/pdfs"
+              />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredFavorites.map((fav) => (
                   <DraggableFavorite
                     key={fav.id}
@@ -721,7 +683,7 @@ export default function FavoritesClient({
           <Card className="shadow-lg opacity-90">
             <CardContent className="p-3">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <GripVertical className="w-4 h-4" />
+                <GripVertical className="size-4" />
                 Dragging...
               </div>
             </CardContent>

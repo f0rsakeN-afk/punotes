@@ -49,11 +49,11 @@ interface AuditLogsClientProps {
 }
 
 const actionColors: Record<string, string> = {
-  ROLE_CHANGE: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
-  USER_SUSPEND: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
-  USER_UNSUSPEND: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
-  USER_BAN: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
-  USER_UNBAN: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
+  ROLE_CHANGE: "bg-info/10 text-info",
+  USER_SUSPEND: "bg-warning/10 text-warning",
+  USER_UNSUSPEND: "bg-success/10 text-success",
+  USER_BAN: "bg-destructive/10 text-destructive",
+  USER_UNBAN: "bg-success/10 text-success",
 };
 
 const actionLabels: Record<string, string> = {
@@ -115,7 +115,7 @@ export default function AuditLogsClient({
       {/* Filters */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Filters</CardTitle>
+          <CardTitle>Filters</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -176,13 +176,13 @@ export default function AuditLogsClient({
               {logs.map((log) => (
                 <div
                   key={log.id}
-                  className="border rounded-lg p-4 hover:bg-muted/50 transition"
+                  className="rounded-lg border border-border/70 p-4 transition-colors hover:bg-muted/50"
                 >
                   {/* Header */}
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3 flex-1">
                       {/* Admin Avatar */}
-                      <Avatar className="h-10 w-10">
+                      <Avatar className="size-10">
                         <AvatarImage src={log.admin.profileImageUrl || undefined} alt={log.admin.displayName || log.admin.email} />
                         <AvatarFallback>{log.admin.email[0]}</AvatarFallback>
                       </Avatar>
@@ -208,7 +208,7 @@ export default function AuditLogsClient({
 
                       {/* Action Badge */}
                       <Badge
-                        className={actionColors[log.action] || "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"}
+                        className={actionColors[log.action] || "bg-muted text-muted-foreground"}
                       >
                         {log.action}
                       </Badge>
@@ -223,17 +223,17 @@ export default function AuditLogsClient({
                       }
                     >
                       {expandedId === log.id ? (
-                        <ChevronUp className="h-4 w-4" />
+                        <ChevronUp className="size-4" />
                       ) : (
-                        <ChevronDown className="h-4 w-4" />
+                        <ChevronDown className="size-4" />
                       )}
                     </Button>
                   </div>
 
                   {/* Details */}
                   {expandedId === log.id && log.details && (
-                    <div className="mt-4 pt-4 border-t">
-                      <div className="bg-muted rounded p-3 text-sm font-mono overflow-auto">
+                    <div className="mt-4 border-t border-border/70 pt-4">
+                      <div className="overflow-auto rounded-lg border border-border/70 bg-muted/40 p-3 font-mono text-sm">
                         <pre>{JSON.stringify(log.details, null, 2)}</pre>
                       </div>
                     </div>

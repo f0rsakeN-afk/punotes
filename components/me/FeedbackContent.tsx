@@ -25,7 +25,7 @@ export default function FeedbackContent() {
 
 
         {isError && (
-          <div className="text-center py-10 text-sm text-red-500">
+          <div className="text-center py-10 text-sm text-destructive">
             Failed to load feedback. Please try again.
           </div>
         )}
@@ -42,7 +42,7 @@ export default function FeedbackContent() {
             {data.map((item) => (
               <li
                 key={item.id}
-                className="p-3 rounded-xl border bg-background/50 backdrop-blur-sm hover:bg-accent/30 transition-colors"
+                className="rounded-xl border p-3 hover:bg-accent/30 transition-colors"
               >
                 <p className="text-sm leading-relaxed">{item.message}</p>
                 <div className="text-xs text-muted-foreground mt-1">

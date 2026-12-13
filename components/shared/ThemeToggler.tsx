@@ -1,15 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { Moon, Sun, Monitor } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
+
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,6 +12,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "punotes_theme_mode";
 
@@ -29,11 +31,7 @@ export default function ThemeToggle() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     const saved = localStorage.getItem(STORAGE_KEY) as "light" | "dark" | "auto" | null;
-    if (saved) {
-      setMode(saved);
-    } else {
-      setMode("auto");
-    }
+    setMode(saved ?? "auto");
   }, []);
 
   React.useEffect(() => {
@@ -54,11 +52,22 @@ export default function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <Button variant="ghost" size="icon" aria-label="Toggle theme" className="w-9 h-9 opacity-50">
-        <Sun className="h-[18px] w-[18px]" />
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label="Toggle theme"
+        className="opacity-50"
+        disabled
+      >
+        <Sun className="size-4" />
       </Button>
     );
   }
+
+  const items: { value: typeof mode; label: string; icon: typeof Sun }[] = [
+    { value: "light", label: "Light", icon: Sun },
+    { value: "dark", label: "Dark", icon: Moon },
+  ];
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -66,54 +75,46 @@ export default function ThemeToggle() {
         <DropdownMenu>
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="w-9 h-9 relative"
-              >
+              <Button variant="ghost" size="icon" aria-label="Toggle theme">
                 {mode === "auto" ? (
-                  <Monitor className="h-[18px] w-[18px] text-primary" />
+                  <Monitor className="size-4 text-primary" />
                 ) : theme === "dark" ? (
-                  <Moon className="h-[18px] w-[18px]" />
+                  <Moon className="size-4" />
                 ) : (
-                  <Sun className="h-[18px] w-[18px]" />
+                  <Sun className="size-4" />
                 )}
                 <span className="sr-only">Toggle theme</span>
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem
-              onClick={() => setMode("light")}
-              className={mode === "light" ? "bg-muted" : ""}
-            >
-              <Sun className="w-4 h-4 mr-2" />
-              Light
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => setMode("dark")}
-              className={mode === "dark" ? "bg-muted" : ""}
-            >
-              <Moon className="w-4 h-4 mr-2" />
-              Dark
-            </DropdownMenuItem>
+          <DropdownMenuContent align="end" className="w-44">
+            {items.map(({ value, label, icon: Icon }) => (
+              <DropdownMenuItem
+                key={value}
+                onClick={() => setMode(value)}
+                className={cn("gap-2", mode === value && "bg-muted")}
+              >
+                <Icon className="size-4" />
+                {label}
+              </DropdownMenuItem>
+            ))}
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => setMode("auto")}
-              className={mode === "auto" ? "bg-muted" : ""}
+              className={cn("gap-2", mode === "auto" && "bg-muted")}
             >
-              <Monitor className="w-4 h-4 mr-2" />
-              Auto (7PM - 7AM)
+              <Monitor className="size-4" />
+              Auto (System)
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <TooltipContent side="bottom">
           <p className="text-xs">
             {mode === "auto"
-              ? `Auto (${theme === "dark" ? "🌙 Night" : "☀️ Day"})`
+              ? `Auto (${theme === "dark" ? "Night" : "Day"})`
               : mode === "dark"
-              ? "Dark mode"
-              : "Light mode"}
+                ? "Dark mode"
+                : "Light mode"}
           </p>
         </TooltipContent>
       </Tooltip>

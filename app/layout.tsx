@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { StackProvider, StackTheme } from "@stackframe/stack";
 import { stackClientApp } from "@/stack/client";
-import { Outfit } from "next/font/google";
+import { Outfit, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { cn } from "@/lib/utils";
 import { Toaster } from "react-hot-toast";
-import { CommandMenu } from "@/components/shared/CommandMenu";
 
-const outfit = Outfit({subsets:['latin'],variable:'--font-sans', display:'swap', weight:['400','500','600','700'], preload:true});
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap", weight: ["400", "500", "600", "700"], preload: true });
+const sourceSans = Source_Sans_3({ subsets: ["latin"], variable: "--font-source-sans", display: "swap" });
 
 export const viewport: Viewport = {
   themeColor: "#DEDBC8",
@@ -145,7 +145,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" suppressHydrationWarning className={cn("font-sans", outfit.variable)} data-scroll-behavior="smooth">
+    <html lang="en" suppressHydrationWarning className={cn("font-sans", outfit.variable, sourceSans.variable)} data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://drive.google.com" />
         <link rel="apple-touch-icon" href="/icons/icon-512x512.png" />
@@ -172,8 +172,19 @@ export default function RootLayout({
               disableTransitionOnChange
             >
               {children}
-              <Toaster position="bottom-right" />
-              <CommandMenu />
+              <Toaster
+                position="bottom-right"
+                toastOptions={{
+                  style: {
+                    background: "var(--popover)",
+                    color: "var(--popover-foreground)",
+                    border: "1px solid var(--border)",
+                    borderRadius: "var(--radius)",
+                    fontSize: "0.875rem",
+                    boxShadow: "0 4px 16px rgb(0 0 0 / 0.08)",
+                  },
+                }}
+              />
             </ThemeProvider>
           </StackTheme>
         </StackProvider>

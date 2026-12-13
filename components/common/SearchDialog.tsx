@@ -127,20 +127,18 @@ export function SearchDialog({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <div onClick={() => setOpen(true)} className="cursor-pointer focus-visible:ring-2 focus-visible:ring-ring rounded-md" role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen(true); } }} aria-label="Open search">
-        {children}
-      </div>
+      <div onClick={() => setOpen(true)}>{children}</div>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="p-0 gap-0 max-w-lg overflow-hidden bg-popover backdrop-blur-xl">
+        <DialogContent className="gap-0 overflow-hidden bg-popover p-0 sm:max-w-lg">
           <DialogTitle className="sr-only">Search</DialogTitle>
           <DialogDescription className="sr-only">Search notes, syllabus and past questions</DialogDescription>
           {/* Search input */}
-          <div className="flex items-center gap-3 px-4 border-b border-border/60 dark:border-border/40">
+          <div className="flex items-center gap-3 border-b border-border/70 px-4">
             {loading ? (
-              <Loader2 data-icon="inline-start" className="w-4 h-4 text-muted-foreground animate-spin shrink-0" />
+              <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
             ) : (
-              <Search data-icon="inline-start" className="w-4 h-4 text-muted-foreground shrink-0" />
+              <Search className="size-4 shrink-0 text-muted-foreground" />
             )}
             <Input
               ref={inputRef}
@@ -149,15 +147,15 @@ export function SearchDialog({ children }: { children: React.ReactNode }) {
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Search notes, syllabus, PYQs..."
-              className="border-0 shadow-none h-12 text-base focus-visible:ring-0 px-2 bg-transparent dark:text-foreground placeholder:text-muted-foreground flex-1"
+              className="h-12 flex-1 border-0 bg-transparent px-2 text-base shadow-none placeholder:text-muted-foreground focus-visible:ring-0 dark:text-foreground"
             />
             {query && (
               <button
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="shrink-0 text-muted-foreground hover:text-foreground transition-colors"
+                className="shrink-0 rounded-md p-0.5 text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
               >
-                <X data-icon="inline-start" className="w-4 h-4" />
+                <X className="size-4" />
               </button>
             )}
           </div>
@@ -165,12 +163,24 @@ export function SearchDialog({ children }: { children: React.ReactNode }) {
           {/* Results */}
           <div role="listbox" aria-label="Search results" className="max-h-80 overflow-y-auto p-2">
             {query.length < 2 ? (
-              <div className="py-8 text-center text-sm text-muted-foreground">
+              <div className="px-4 py-10 text-center text-sm text-muted-foreground">
                 Type at least 2 characters to search
               </div>
-            ) : results.length === 0 && !loading ? (
-              <div className="py-8 text-center text-sm text-muted-foreground">
-                No results found
+            ) : loading && results.length === 0 ? (
+              <div className="space-y-1" aria-hidden="true">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="flex items-center gap-3 rounded-lg px-3 py-2.5">
+                    <div className="size-8 shrink-0 animate-pulse rounded-lg bg-muted" />
+                    <div className="flex-1 space-y-1.5">
+                      <div className="h-3.5 w-2/3 animate-pulse rounded bg-muted" />
+                      <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : results.length === 0 ? (
+              <div className="px-4 py-10 text-center text-sm text-muted-foreground">
+                No results found for “{query}”
               </div>
             ) : (
               <div className="space-y-1">
@@ -193,28 +203,28 @@ export function SearchDialog({ children }: { children: React.ReactNode }) {
                         setOpen(false);
                       }}
                       className={cn(
-                        "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring",
-                        i === selectedIndex ? "bg-primary/15 dark:bg-primary/20" : "hover:bg-muted/60 dark:hover:bg-muted/40"
+                        "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
+                        i === selectedIndex ? "bg-primary/10 dark:bg-primary/15" : "hover:bg-muted/60"
                       )}
                     >
-                      <div className="w-8 h-8 rounded-lg bg-primary/10 dark:bg-primary/20 flex items-center justify-center text-primary shrink-0">
-                        <Icon className="w-4 h-4" strokeWidth={1.75} />
+                      <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                        <Icon className="size-4" strokeWidth={1.75} />
                       </div>
-                      <div className="flex-1 min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className={cn(
-                          "text-sm font-medium truncate",
+                          "truncate text-sm font-medium",
                           i === selectedIndex && "text-foreground"
                         )}>{result.title}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="truncate text-xs text-muted-foreground">
                           {result.branch} &middot; Sem {result.semester}
                           {result.subject && ` · ${result.subject}`}
                         </p>
                       </div>
-                      <span className="shrink-0 text-xs font-medium px-1.5 py-0.5 rounded bg-primary/10 dark:bg-primary/25 text-primary">
+                      <span className="shrink-0 rounded border border-primary/20 bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary">
                         {typeLabel[result.type]}
                       </span>
                       <ArrowRight className={cn(
-                        "w-3.5 h-3.5 shrink-0 transition-colors",
+                        "size-3.5 shrink-0 transition-colors",
                         i === selectedIndex ? "text-primary" : "text-muted-foreground"
                       )} />
                     </button>
@@ -225,17 +235,17 @@ export function SearchDialog({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* Footer hint */}
-          <div className="px-4 py-2.5 border-t border-border/60 dark:border-border/40 flex items-center gap-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-4 border-t border-border/70 px-4 py-2.5 text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-muted dark:bg-muted/80 text-[10px] font-mono">↑↓</kbd>
+              <kbd className="rounded border border-border/60 bg-muted px-1.5 py-0.5 font-mono text-[10px]">↑↓</kbd>
               Navigate
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-muted dark:bg-muted/80 text-[10px] font-mono">↵</kbd>
+              <kbd className="rounded border border-border/60 bg-muted px-1.5 py-0.5 font-mono text-[10px]">↵</kbd>
               Open
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="px-1.5 py-0.5 rounded bg-muted dark:bg-muted/80 text-[10px] font-mono">Esc</kbd>
+              <kbd className="rounded border border-border/60 bg-muted px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd>
               Close
             </span>
           </div>

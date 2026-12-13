@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import {
+  BookOpen,
+  FileText,
   GraduationCap,
   Users,
   Globe,
   Heart,
-  Loader2,
 } from "lucide-react";
 
 function GithubIcon({ className }: { className?: string }) {
@@ -24,6 +25,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { useGetStats } from "@/services/stats";
 
 const faqs = [
@@ -69,57 +71,12 @@ const faqs = [
   },
 ];
 
-function FileText(props: React.SVGProps<SVGSVGElement> & { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
-      <polyline points="14 2 14 8 20 8" />
-      <line x1="16" x2="8" y1="13" y2="13" />
-      <line x1="16" x2="8" y1="17" y2="17" />
-      <line x1="10" x2="8" y1="9" y2="9" />
-    </svg>
-  );
-}
-
-function BookOpen(props: React.SVGProps<SVGSVGElement> & { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="24"
-      height="24"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...props}
-    >
-      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-    </svg>
-  );
-}
-
 function StatSkeleton() {
   return (
-    <div className="text-center animate-pulse">
-      <div className="w-5 h-5 mx-auto mb-3 text-primary">
-        <Loader2 className="w-5 h-5 animate-spin" />
-      </div>
-      <div className="h-8 bg-muted rounded w-16 mx-auto mb-1" />
-      <div className="h-4 bg-muted rounded w-20 mx-auto" />
+    <div className="animate-pulse text-center">
+      <div className="mx-auto mb-3 size-5 rounded bg-muted" />
+      <div className="mx-auto mb-1 h-8 w-16 rounded bg-muted" />
+      <div className="mx-auto h-4 w-20 rounded bg-muted" />
     </div>
   );
 }
@@ -137,22 +94,21 @@ export default function AboutPage() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden py-10">
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute left-1/2 top-[-220px] h-[420px] w-[720px] max-w-none -translate-x-1/2 rounded-full bg-primary/[0.12] blur-3xl dark:bg-primary/[0.15]" />
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
-        </div>
-        <div className="relative max-w-6xl mx-auto text-center animate-in fade-in slide-in-from-bottom-4 duration-500">
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-xs font-medium mb-6">
-            <Heart className="w-3.5 h-3.5" />
+      <section className="relative overflow-hidden border-b border-border/60 py-16 sm:py-20">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:48px_48px] opacity-20 [mask-image:radial-gradient(ellipse_65%_55%_at_50%_0%,black,transparent)]"
+        />
+        <div className="relative mx-auto max-w-3xl text-center animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <p className="mb-5 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-primary">
             Built with purpose
-          </div>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-foreground mb-6">
-            Empowering Students.
+          </p>
+          <h1 className="mb-6 font-heading text-4xl font-bold leading-[1.08] tracking-tight text-foreground sm:text-5xl md:text-6xl">
+            Empowering students.
             <br />
-            <span className="text-primary">Sharing Knowledge.</span>
+            <span className="text-primary">Sharing knowledge.</span>
           </h1>
-          <p className="text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
+          <p className="mx-auto max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             A centralized hub for Purbanchal University notes, resources, and
             academic materials built by students, for students.
           </p>
@@ -160,167 +116,138 @@ export default function AboutPage() {
       </section>
 
       {/* Stats */}
-      <section className="py-10 border rounded-xl border-border/50 bg-muted/30" aria-live="polite" aria-atomic="true">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6" role="status" aria-live="polite">
-            {isLoading
-              ? Array.from({ length: 4 }).map((_, i) => <StatSkeleton key={i} />)
-              : statItems.map((stat, i) => (
-                  <div key={stat.label} className="text-center animate-in fade-in slide-in-from-bottom-4 duration-300" style={{ animationDelay: `${i * 75}ms` }}>
-                    <stat.icon className="w-5 h-5 mx-auto mb-3 text-primary" aria-hidden="true" />
-                    <div className="text-2xl sm:text-3xl font-bold text-foreground mb-1">{stat.value}</div>
-                    <div className="text-sm text-muted-foreground">{stat.label}</div>
-                  </div>
-                ))}
-          </div>
-          <span className="sr-only" role="status" aria-live="polite">
-            {isLoading ? "Loading statistics" : `Loaded ${statItems.length} statistics`}
-          </span>
+      <section className="rounded-xl border border-border/60 bg-muted/30 px-4 py-8 sm:px-6" aria-live="polite" aria-atomic="true">
+        <div className="grid grid-cols-2 gap-6 lg:grid-cols-4" role="status" aria-live="polite">
+          {isLoading
+            ? Array.from({ length: 4 }).map((_, i) => <StatSkeleton key={i} />)
+            : statItems.map((stat, i) => (
+                <div key={stat.label} className="text-center animate-in fade-in slide-in-from-bottom-4 duration-300" style={{ animationDelay: `${i * 75}ms` }}>
+                  <stat.icon className="mx-auto mb-3 size-5 text-primary" aria-hidden="true" />
+                  <div className="mb-1 font-heading text-2xl font-bold tabular-nums text-foreground sm:text-3xl">{stat.value}</div>
+                  <div className="text-sm text-muted-foreground">{stat.label}</div>
+                </div>
+              ))}
         </div>
+        <span className="sr-only" role="status" aria-live="polite">
+          {isLoading ? "Loading statistics" : `Loaded ${statItems.length} statistics`}
+        </span>
       </section>
 
       {/* Mission */}
-      <section className="py-10">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <p className="text-xs font-medium uppercase tracking-widest text-primary mb-3">
-                Our Mission
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-4 text-foreground">
-                Democratizing Education
-              </h2>
-              <p className="text-muted-foreground leading-relaxed mb-6">
-                We believe that quality education resources should be accessible to everyone.
-                PuNotes bridges the gap between students who have notes and students who need them,
-                creating a collaborative learning environment where knowledge flows freely.
-              </p>
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Globe data-icon="inline-start" className="w-4 h-4 text-primary" />
-                  <span>Open to all PU students</span>
-                </div>
-              </div>
+      <section className="py-12">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
+          <div>
+            <p className="mb-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-primary">
+              Our Mission
+            </p>
+            <h2 className="mb-4 font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              Democratizing Education
+            </h2>
+            <p className="mb-6 leading-relaxed text-muted-foreground">
+              We believe that quality education resources should be accessible to everyone.
+              PuNotes bridges the gap between students who have notes and students who need them,
+              creating a collaborative learning environment where knowledge flows freely.
+            </p>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Globe data-icon="inline-start" className="size-4 text-primary" />
+              <span>Open to all PU students</span>
             </div>
-
-            {/* Mission visual */}
-            <Card className="p-6 bg-linear-to-br from-primary/5 to-primary/10 border-primary/20">
-              <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
-                    <GraduationCap data-icon="inline-start" className="w-4 h-4 text-primary" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-foreground text-sm">Academic Excellence</p>
-                    <p className="text-xs text-muted-foreground">Curated, verified content for every subject</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
-                    <Users data-icon="inline-start" className="w-4 h-4 text-primary" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-foreground text-sm">Community Driven</p>
-                    <p className="text-xs text-muted-foreground">Students helping students succeed</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
-                    <Heart data-icon="inline-start" className="w-4 h-4 text-primary" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-foreground text-sm">Always Free</p>
-                    <p className="text-xs text-muted-foreground">No paywalls, no hidden costs</p>
-                  </div>
-                </div>
-              </div>
-            </Card>
           </div>
+
+          {/* Mission visual */}
+          <Card className="border-primary/15 bg-primary/5">
+            <CardContent className="space-y-4 p-6">
+              {[
+                { icon: GraduationCap, title: "Academic Excellence", desc: "Curated, verified content for every subject" },
+                { icon: Users, title: "Community Driven", desc: "Students helping students succeed" },
+                { icon: Heart, title: "Always Free", desc: "No paywalls, no hidden costs" },
+              ].map((item) => (
+                <div key={item.title} className="flex items-start gap-3">
+                  <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/20">
+                    <item.icon data-icon="inline-start" className="size-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">{item.title}</p>
+                    <p className="text-xs text-muted-foreground">{item.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
         </div>
       </section>
 
       {/* Creator */}
-      <section className="py-10 border-t border-border/50">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-10">
-            <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground mb-2">
-              Maintainer
-            </p>
-            <h2 className="text-2xl font-bold tracking-tight">
-              Built & Maintained by
-            </h2>
-          </div>
-          <div className="flex justify-center">
-            <Card className="p-6 w-full max-w-md">
-              <CardContent className="flex flex-col items-center text-center">
-                <Image
-                  src="https://avatars.githubusercontent.com/u/125626718?v=4"
-                  alt="f0rsakeN-afk"
-                  width={80}
-                  height={80}
-                  className="w-20 h-20 rounded-full mb-4 border-2 border-primary/20"
-                />
-                <h3 className="font-semibold text-lg mb-1">Naresh Rajbanshi</h3>
-                <p className="text-xs text-muted-foreground mb-3">
-                  Computer Engineering · Purbanchal University
-                </p>
-                <p className="text-sm text-muted-foreground mb-4 italic">
-                  &ldquo;I&apos;m afraid I&apos;ll disappear long before<br />
-                  my heart ever learns to let go.&rdquo;
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                  <a
-                    href="https://nareshrajbanshi.com.np"
-                    target="_blank"
-                    rel="author noopener"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
-                  >
-                    <Globe data-icon="inline-start" className="w-4 h-4" />
+      <section className="border-t border-border/60 py-12">
+        <div className="mb-10 text-center">
+          <p className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            Maintainer
+          </p>
+          <h2 className="font-heading text-2xl font-bold tracking-tight">
+            Built &amp; Maintained by
+          </h2>
+        </div>
+        <div className="flex justify-center">
+          <Card className="w-full max-w-md">
+            <CardContent className="flex flex-col items-center p-6 text-center">
+              <Image
+                src="https://avatars.githubusercontent.com/u/125626718?v=4"
+                alt="f0rsakeN-afk"
+                width={80}
+                height={80}
+                className="mb-4 size-20 rounded-full border-2 border-primary/20"
+              />
+              <h3 className="mb-1 font-heading text-lg font-semibold">Naresh Rajbanshi</h3>
+              <p className="mb-3 text-xs text-muted-foreground">
+                Computer Engineering · Purbanchal University
+              </p>
+              <p className="mb-4 text-sm italic text-muted-foreground">
+                &ldquo;I&apos;m afraid I&apos;ll disappear long before<br />
+                my heart ever learns to let go.&rdquo;
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <Button variant="outline" asChild>
+                  <a href="https://nareshrajbanshi.com.np" target="_blank" rel="author noopener">
+                    <Globe data-icon="inline-start" className="size-4" />
                     Portfolio
                   </a>
-                  <a
-                    href="https://github.com/f0rsaken-afk"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary text-sm font-medium hover:bg-primary/20 transition-colors"
-                  >
-                    <GithubIcon className="w-4 h-4" />
+                </Button>
+                <Button variant="outline" asChild>
+                  <a href="https://github.com/f0rsaken-afk" target="_blank" rel="noopener noreferrer">
+                    <GithubIcon className="size-4" />
                     GitHub
                   </a>
-                  <a
-                    href="/share"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors"
-                  >
-                    Contribute
-                  </a>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-          <p className="text-center text-muted-foreground text-sm mt-6 italic">
-            Built with code and a whole lot of love 💕
-          </p>
+                </Button>
+                <Button asChild>
+                  <a href="/share">Contribute</a>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </div>
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          Built and maintained with care.
+        </p>
       </section>
 
       {/* FAQ */}
-      <section className="py-10 border-t border-border/50">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10">
-            <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground mb-2">
+      <section className="border-t border-border/60 py-12">
+        <div className="mx-auto max-w-3xl">
+          <div className="mb-8 text-center">
+            <p className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
               FAQ
             </p>
-            <h2 className="text-2xl font-bold tracking-tight">
+            <h2 className="font-heading text-2xl font-bold tracking-tight">
               Common questions
             </h2>
           </div>
           <Accordion type="single" collapsible className="w-full">
             {faqs.map((faq, i) => (
               <AccordionItem key={i} value={`item-${i}`}>
-                <AccordionTrigger className="text-left text-sm font-medium hover:text-primary transition-colors">
+                <AccordionTrigger className="text-left text-sm font-medium transition-colors hover:text-primary">
                   {faq.q}
                 </AccordionTrigger>
-                <AccordionContent className="text-sm text-muted-foreground leading-relaxed pb-4">
+                <AccordionContent className="pb-4 text-sm leading-relaxed text-muted-foreground">
                   {faq.a}
                 </AccordionContent>
               </AccordionItem>

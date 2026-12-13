@@ -1,6 +1,7 @@
+import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
 
 interface EmptyStateProps {
   icon?: React.ReactNode;
@@ -12,17 +13,38 @@ interface EmptyStateProps {
   className?: string;
 }
 
-export function EmptyState({ icon, title, description, actionLabel, actionHref, onAction, className }: EmptyStateProps) {
+/** Shared empty / zero-result state used across listings. */
+export function EmptyState({
+  icon,
+  title,
+  description,
+  actionLabel,
+  actionHref,
+  onAction,
+  className,
+}: EmptyStateProps) {
   return (
-    <div className={cn("flex flex-col items-center justify-center text-center py-12 px-4 border rounded-xl bg-card", className)}>
-      {icon && <div className="w-12 h-12 opacity-20 mb-3 flex items-center justify-center">{icon}</div>}
-      <h3 className="font-semibold text-base">{title}</h3>
-      {description && <p className="text-sm text-muted-foreground mt-1 max-w-sm">{description}</p>}
-      {(actionLabel && (actionHref || onAction)) && (
-        <Button asChild={!!actionHref} onClick={onAction} size="sm" className="mt-4">
+    <div
+      role="status"
+      className={cn(
+        "flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40 px-6 py-16 text-center",
+        className
+      )}
+    >
+      {icon ? (
+        <div className="mb-4 grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">
+          {icon}
+        </div>
+      ) : null}
+      <h3 className="font-heading text-sm font-semibold text-foreground">{title}</h3>
+      {description ? (
+        <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
+      ) : null}
+      {actionLabel && (actionHref || onAction) ? (
+        <Button asChild={!!actionHref} onClick={onAction} size="sm" className="mt-5">
           {actionHref ? <Link href={actionHref}>{actionLabel}</Link> : <span>{actionLabel}</span>}
         </Button>
-      )}
+      ) : null}
     </div>
   );
 }

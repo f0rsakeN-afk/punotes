@@ -1,9 +1,8 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { AlertTriangle } from "lucide-react";
 import { useRouter } from "next/navigation";
+
+import { ErrorState } from "@/components/shared/ErrorState";
 
 export default function Error({
   error,
@@ -13,28 +12,18 @@ export default function Error({
   reset: () => void;
 }) {
   const router = useRouter();
+
+  const message =
+    process.env.NODE_ENV === "development"
+      ? error.message
+      : "An unexpected error occurred. Please try again.";
+
   return (
-    <div className="flex items-center justify-center py-16 px-4">
-      <Card className="w-full max-w-md">
-        <CardContent className="p-8 text-center space-y-4">
-          <div className="w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center mx-auto">
-            <AlertTriangle className="w-6 h-6 text-destructive" />
-          </div>
-          <h2 className="text-xl font-semibold">Something went wrong</h2>
-          <p className="text-sm text-muted-foreground">
-            {error.message || "An unexpected error occurred. Please try again."}
-          </p>
-          {error.digest && (
-            <p className="text-xs text-muted-foreground font-mono">Error ID: {error.digest}</p>
-          )}
-          <div className="flex gap-2 justify-center pt-2">
-            <Button onClick={reset}>Try again</Button>
-            <Button variant="outline" onClick={() => router.push("/")}>
-              Go home
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+    <ErrorState
+      message={message || "An unexpected error occurred. Please try again."}
+      digest={error.digest}
+      onRetry={reset}
+      onHome={() => router.push("/")}
+    />
   );
 }

@@ -59,11 +59,11 @@ export default function Feedback() {
       {isAdmin && (
         <Dialog>
           <DialogTrigger asChild>
-            <Button aria-label="View submitted feedback" className="fixed bottom-5 right-5 py-5 cursor-pointer rounded-full z-50">
-              <ScrollText />
+            <Button aria-label="View submitted feedback" size="icon" className="fixed bottom-5 right-5 z-50 size-12 rounded-full shadow-lg">
+              <ScrollText className="size-5" />
             </Button>
           </DialogTrigger>
-          <DialogContent aria-describedby={undefined}>
+          <DialogContent>
             <DialogTitle className="sr-only">View submitted feedback</DialogTitle>
             <DialogDescription className="sr-only">List of feedback submitted by users</DialogDescription>
             <FeedbackContent />
@@ -71,9 +71,9 @@ export default function Feedback() {
         </Dialog>
       )}
       {/* Page Heading */}
-      <div className="text-center mb-8 space-y-3">
-        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10">
-          <MessageCircle className="w-8 h-8 text-primary" />
+      <div className="mb-8 text-center">
+        <div className="mb-6 inline-grid size-16 place-items-center rounded-xl bg-primary/10 text-primary">
+          <MessageCircle className="size-8" />
         </div>
         <PageHeader
           center
@@ -85,7 +85,7 @@ export default function Feedback() {
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="space-y-6 bg-card p-6 sm:p-8 rounded-xl border border-border/60 max-w-xl mx-auto"
+          className="mx-auto max-w-xl space-y-6 rounded-xl border border-border/70 bg-card p-6 shadow-xs sm:p-8"
         >
           <FormField
             control={form.control}
@@ -93,12 +93,11 @@ export default function Feedback() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                  <Mail className="w-4 h-4 text-primary" /> Email Address
+                  <Mail className="size-4 text-primary" /> Email Address
                 </FormLabel>
                 <FormControl>
                   <Input
                     disabled={!!user?.primaryEmail}
-                    className="h-11"
                     placeholder="you@example.com"
                     autoComplete="email"
                     {...field}
@@ -106,7 +105,7 @@ export default function Feedback() {
                   />
                 </FormControl>
                 <FormMessage />
-                <p className="text-sm text-muted-foreground mt-1.5">
+                <p className="mt-1.5 text-xs text-muted-foreground">
                   We won&apos;t share your email. Only used to respond if needed.
                 </p>
               </FormItem>
@@ -119,13 +118,12 @@ export default function Feedback() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                  <User className="w-4 h-4 text-primary" /> Full Name
+                  <User className="size-4 text-primary" /> Full Name
                 </FormLabel>
                 <FormControl>
                   <Input
                     disabled={!!user?.displayName}
                     type="text"
-                    className="h-11"
                     autoComplete="name"
                     {...field}
                     placeholder="Your name"
@@ -142,17 +140,17 @@ export default function Feedback() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                  <MessageCircle className="w-4 h-4 text-primary" /> Your Message
+                  <MessageCircle className="size-4 text-primary" /> Your Message
                 </FormLabel>
                 <FormControl>
                   <Textarea
                     {...field}
-                    placeholder="Type your suggestions, issues, or anything you&apos;d like us to know..."
+                    placeholder="Type your suggestions, issues, or anything you'd like us to know..."
                     className="min-h-[150px]"
                   />
                 </FormControl>
                 <FormMessage />
-                <p className="text-sm text-muted-foreground mt-1.5">
+                <p className="mt-1.5 text-xs text-muted-foreground">
                   Be as detailed as you like! We appreciate every message.
                 </p>
               </FormItem>
@@ -161,19 +159,20 @@ export default function Feedback() {
 
           <Button
             type="submit"
-            className="w-full flex items-center justify-center gap-2 cursor-pointer h-11"
+            size="lg"
+            className="w-full cursor-pointer gap-2"
             disabled={sendFeedbackMutation.isPending}
             aria-describedby="feedback-status"
           >
             {sendFeedbackMutation.isPending ? (
               <span className="flex items-center gap-2">
-                <Loader className="w-4 h-4 animate-spin" />
+                <Loader className="size-4 animate-spin" />
                 Submitting...
               </span>
             ) : (
               <span className="flex items-center gap-2">
                 Submit Feedback
-                <CheckCircle2 className="w-4 h-4" />
+                <CheckCircle2 className="size-4" />
               </span>
             )}
           </Button>
@@ -183,7 +182,7 @@ export default function Feedback() {
         </form>
       </Form>
 
-      <p className="text-center text-sm text-muted-foreground mt-8">
+      <p className="mt-8 text-center text-sm text-muted-foreground">
         Your feedback is important to us. Thank you for helping us make this platform better!
       </p>
     </div>
