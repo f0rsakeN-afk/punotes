@@ -10,14 +10,13 @@ export default function ChangelogPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
-        center
         eyebrow="Release notes"
         title="Changelog"
         description="We're constantly improving PuNotes. Here's what we've been working on."
         className="mb-10"
       />
 
-      <ol className="relative space-y-6 before:absolute before:inset-y-2 before:left-2 before:w-px before:bg-border">
+      <ol className="relative space-y-6 before:absolute before:inset-y-2 before:left-2 before:w-px before:bg-line">
         <ChangelogItem
           version="v2.0.0"
           date="January 18, 2026"

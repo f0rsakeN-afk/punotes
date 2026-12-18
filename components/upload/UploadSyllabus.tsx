@@ -71,7 +71,7 @@ export default function UploadSyllabus() {
       </DialogHeader>
 
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-5 space-y-4">
           <FormField
             control={form.control}
             name="semester"
@@ -83,7 +83,7 @@ export default function UploadSyllabus() {
                     onValueChange={field.onChange}
                     value={field.value?.toString()}
                   >
-                    <SelectTrigger aria-label="Select semester" className="w-full h-11">
+                    <SelectTrigger aria-label="Select semester" className="w-full">
                       <SelectValue placeholder="Select a semester" />
                     </SelectTrigger>
                     <SelectContent>
@@ -108,12 +108,12 @@ export default function UploadSyllabus() {
                 <FormLabel>Branch</FormLabel>
                 <FormControl>
                   <Select onValueChange={field.onChange} value={field.value}>
-                    <SelectTrigger aria-label="Select branch" className="w-full h-11">
+                    <SelectTrigger aria-label="Select branch" className="w-full">
                       <SelectValue placeholder="Select a branch" />
                     </SelectTrigger>
                     <SelectContent>
                       {BranchEnum.options.map((b) => (
-                        <SelectItem value={b} key={b} className="">
+                        <SelectItem value={b} key={b}>
                           {b}
                         </SelectItem>
                       ))}
@@ -133,7 +133,6 @@ export default function UploadSyllabus() {
                 <FormLabel>File Size (e.g., 2MB)</FormLabel>
                 <FormControl>
                   <Input
-                    className="h-11"
                     type="text"
                     placeholder="Enter file size"
                     {...field}
@@ -160,8 +159,8 @@ export default function UploadSyllabus() {
                   />
                 ) : (
                   <div className="flex items-center gap-2 rounded-lg border border-border/70 bg-muted/40 p-3">
-                    <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                    <span className="text-sm truncate flex-1">{uploadedUrl.split("/").pop()}</span>
+                    <CheckCircle2 className="size-4 shrink-0 text-success" />
+                    <span className="min-w-0 flex-1 truncate text-sm">{uploadedUrl.split("/").pop()}</span>
                     <Button
                       type="button"
                       variant="ghost"
@@ -182,19 +181,19 @@ export default function UploadSyllabus() {
 
           <Button
             type="submit"
-            className="w-full cursor-pointer"
+            className="w-full"
             disabled={mutation.isPending}
           >
             {mutation.isPending ? (
-              <span className="flex items-center gap-2">
-                <Loader className="size-4 animate-spin" />{" "}
+              <>
+                <Loader className="size-4 animate-spin" />
                 Submitting...
-              </span>
+              </>
             ) : (
-              <span className="flex items-center gap-2">
+              <>
                 Upload Syllabus
-                <CheckCircle2 className="size-5" />
-              </span>
+                <CheckCircle2 className="size-4" />
+              </>
             )}
           </Button>
         </form>

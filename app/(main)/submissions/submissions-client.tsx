@@ -55,12 +55,11 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
 
   return (
     <>
-      <div className="mb-8">
-        <PageHeader
-          title="My Submissions"
-          description="Track the status of your shared Google Drive links"
-        />
-      </div>
+      <PageHeader
+        title="My Submissions"
+        description="Track the status of your shared Google Drive links"
+        className="mb-8"
+      />
 
       {submissions.length === 0 ? (
         <EmptyState
@@ -71,23 +70,23 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
           actionHref="/share"
         />
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {submissions.map((submission) => {
             const Icon = typeIcons[submission.type];
             const status = statusConfig[submission.status];
             const StatusIcon = status.icon;
 
             return (
-              <Card key={submission.id} className="transition-shadow hover:shadow-sm">
+              <Card key={submission.id} className="transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-border hover:shadow-sm">
                 <CardContent className="p-4 sm:p-5">
                   <div className="flex items-start gap-4">
-                    <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                      <Icon className="size-5" />
+                    <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                      <Icon className="size-4" strokeWidth={1.75} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="mb-2 flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h3 className="truncate font-heading font-medium text-foreground">
+                          <h3 className="truncate font-heading text-[0.95rem] font-semibold tracking-tight text-foreground">
                             {submission.title}
                           </h3>
                           <p className="mt-0.5 text-sm text-muted-foreground">

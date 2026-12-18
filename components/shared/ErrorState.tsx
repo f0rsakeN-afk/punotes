@@ -29,7 +29,7 @@ export function ErrorState({
           <p className="mt-3 font-mono text-xs text-muted-foreground">Error ID: {digest}</p>
         ) : null}
         {onRetry || onHome ? (
-          <div className="mt-6 flex justify-center gap-2">
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
             {onRetry ? <Button onClick={onRetry}>Try again</Button> : null}
             {onHome ? (
               <Button variant="outline" onClick={onHome}>

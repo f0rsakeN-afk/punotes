@@ -30,7 +30,7 @@ export function ResourceCard({
   return (
     <article
       className={cn(
-        "group flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-4 shadow-xs transition-all duration-150 hover:border-border hover:shadow-sm",
+        "group flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-4 shadow-xs transition-[border-color,box-shadow,transform] duration-200 ease-[var(--motion-ease-standard)] hover:border-border hover:shadow-sm",
         className
       )}
     >
@@ -44,7 +44,7 @@ export function ResourceCard({
         <div className="min-w-0 flex-1">
           <p
             className={cn(
-              "truncate text-sm font-semibold leading-snug text-foreground",
+              "truncate font-heading text-[0.9rem] leading-snug font-semibold text-foreground",
               titleClassName
             )}
           >
@@ -80,7 +80,7 @@ export function ResourceGrid({
   return (
     <div
       className={cn(
-        "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3",
+        "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3",
         className
       )}
     >

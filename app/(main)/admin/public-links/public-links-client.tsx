@@ -62,16 +62,15 @@ export default function PublicLinksClient({
 
   return (
     <>
-      <div className="mb-8">
-        <PageHeader
-          title="Public Link Submissions"
-          description="Review and approve links submitted by users"
-        />
-      </div>
+      <PageHeader
+        title="Public Link Submissions"
+        description="Review and approve links submitted by users"
+        className="mb-8"
+      />
 
       <Tabs defaultValue="pending" className="w-full">
         <TabsList className="mb-6">
-          <TabsTrigger value="pending" className="gap-2">
+          <TabsTrigger value="pending">
             <Clock className="size-4" />
             Pending
             {pending.length > 0 && (
@@ -80,7 +79,7 @@ export default function PublicLinksClient({
               </Badge>
             )}
           </TabsTrigger>
-          <TabsTrigger value="reviewed" className="gap-2">
+          <TabsTrigger value="reviewed">
             <CheckCircle className="size-4" />
             Reviewed
           </TabsTrigger>
@@ -90,17 +89,17 @@ export default function PublicLinksClient({
           {pending.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center">
-                <p className="text-muted-foreground">No pending submissions</p>
+                <p className="text-sm text-muted-foreground">No pending submissions</p>
               </CardContent>
             </Card>
           ) : (
             <div className="space-y-4">
               {pending.map((link) => (
                 <Card key={link.id}>
-                  <CardContent className="p-6">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-2">
+                  <CardContent className="p-5 sm:p-6">
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-2 flex items-center gap-2">
                           {(() => {
                             const Icon = typeIcons[link.type];
                             return Icon ? <Icon className="size-4 text-primary" /> : null;
@@ -112,11 +111,11 @@ export default function PublicLinksClient({
                             {link.type}
                           </Badge>
                         </div>
-                        <p className="text-sm text-muted-foreground mb-2">
+                        <p className="mb-2 text-sm text-muted-foreground">
                           {link.branch} · Semester {link.semester}
                         </p>
                         {link.description && (
-                          <p className="text-sm text-muted-foreground mb-2">
+                          <p className="mb-2 text-sm text-muted-foreground">
                             {link.description}
                           </p>
                         )}
@@ -126,7 +125,7 @@ export default function PublicLinksClient({
                           <span>{new Date(link.createdAt).toLocaleDateString()}</span>
                         </div>
                       </div>
-                      <div className="flex sm:flex-col gap-2 shrink-0">
+                      <div className="flex shrink-0 gap-2 sm:flex-col">
                         <a
                           href={link.url}
                           target="_blank"
@@ -169,17 +168,17 @@ export default function PublicLinksClient({
           {reviewed.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center">
-                <p className="text-muted-foreground">No reviewed links yet</p>
+                <p className="text-sm text-muted-foreground">No reviewed links yet</p>
               </CardContent>
             </Card>
           ) : (
             <div className="space-y-4">
               {reviewed.map((link) => (
                 <Card key={link.id}>
-                  <CardContent className="p-6">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-2">
+                  <CardContent className="p-5 sm:p-6">
+                    <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-2 flex items-center gap-2">
                           {(() => {
                             const Icon = typeIcons[link.type];
                             return Icon ? <Icon className="size-4 text-primary" /> : null;
@@ -193,11 +192,11 @@ export default function PublicLinksClient({
                             {link.status}
                           </Badge>
                         </div>
-                        <p className="text-sm text-muted-foreground mb-2">
+                        <p className="mb-2 text-sm text-muted-foreground">
                           {link.branch} · Semester {link.semester}
                         </p>
                         {link.adminNotes && (
-                          <p className="text-sm text-muted-foreground italic mb-2">
+                          <p className="mb-2 text-sm italic text-muted-foreground">
                             Admin note: {link.adminNotes}
                           </p>
                         )}

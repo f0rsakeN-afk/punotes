@@ -13,7 +13,7 @@ export default function DesignPreviewPage() {
 
   return (
     <div className="space-y-4 py-10">
-      <h1 className="font-heading text-2xl font-bold">Component preview</h1>
+      <h1 className="font-display text-3xl tracking-tight">Component preview</h1>
       <div className="flex flex-wrap gap-3">
         <Button onClick={() => setAuthOpen(true)}>Auth gate</Button>
         <Button onClick={() => setShareOpen(true)}>Share dialog</Button>

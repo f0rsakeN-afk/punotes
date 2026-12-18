@@ -63,13 +63,13 @@ export function InstallPrompt() {
 
   return (
     <div className="pointer-events-none fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-0 right-0 z-50 p-3 sm:p-4">
-      <div className="pointer-events-auto mx-auto max-w-lg rounded-xl border border-border/70 bg-popover p-4 shadow-lg animate-in slide-in-from-bottom-4">
+      <div className="pointer-events-auto mx-auto max-w-lg rounded-xl border border-border/70 bg-popover p-4 shadow-lg">
         <div className="flex items-start gap-3">
-          <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-            <Download className="size-5" />
+          <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+            <Download className="size-4" strokeWidth={1.75} />
           </div>
           <div className="min-w-0 flex-1">
-            <h3 className="font-heading text-sm font-semibold text-popover-foreground">Install PuNotes</h3>
+            <h3 className="font-heading text-sm font-semibold tracking-tight text-popover-foreground">Install PuNotes</h3>
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
               Add to your home screen for quick access and offline reading.
             </p>

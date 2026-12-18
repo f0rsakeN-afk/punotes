@@ -30,8 +30,8 @@ export const DownloadButton = ({ url, className }: DownloadButtonProps) => {
         <Button
             variant="outline"
             className={cn(
-                "flex gap-2 items-center text-xs lg:text-sm transition-all duration-200",
-                isLoading && "opacity-80 cursor-wait",
+                "flex items-center gap-2 text-xs lg:text-sm",
+                isLoading && "cursor-wait opacity-80",
                 className
             )}
             asChild
@@ -45,12 +45,12 @@ export const DownloadButton = ({ url, className }: DownloadButtonProps) => {
             >
                 {isLoading ? (
                     <>
-                        <Loader2 data-icon="inline-start" className="w-4 h-4 animate-spin" />
+                        <Loader2 data-icon="inline-start" className="size-4 animate-spin" />
                         Starting...
                     </>
                 ) : (
                     <>
-                        <Download data-icon="inline-start" className="w-4 h-4" />
+                        <Download data-icon="inline-start" className="size-4" />
                         Download
                     </>
                 )}

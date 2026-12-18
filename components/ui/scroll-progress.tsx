@@ -32,7 +32,7 @@ export function ScrollProgress({
       )}
     >
       <div
-        className="h-full origin-left bg-gradient-to-r from-primary via-primary/80 to-primary/60 transition-transform duration-75 ease-out"
+        className="h-full origin-left bg-primary transition-transform duration-75 ease-out"
         style={{
           transform: `scaleX(${progress})`,
         }}

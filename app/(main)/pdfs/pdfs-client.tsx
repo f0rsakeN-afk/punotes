@@ -70,14 +70,13 @@ export default function BranchesPage() {
 
   return (
     <>
-      <div className="mb-8">
-        <PageHeader
-          title="Explore Branches"
-          description="Choose your department to access notes, syllabus, and past papers."
-        />
-      </div>
+      <PageHeader
+        title="Explore Branches"
+        description="Choose your department to access notes, syllabus, and past papers."
+        className="mb-8"
+      />
 
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-8 flex flex-col gap-3 border-b border-line pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
           {filters.map((f) => (
             <FilterChip
@@ -117,11 +116,11 @@ export default function BranchesPage() {
                 key={b}
                 href={`/pdfs/${encodeURIComponent(b)}`}
                 prefetch
-                className="group flex h-full flex-col gap-4 rounded-xl border border-border/70 bg-card p-5 shadow-xs transition-all duration-150 hover:border-border hover:shadow-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40 animate-in fade-in slide-in-from-bottom-4"
+                className="group flex h-full flex-col gap-4 rounded-xl border border-border/70 bg-card p-5 shadow-xs transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-border hover:shadow-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
               >
                 <div className="flex items-start justify-between">
                   <div className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
-                    <Icon className="size-4.5" strokeWidth={1.75} />
+                    <Icon className="size-4" strokeWidth={1.75} />
                   </div>
                   <Badge variant="secondary" className="text-xs font-medium">
                     {category[b]}
@@ -129,17 +128,17 @@ export default function BranchesPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <h3 className="font-heading font-semibold text-foreground transition-colors duration-150 group-hover:text-primary">
+                  <h3 className="font-heading text-[0.95rem] font-semibold tracking-tight text-foreground transition-colors duration-150 group-hover:text-primary">
                     {b}
                   </h3>
-                  <p className="text-sm leading-relaxed text-muted-foreground line-clamp-2">
+                  <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
                     {description[b]}
                   </p>
                 </div>
 
                 <div className="mt-auto flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary">
                   Select semester
-                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                  <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </div>
               </Link>
             );

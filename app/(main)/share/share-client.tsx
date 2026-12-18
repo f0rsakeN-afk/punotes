@@ -93,10 +93,10 @@ export default function ShareClient({ branches }: ShareClientProps) {
       // Loaded on demand — keeps canvas-confetti out of the initial page bundle.
       const { default: confetti } = await import("canvas-confetti");
       confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ["#6366f1", "#ec4899", "#f59e0b", "#10b981"],
+        particleCount: 80,
+        spread: 65,
+        origin: { y: 0.65 },
+        colors: ["#b4532a", "#d97706", "#a8a29e", "#e7e5e4"],
       });
       setForm({
         url: "",
@@ -117,49 +117,42 @@ export default function ShareClient({ branches }: ShareClientProps) {
 
   return (
     <>
-      {/* Header */}
-      <div className="mb-8 text-center">
-        <div className="mb-6 inline-grid size-16 place-items-center rounded-xl bg-primary/10 text-primary">
-          <Link2 className="size-8" />
-        </div>
-        <PageHeader
-          center
-          title="Share Resources"
-          description="Help the PU community by sharing study materials. Submit a Google Drive link and our admins will review it."
-        />
-      </div>
+      <PageHeader
+        eyebrow="Contribute"
+        title="Share Resources"
+        description="Help the PU community by sharing study materials. Submit a Google Drive link and our admins will review it."
+        className="mb-8"
+      />
 
       {/* Stats Section */}
       {stats && (
-        <div className="mb-10 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="mb-8 grid grid-cols-2 gap-x-6 gap-y-6 border-b border-line pb-8 md:grid-cols-4">
           {[
             { icon: Users, label: "Contributors", value: `${stats.userCount}+` },
             { icon: FileUp, label: "Notes Shared", value: stats.notesCount },
             { icon: BookMarked, label: "Syllabus Files", value: stats.syllabusCount },
             { icon: HelpCircle, label: "PYQs Shared", value: stats.pyqCount },
           ].map((stat) => (
-            <Card key={stat.label}>
-              <CardContent className="flex items-center gap-3 p-4">
-                <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                  <stat.icon className="size-5" />
-                </div>
-                <div className="min-w-0">
-                  <p className="font-heading text-xl font-bold leading-tight tabular-nums">
-                    {stat.value}
-                  </p>
-                  <p className="truncate text-xs text-muted-foreground">{stat.label}</p>
-                </div>
-              </CardContent>
-            </Card>
+            <div key={stat.label} className="flex items-center gap-3">
+              <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-border/70 bg-card text-primary shadow-xs">
+                <stat.icon className="size-4" strokeWidth={1.75} />
+              </div>
+              <div className="min-w-0">
+                <p className="font-heading text-xl leading-tight font-semibold tracking-tight tabular-nums text-foreground">
+                  {stat.value}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">{stat.label}</p>
+              </div>
+            </div>
           ))}
         </div>
       )}
 
-      <div className="grid lg:grid-cols-5 gap-6 min-w-0 w-full">
+      <div className="grid w-full min-w-0 gap-6 lg:grid-cols-5 lg:gap-8">
         {/* Form */}
-        <div className="lg:col-span-3 min-w-0">
+        <div className="min-w-0 lg:col-span-3">
           <Card className="min-w-0 overflow-hidden">
-            <CardContent className="p-6 sm:p-8 min-w-0">
+            <CardContent className="min-w-0 p-6 sm:p-8">
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Upload Method Toggle */}
                 <Tabs value={uploadMethod} onValueChange={(v) => setUploadMethod(v as "link" | "upload")}>
@@ -183,7 +176,6 @@ export default function ShareClient({ branches }: ShareClientProps) {
                       placeholder="https://drive.google.com/..."
                       value={form.url}
                       onChange={(e) => { setForm({ ...form, url: e.target.value }); if (errors.url) setErrors((p) => ({ ...p, url: "" })); }}
-                      className="h-11"
                       required
                       aria-invalid={!!errors.url}
                       aria-describedby={errors.url ? "url-error" : undefined}
@@ -218,7 +210,6 @@ export default function ShareClient({ branches }: ShareClientProps) {
                     placeholder="e.g., Data Structures Notes - Semester 3"
                     value={form.title}
                     onChange={(e) => { setForm({ ...form, title: e.target.value }); if (errors.title) setErrors((p) => ({ ...p, title: "" })); }}
-                    className="h-11"
                     required
                     aria-invalid={!!errors.title}
                     aria-describedby={errors.title ? "title-error" : undefined}
@@ -233,7 +224,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
                     value={form.type}
                     onValueChange={(v) => setForm({ ...form, type: v as typeof form.type })}
                   >
-                    <SelectTrigger id="share-type" className="h-11">
+                    <SelectTrigger id="share-type">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -267,7 +258,6 @@ export default function ShareClient({ branches }: ShareClientProps) {
                     placeholder="e.g., Mathematics, Physics"
                     value={form.subject}
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                    className="h-11"
                   />
                 </div>
 
@@ -281,7 +271,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
                       value={form.branch}
                       onValueChange={(v) => { setForm({ ...form, branch: v }); if (errors.branch) setErrors((p) => ({ ...p, branch: "" })); }}
                     >
-                      <SelectTrigger id="share-branch" className="h-11" aria-invalid={!!errors.branch} aria-describedby={errors.branch ? "branch-error" : undefined} aria-required="true">
+                      <SelectTrigger id="share-branch" aria-invalid={!!errors.branch} aria-describedby={errors.branch ? "branch-error" : undefined} aria-required="true">
                         <SelectValue placeholder="Select branch" />
                       </SelectTrigger>
                       <SelectContent>
@@ -302,7 +292,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
                       value={form.semester}
                       onValueChange={(v) => { setForm({ ...form, semester: v }); if (errors.semester) setErrors((p) => ({ ...p, semester: "" })); }}
                     >
-                      <SelectTrigger id="share-semester" className="h-11" aria-invalid={!!errors.semester} aria-describedby={errors.semester ? "semester-error" : undefined} aria-required="true">
+                      <SelectTrigger id="share-semester" aria-invalid={!!errors.semester} aria-describedby={errors.semester ? "semester-error" : undefined} aria-required="true">
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
                       <SelectContent>
@@ -331,26 +321,29 @@ export default function ShareClient({ branches }: ShareClientProps) {
 
                 <Button
                   type="submit"
-                  className="h-11 w-full"
+                  className="w-full"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="mr-2 size-4 animate-spin" />
+                      <Loader2 className="size-4 animate-spin" />
                       Submitting...
                     </>
                   ) : (
                     <>
                       Submit
-                      <CheckCircle className="ml-2 size-4" />
+                      <CheckCircle className="size-4" />
                     </>
                   )}
                 </Button>
 
                 {!user && (
-                  <p className="text-xs text-muted-foreground text-center">
+                  <p className="text-center text-xs text-muted-foreground">
                     You&apos;re submitting as a guest.{" "}
-                    <Link href="/handler/signin" className="text-primary hover:underline">
+                    <Link
+                      href="/handler/signin"
+                      className="rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
+                    >
                       Sign in
                     </Link>{" "}
                     to track your submissions.
@@ -362,12 +355,12 @@ export default function ShareClient({ branches }: ShareClientProps) {
         </div>
 
         {/* Guidelines */}
-        <div className="lg:col-span-2 min-w-0">
+        <div className="min-w-0 lg:col-span-2">
           <Card className="h-full min-w-0 overflow-hidden">
             <CardHeader>
               <CardTitle>Guidelines</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4 text-sm">
+            <CardContent className="space-y-5 text-sm">
               <Alert variant="warning">
                 <AlertTriangle className="size-4" />
                 <AlertTitle>Limited Storage</AlertTitle>

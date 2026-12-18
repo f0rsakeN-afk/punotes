@@ -111,16 +111,16 @@ export default function AuditLogsClient({
   const totalPages = Math.ceil(total / limit);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Filters */}
       <Card>
         <CardHeader>
           <CardTitle>Filters</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <label id="audit-action-label" className="text-sm font-medium">Action Type</label>
+              <label id="audit-action-label" className="text-sm font-medium text-foreground">Action Type</label>
               <Select value={action} onValueChange={setAction}>
                 <SelectTrigger aria-labelledby="audit-action-label" aria-label="Filter by action type">
                   <SelectValue />
@@ -139,7 +139,7 @@ export default function AuditLogsClient({
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="audit-user-search" className="text-sm font-medium">Search User ID</label>
+              <label htmlFor="audit-user-search" className="text-sm font-medium text-foreground">Search User ID</label>
               <Input
                 id="audit-user-search"
                 placeholder="Enter user ID to filter..."
@@ -164,11 +164,11 @@ export default function AuditLogsClient({
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="text-center py-8 text-muted-foreground">
+            <div className="py-8 text-center text-sm text-muted-foreground">
               Loading audit logs...
             </div>
           ) : logs.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
+            <div className="py-8 text-center text-sm text-muted-foreground">
               No audit logs found
             </div>
           ) : (
@@ -176,11 +176,11 @@ export default function AuditLogsClient({
               {logs.map((log) => (
                 <div
                   key={log.id}
-                  className="rounded-lg border border-border/70 p-4 transition-colors hover:bg-muted/50"
+                  className="rounded-lg border border-border/70 p-4 transition-colors duration-150 hover:bg-muted/40"
                 >
                   {/* Header */}
                   <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3 flex-1">
+                    <div className="flex min-w-0 flex-1 items-center gap-3">
                       {/* Admin Avatar */}
                       <Avatar className="size-10">
                         <AvatarImage src={log.admin.profileImageUrl || undefined} alt={log.admin.displayName || log.admin.email} />
@@ -188,8 +188,8 @@ export default function AuditLogsClient({
                       </Avatar>
 
                       {/* Action Details */}
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 flex-wrap">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-medium">{log.admin.displayName || log.admin.email}</span>
                           <span className="text-muted-foreground">{actionLabels[log.action]}</span>
                           {log.target && (
@@ -201,7 +201,7 @@ export default function AuditLogsClient({
                             </>
                           )}
                         </div>
-                        <div className="text-sm text-muted-foreground mt-1">
+                        <div className="mt-1 text-sm text-muted-foreground">
                           {format(new Date(log.createdAt), "PPP p")}
                         </div>
                       </div>
@@ -217,7 +217,9 @@ export default function AuditLogsClient({
                     {/* Expand Button */}
                     <Button
                       variant="ghost"
-                      size="sm"
+                      size="icon-sm"
+                      aria-label={expandedId === log.id ? "Hide details" : "Show details"}
+                      aria-expanded={expandedId === log.id}
                       onClick={() =>
                         setExpandedId(expandedId === log.id ? null : log.id)
                       }
@@ -245,7 +247,7 @@ export default function AuditLogsClient({
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between mt-6 pt-6 border-t">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
               <div className="text-sm text-muted-foreground">
                 Showing {(page - 1) * limit + 1} to{" "}
                 {Math.min(page * limit, total)} of {total}

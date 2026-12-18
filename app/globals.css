@@ -42,6 +42,9 @@
   --info-foreground: oklch(0.99 0.002 250);
 
   --border: oklch(0.905 0.005 85);
+  /* Hairline used for frame rules and section dividers. It sits a step
+     closer to the page than --border so structure reads without noise. */
+  --line: oklch(0.93 0.004 85);
   --input: oklch(0.86 0.006 85);
   --ring: oklch(0.505 0.145 40);
 
@@ -64,6 +67,17 @@
 
   /* Shape — one source of truth for every radius */
   --radius: 0.75rem;
+
+  /* Layout — header, main and footer all read this frame width. */
+  --frame-max-w: 72rem;
+
+  /* Motion — one timing scale for every interactive surface. */
+  --motion-duration-fast: 140ms;
+  --motion-duration-base: 200ms;
+  --motion-duration-slow: 280ms;
+  --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --motion-press-scale: 0.985;
 
   /* Typography */
   --tracking-normal: 0em;
@@ -99,6 +113,7 @@
   --info-foreground: oklch(0.17 0.02 250);
 
   --border: oklch(0.345 0.008 70);
+  --line: oklch(0.315 0.007 70);
   --input: oklch(0.42 0.008 70);
   --ring: oklch(0.715 0.13 45);
 
@@ -145,6 +160,7 @@
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
   --color-border: var(--border);
+  --color-line: var(--line);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
@@ -174,7 +190,10 @@
   --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
   --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, Cambria,
+    "Times New Roman", Times, serif;
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, Cambria,
+    "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
@@ -206,6 +225,7 @@
   html {
     @apply scroll-smooth;
     -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -256,6 +276,95 @@
     background: color-mix(in oklab, var(--primary) 45%, transparent);
     background-clip: padding-box;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Motion system
+   Every interactive surface reads its timing from the same tokens, so the
+   whole site slows down or speeds up from one place instead of drifting.
+   -------------------------------------------------------------------------- */
+@layer components {
+  .micro-transition {
+    transition-property: transform, background-color, border-color, color,
+      opacity, box-shadow;
+    transition-duration: var(--motion-duration-base);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+
+  .micro-transition-slow {
+    transition-property: transform, background-color, border-color, color,
+      opacity, box-shadow;
+    transition-duration: var(--motion-duration-slow);
+    transition-timing-function: var(--motion-ease-smooth);
+  }
+
+  .micro-press {
+    transition-property: transform, background-color, border-color, color,
+      opacity, box-shadow;
+    transition-duration: var(--motion-duration-fast);
+    transition-timing-function: var(--motion-ease-standard);
+  }
+
+  .micro-press:active {
+    transform: scale(var(--motion-press-scale));
+  }
+
+  /* Route content enters once, quietly. Cards no longer animate individually,
+     which keeps long listing pages calm instead of cascading. */
+  .page-enter {
+    animation: page-enter 260ms var(--motion-ease-standard) both;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0.72;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Ambient dot field in the gutters either side of the content frame.
+   A muted base grid with a primary-tinted layer revealed around the pointer.
+   Purely decorative and inert. */
+.frame-gutter-dots {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--muted-foreground) 26%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+}
+
+.frame-gutter-dots-lit {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--primary) 65%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+  opacity: var(--gutter-lit, 0);
+  mask-image: radial-gradient(
+    circle 7rem at var(--gutter-x, -50%) var(--gutter-y, -50%),
+    black,
+    transparent 70%
+  );
+  transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
 }
 
 /* The subject filter row on the notes page relies on this utility. */

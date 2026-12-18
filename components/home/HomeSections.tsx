@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import {
+  ArrowRight,
   ArrowUpRight,
   BookMarked,
   Users,
@@ -13,7 +14,6 @@ import {
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 
 function useHomeStats() {
   return useQuery({
@@ -27,26 +27,30 @@ function useHomeStats() {
   });
 }
 
+const eyebrow =
+  "text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-primary";
+
 function HeroSection() {
   return (
-    <section className="relative overflow-hidden border-b border-border/60">
+    <section className="relative overflow-hidden border-b border-line">
       {/* A quiet grid, not a glow: structure without decoration. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--border)_1px,transparent_1px),linear-gradient(to_bottom,var(--border)_1px,transparent_1px)] bg-[size:48px_48px] opacity-25 [mask-image:radial-gradient(ellipse_65%_55%_at_50%_0%,black,transparent)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-70 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]"
       />
       <div className="relative mx-auto max-w-3xl px-1 py-20 text-center sm:py-28">
-        <p className="mb-5 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+        <p className="mb-6 inline-flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
           Free · Community maintained
         </p>
 
-        <h1 className="mb-5 font-heading text-4xl font-bold leading-[1.06] tracking-tight text-foreground sm:text-5xl md:text-6xl">
+        <h1 className="mb-6 font-display text-[2.75rem] leading-[0.98] tracking-[-0.015em] text-foreground sm:text-6xl md:text-[4.5rem]">
           Study smarter at
           <br />
-          <span className="text-primary">Purbanchal University.</span>
+          <span className="text-primary italic">Purbanchal University.</span>
         </h1>
 
-        <p className="mx-auto mb-9 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+        <p className="mx-auto mb-10 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
           Notes, syllabus, and past questions — organized by branch and semester,
           and free for every student.
         </p>
@@ -55,10 +59,15 @@ function HeroSection() {
           <Button size="lg" className="w-full gap-2 sm:w-auto" asChild>
             <Link href="/pdfs">
               Browse Notes
-              <ArrowUpRight className="size-4" />
+              <ArrowUpRight className="size-4 transition-transform duration-200 group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5" />
             </Link>
           </Button>
-          <Button variant="outline" size="lg" className="w-full gap-2 sm:w-auto" asChild>
+          <Button
+            variant="outline"
+            size="lg"
+            className="w-full gap-2 sm:w-auto"
+            asChild
+          >
             <Link href="/share">
               <Upload className="size-4" />
               Contribute
@@ -95,26 +104,27 @@ function QuickAccessSection() {
   ];
 
   return (
-    <section className="py-6 sm:py-8">
+    <section className="pt-12 pb-4 sm:pt-16">
       <div className="mx-auto max-w-4xl">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-3">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="group rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+              className="group rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
             >
-              <Card className="h-full transition-colors hover:border-border hover:bg-accent/50">
-                <CardContent className="flex items-center gap-4 p-5">
-                  <div className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                    <link.icon className="size-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold">{link.label}</p>
-                    <p className="text-xs text-muted-foreground">{link.desc}</p>
-                  </div>
-                </CardContent>
-              </Card>
+              <div className="border-t border-line pt-5">
+                <div className="mb-5 flex items-center justify-between">
+                  <span className="grid size-9 place-items-center rounded-lg border border-border/70 bg-card text-primary shadow-2xs transition-colors duration-200 group-hover:border-primary/30 group-hover:bg-primary/5">
+                    <link.icon className="size-4" strokeWidth={1.75} />
+                  </span>
+                  <ArrowRight className="size-4 text-muted-foreground/60 transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-primary" />
+                </div>
+                <p className="font-heading text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
+                  {link.label}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">{link.desc}</p>
+              </div>
             </Link>
           ))}
         </div>
@@ -125,24 +135,26 @@ function QuickAccessSection() {
 
 function ContributeSection() {
   return (
-    <section className="py-6 sm:py-8">
+    <section className="border-t border-line py-12 sm:py-16">
       <div className="mx-auto max-w-4xl">
-        <Card className="border-border/70 bg-muted/40">
-          <CardContent className="flex flex-col items-center gap-4 p-6 sm:flex-row">
-            <div className="grid size-12 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
-              <Upload className="size-5" />
-            </div>
-            <div className="flex-1 text-center sm:text-left">
-              <p className="text-sm font-semibold">Have notes to share?</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Help fellow students by contributing study materials
-              </p>
-            </div>
-            <Button size="sm" variant="outline" className="shrink-0" asChild>
-              <Link href="/share">Get Started</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
+          <div>
+            <p className={eyebrow}>Contribute</p>
+            <h2 className="mt-3 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              Have notes to share?
+            </h2>
+            <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
+              Upload notes, syllabus, or past papers from your own Drive. Once
+              reviewed, they help every PU student studying for the same exam.
+            </p>
+          </div>
+          <Button variant="outline" className="h-10 w-full gap-2 sm:w-auto" asChild>
+            <Link href="/share">
+              Share resources
+              <ArrowUpRight className="size-4 transition-transform duration-200 group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5" />
+            </Link>
+          </Button>
+        </div>
       </div>
     </section>
   );
@@ -150,28 +162,52 @@ function ContributeSection() {
 
 function FeaturesSection() {
   const features = [
-    { icon: BookMarked, title: "Complete Notes", desc: "Semester-wise materials for all branches" },
-    { icon: Users, title: "Community Driven", desc: "Uploaded by students, for students" },
-    { icon: Star, title: "100% Free", desc: "No hidden fees or paywalls" },
+    {
+      icon: BookMarked,
+      title: "Complete notes",
+      desc: "Semester-wise materials across every branch.",
+    },
+    {
+      icon: Users,
+      title: "Community driven",
+      desc: "Uploaded and reviewed by PU students.",
+    },
+    {
+      icon: Star,
+      title: "Always free",
+      desc: "No paywalls, no account required to browse.",
+    },
   ];
 
   return (
-    <section className="border-t border-border/60 py-10 sm:py-12">
+    <section className="border-t border-line py-12 sm:py-16">
       <div className="mx-auto max-w-4xl">
-        <h2 className="mb-6 text-center font-heading text-lg font-semibold">Why PuNotes</h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {features.map((f) => (
-            <Card key={f.title} className="bg-card">
-              <CardContent className="flex items-start gap-3 p-5">
-                <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                  <f.icon className="size-4" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium">{f.title}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{f.desc}</p>
-                </div>
-              </CardContent>
-            </Card>
+        <p className={eyebrow}>Why PuNotes</p>
+        <h2 className="mt-3 mb-10 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Made for PU semesters.
+        </h2>
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 sm:gap-0">
+          {features.map((f, i) => (
+            <div
+              key={f.title}
+              className={
+                i > 0
+                  ? "sm:border-l sm:border-line sm:pl-6 lg:pl-8"
+                  : "sm:pr-6 lg:pr-8"
+              }
+            >
+              <f.icon
+                className="mb-4 size-4 text-primary"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+              <h3 className="font-heading text-base font-semibold tracking-tight text-foreground">
+                {f.title}
+              </h3>
+              <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-muted-foreground">
+                {f.desc}
+              </p>
+            </div>
           ))}
         </div>
       </div>
@@ -200,22 +236,18 @@ function AnalyticsSection() {
   ];
 
   return (
-    <section className="py-6 sm:py-8">
+    <section className="border-t border-line py-10 sm:py-12">
       <div className="mx-auto max-w-4xl">
-        <Card className="border-border/70 bg-muted/40">
-          <CardContent className="p-5">
-            <div className="grid grid-cols-2 gap-4 text-center sm:grid-cols-4">
-              {items.map((item) => (
-                <div key={item.label}>
-                  <p className="text-xl font-bold tabular-nums">
-                    {item.value.toLocaleString()}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{item.label}</p>
-                </div>
-              ))}
+        <dl className="grid grid-cols-2 gap-6 sm:grid-cols-4">
+          {items.map((item) => (
+            <div key={item.label}>
+              <dt className="text-xs text-muted-foreground">{item.label}</dt>
+              <dd className="mt-1 font-heading text-2xl font-semibold tabular-nums text-foreground">
+                {item.value.toLocaleString()}
+              </dd>
             </div>
-          </CardContent>
-        </Card>
+          ))}
+        </dl>
       </div>
     </section>
   );

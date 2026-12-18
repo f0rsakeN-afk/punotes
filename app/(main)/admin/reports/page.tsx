@@ -30,7 +30,7 @@ function SummaryStat({ label, value }: { label: string; value: number }) {
     <Card>
       <CardContent className="p-5">
         <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-1 font-heading text-2xl font-bold tabular-nums text-foreground">
+        <p className="mt-1 font-heading text-2xl font-semibold tracking-tight tabular-nums text-foreground">
           {value.toLocaleString()}
         </p>
       </CardContent>
@@ -134,9 +134,9 @@ export default function ReportsPage() {
           <CardDescription>Configure the report parameters</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-2">
-              <label htmlFor="report-period" className="text-sm font-medium">Period</label>
+              <label htmlFor="report-period" className="text-sm font-medium text-foreground">Period</label>
               <Select value={period} onValueChange={(v) => setPeriod(v as Period)}>
                 <SelectTrigger id="report-period">
                   <SelectValue />
@@ -150,7 +150,7 @@ export default function ReportsPage() {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="report-start" className="text-sm font-medium">Start Date</label>
+              <label htmlFor="report-start" className="text-sm font-medium text-foreground">Start Date</label>
               <Input
                 id="report-start"
                 type="date"
@@ -160,7 +160,7 @@ export default function ReportsPage() {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="report-end" className="text-sm font-medium">End Date</label>
+              <label htmlFor="report-end" className="text-sm font-medium text-foreground">End Date</label>
               <Input
                 id="report-end"
                 type="date"
@@ -175,7 +175,7 @@ export default function ReportsPage() {
                 disabled={loading || !report}
                 className="w-full"
               >
-                <Download data-icon="inline-start" className="size-4 mr-2" />
+                <Download data-icon="inline-start" className="size-4" />
                 Export CSV
               </Button>
             </div>
@@ -185,7 +185,7 @@ export default function ReportsPage() {
 
       {/* Summary Cards */}
       {report && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
           <SummaryStat label="Messages" value={report.summary.totalMessages} />
           <SummaryStat label="Reactions" value={report.summary.totalReactions} />
           <SummaryStat label="Visits" value={report.summary.totalVisits} />

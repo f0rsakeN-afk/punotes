@@ -37,7 +37,7 @@ export function AuthGateDialog({ open, onOpenChange }: AuthGateDialogProps) {
         </div>
 
         {/* Footer */}
-        <DialogFooter className="flex-row items-center justify-between gap-3 px-6 py-5">
+        <DialogFooter className="m-0 flex-row items-center justify-between gap-3 rounded-b-xl border-t border-border/70 bg-muted/20 px-6 py-4">
           <Button
             variant="ghost"
             size="sm"

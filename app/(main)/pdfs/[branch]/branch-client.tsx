@@ -62,25 +62,24 @@ export default function BranchPage() {
         className="mb-8"
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {semesters.map((sem, i) => (
           <Link
             key={sem}
             href={`/pdfs/${branch}/${sem}`}
-            className="group flex min-h-32 flex-col justify-between rounded-xl border border-border/70 bg-card p-4 shadow-xs transition-all duration-150 hover:border-border hover:bg-muted/30 hover:shadow-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40 sm:min-h-36 sm:p-5 animate-in fade-in slide-in-from-bottom-4"
-            style={{ animationDelay: `${i * 40}ms` }}
+            className="group flex min-h-32 flex-col justify-between rounded-xl border border-border/70 bg-card p-4 shadow-xs transition-[background-color,border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-border hover:bg-muted/30 hover:shadow-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40 sm:min-h-36 sm:p-5"
           >
             <div className="flex items-start justify-between">
-              <span className="select-none text-2xl font-bold leading-none tracking-tight text-muted-foreground/30 transition-colors group-hover:text-primary/35">
+              <span className="font-heading text-2xl leading-none font-semibold tracking-tight text-muted-foreground/30 tabular-nums transition-colors group-hover:text-primary/40">
                 {String(sem).padStart(2, "0")}
               </span>
-              <ArrowRight className="mt-0.5 size-4 text-muted-foreground/50 transition-all duration-150 group-hover:translate-x-0.5 group-hover:text-primary" />
+              <ArrowRight className="mt-0.5 size-4 text-muted-foreground/50 transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-primary" />
             </div>
             <div>
-              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
                 {subtitles[i]}
               </p>
-              <p className="mt-1 text-sm font-semibold text-foreground transition-colors group-hover:text-primary">
+              <p className="mt-1 font-heading text-[0.95rem] font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
                 Semester {sem}
               </p>
             </div>

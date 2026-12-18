@@ -62,7 +62,7 @@ function VisitsChart({ data }: { data: AnalyticsData["dailyVisits"] }) {
     <Card className="col-span-full lg:col-span-2">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <Clock className="size-4" />
+          <Clock className="size-4 text-primary" strokeWidth={1.75} />
           Page Views Trend
         </CardTitle>
         <CardDescription>Last 14 days</CardDescription>
@@ -115,7 +115,7 @@ function TopPagesChart({ data }: { data: AnalyticsData["topPages"] }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <LayoutGrid className="size-4" />
+          <LayoutGrid className="size-4 text-primary" strokeWidth={1.75} />
           Popular Pages
         </CardTitle>
         <CardDescription>Top 10 by views</CardDescription>
@@ -162,7 +162,7 @@ function ContentDistributionChart({ data }: { data: AnalyticsData["content"] }) 
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <FileText className="size-4" />
+          <FileText className="size-4 text-primary" strokeWidth={1.75} />
           Content Distribution
         </CardTitle>
         <CardDescription>Notes, Syllabus, PYQs</CardDescription>
@@ -196,7 +196,7 @@ function SubmissionsStatusChart({ pending, total }: { pending: number; total: nu
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <Link2 className="size-4" />
+          <Link2 className="size-4 text-primary" strokeWidth={1.75} />
           Submissions Status
         </CardTitle>
         <CardDescription>Approved vs pending review</CardDescription>

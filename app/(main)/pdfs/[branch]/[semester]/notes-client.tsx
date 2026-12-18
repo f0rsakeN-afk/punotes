@@ -131,10 +131,10 @@ export function SearchNotesClient({
             ? `${initialData.length} file${initialData.length !== 1 ? "s" : ""} for this semester.`
             : "Notes and study materials for this semester."
         }
-        className="mb-6"
+        className="mb-8"
       />
 
-      <div className="mb-6 flex flex-col gap-3">
+      <div className="mb-8 flex flex-col gap-3 border-b border-line pb-6">
         <SearchInput
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -164,15 +164,15 @@ export function SearchNotesClient({
       </div>
 
       {activeSubject && (
-        <div className="mb-4 flex items-center gap-2" role="status" aria-live="polite">
+        <div className="mb-6 flex flex-wrap items-center gap-2" role="status" aria-live="polite">
           <span className="text-xs text-muted-foreground">Filtered by:</span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pr-1 pl-2 text-xs font-medium text-primary">
             {activeSubject}
             <button
               type="button"
               onClick={() => setActiveSubject(null)}
               aria-label="Clear subject filter"
-              className="rounded-full hover:text-primary/70"
+              className="grid size-4 place-items-center rounded-full transition-colors outline-none hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <X className="size-3" aria-hidden="true" />
             </button>

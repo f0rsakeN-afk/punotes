@@ -9,43 +9,40 @@ export default function FeedbackContent() {
   return (
     <div className="space-y-4">
       <DialogHeader>
-        <DialogTitle className="text-xl font-semibold">Feedbacks</DialogTitle>
+        <DialogTitle>Feedback</DialogTitle>
         <DialogDescription>
-          All user feedbacks submitted.
+          All feedback submitted by users.
         </DialogDescription>
       </DialogHeader>
 
       <ScrollArea className="h-64 pr-2">
-
         {isLoading && (
           <div className="flex justify-center py-10">
-            <Loader className="animate-spin" />
+            <Loader className="size-5 animate-spin text-muted-foreground" />
           </div>
         )}
 
-
         {isError && (
-          <div className="text-center py-10 text-sm text-destructive">
+          <div className="py-10 text-center text-sm text-destructive">
             Failed to load feedback. Please try again.
           </div>
         )}
 
         {!isLoading && !isError && (!data || data.length === 0) && (
-          <div className="text-center py-10 text-sm text-muted-foreground">
+          <div className="py-10 text-center text-sm text-muted-foreground">
             No feedback has been submitted yet.
           </div>
         )}
 
-
         {data && data.length > 0 && (
-          <ul className="space-y-4">
+          <ul className="space-y-3">
             {data.map((item) => (
               <li
                 key={item.id}
-                className="rounded-xl border p-3 hover:bg-accent/30 transition-colors"
+                className="rounded-xl border border-border/70 p-3.5 transition-colors duration-150 hover:bg-muted/40"
               >
                 <p className="text-sm leading-relaxed">{item.message}</p>
-                <div className="text-xs text-muted-foreground mt-1">
+                <div className="mt-1.5 text-xs text-muted-foreground">
                   — {item.email ?? "Anonymous"}
                 </div>
               </li>

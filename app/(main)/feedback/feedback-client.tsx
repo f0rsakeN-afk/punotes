@@ -59,7 +59,7 @@ export default function Feedback() {
       {isAdmin && (
         <Dialog>
           <DialogTrigger asChild>
-            <Button aria-label="View submitted feedback" size="icon" className="fixed bottom-5 right-5 z-50 size-12 rounded-full shadow-lg">
+            <Button aria-label="View submitted feedback" size="icon" className="fixed right-5 bottom-5 z-50 size-12 rounded-full shadow-lg">
               <ScrollText className="size-5" />
             </Button>
           </DialogTrigger>
@@ -71,14 +71,12 @@ export default function Feedback() {
         </Dialog>
       )}
       {/* Page Heading */}
-      <div className="mb-8 text-center">
-        <div className="mb-6 inline-grid size-16 place-items-center rounded-xl bg-primary/10 text-primary">
-          <MessageCircle className="size-8" />
-        </div>
+      <div className="mx-auto max-w-xl">
         <PageHeader
-          center
-          title="Share Your Feedback"
-          description="We love hearing from you! Whether it's a suggestion, a feature request, or just some thoughts about your experience, your input helps us improve."
+          eyebrow="Contact"
+          title="Share Feedback"
+          description="We love hearing from you. Whether it's a suggestion, a feature request, or just some thoughts about your experience, your input helps us improve."
+          className="mb-8"
         />
       </div>
 

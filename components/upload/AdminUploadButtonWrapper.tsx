@@ -24,10 +24,10 @@ export default function AdminUploadButtonWrapper({ isAdmin }: { isAdmin: boolean
             <DialogTrigger asChild>
                 <Button
                     variant="outline"
-                    className="h-auto w-full cursor-pointer justify-start gap-3 border-primary/20 bg-primary/5 py-4 text-primary hover:bg-primary/10 hover:text-primary"
+                    className="h-10 w-full justify-start gap-3 border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 hover:text-primary"
                 >
-                    <FileCode data-icon="inline-start" className="size-5" />
-                    <span className="font-medium">Upload README (Admin)</span>
+                    <FileCode className="size-4" />
+                    <span>Upload README (Admin)</span>
                 </Button>
             </DialogTrigger>
             {isAdmin ? (

@@ -53,7 +53,7 @@ export function SearchPYQClient({
 
   return (
     <>
-      <div className="mb-6">
+      <div className="mb-8 border-b border-line pb-6">
         <SearchInput
           value={query}
           onChange={(e) => setQuery(e.target.value)}

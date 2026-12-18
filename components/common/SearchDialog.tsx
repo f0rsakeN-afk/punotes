@@ -147,13 +147,13 @@ export function SearchDialog({ children }: { children: React.ReactNode }) {
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Search notes, syllabus, PYQs..."
-              className="h-12 flex-1 border-0 bg-transparent px-2 text-base shadow-none placeholder:text-muted-foreground focus-visible:ring-0 dark:text-foreground"
+              className="h-12 flex-1 border-0 bg-transparent px-2 text-base shadow-none placeholder:text-muted-foreground focus-visible:ring-0"
             />
             {query && (
               <button
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="shrink-0 rounded-md p-0.5 text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+                className="shrink-0 rounded-md p-0.5 text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
               >
                 <X className="size-4" />
               </button>
@@ -203,8 +203,8 @@ export function SearchDialog({ children }: { children: React.ReactNode }) {
                         setOpen(false);
                       }}
                       className={cn(
-                        "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
-                        i === selectedIndex ? "bg-primary/10 dark:bg-primary/15" : "hover:bg-muted/60"
+                        "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left outline-none transition-colors duration-150 focus-visible:ring-3 focus-visible:ring-ring/40",
+                        i === selectedIndex ? "bg-primary/10" : "hover:bg-muted/60"
                       )}
                     >
                       <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">

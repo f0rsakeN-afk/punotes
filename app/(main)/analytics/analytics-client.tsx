@@ -53,12 +53,14 @@ function StatCard({
       <CardContent className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-              <Icon className="size-5" />
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+              <Icon className="size-4" strokeWidth={1.75} />
             </span>
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">{title}</p>
-              <p className="text-xl font-bold tabular-nums text-foreground">{value}</p>
+              <p className="mt-0.5 font-heading text-xl leading-tight font-semibold tracking-tight tabular-nums text-foreground">
+                {value}
+              </p>
             </div>
           </div>
           {trend && trendValue ? (
@@ -95,16 +97,20 @@ export default function AnalyticsClient() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-8">
         <PageHeader title="Analytics" description="Track site performance and engagement" />
 
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <Card key={i}>
               <CardContent className="p-5">
-                <Skeleton className="size-10 rounded-lg" />
-                <Skeleton className="mt-3 h-3 w-20" />
-                <Skeleton className="mt-2 h-6 w-16" />
+                <div className="flex items-center gap-3">
+                  <Skeleton className="size-9 rounded-lg" />
+                  <div className="space-y-2">
+                    <Skeleton className="h-3 w-20" />
+                    <Skeleton className="h-5 w-14" />
+                  </div>
+                </div>
               </CardContent>
             </Card>
           ))}
@@ -120,7 +126,7 @@ export default function AnalyticsClient() {
 
   if (error || !data) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-8">
         <PageHeader title="Analytics" description="Track site performance and engagement" />
         <EmptyState
           icon={<Eye className="size-6" />}
@@ -139,7 +145,7 @@ export default function AnalyticsClient() {
 
   if (isEmpty) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-8">
         <PageHeader title="Analytics" description="Track site performance and engagement" />
         <EmptyState
           icon={<Eye className="size-6" />}
@@ -151,11 +157,11 @@ export default function AnalyticsClient() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader title="Analytics" description="Track site performance and engagement" />
 
       {/* Overview Stats */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
           title="Total Views"
           value={data.overview.totalVisits.toLocaleString()}
@@ -181,7 +187,7 @@ export default function AnalyticsClient() {
       </div>
 
       {/* Content Stats */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
           title="Notes"
           value={data.content.totalNotes.toLocaleString()}

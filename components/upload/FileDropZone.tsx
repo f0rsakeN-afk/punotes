@@ -118,10 +118,10 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           className={cn(
-            "relative cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-all has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40",
+            "relative cursor-pointer rounded-xl border border-dashed p-8 text-center transition-[border-color,background-color] duration-200 ease-[var(--motion-ease-standard)] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40",
             isDragging
               ? "border-primary bg-primary/5"
-              : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50",
+              : "border-border hover:border-primary/50 hover:bg-muted/40",
             uploadError && "border-destructive",
           )}
         >
@@ -136,11 +136,11 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
           />
           <Upload
             className={cn(
-              "mx-auto h-10 w-10 mb-3",
+              "mx-auto mb-3 size-9",
               isDragging ? "text-primary" : "text-muted-foreground",
             )}
           />
-          <p className="text-sm font-medium mb-1">
+          <p className="mb-1 text-sm font-medium">
             {isDragging ? "Drop file here" : "Drag & drop or click to browse"}
           </p>
           <p className="text-xs text-muted-foreground">
@@ -150,11 +150,11 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
       ) : (
         <div className="space-y-3 rounded-xl border border-border/70 p-4">
           <div className="flex items-center gap-3">
-            <div className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10">
-              <File className="size-5 text-primary" />
+            <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10">
+              <File className="size-4 text-primary" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium truncate">{file.name}</p>
+              <p className="truncate text-sm font-medium">{file.name}</p>
               <p className="text-xs text-muted-foreground">{formatSize(file.size)}</p>
             </div>
             <Button
@@ -171,9 +171,9 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
 
           {mutation.isPending && (
             <div className="space-y-1">
-              <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full bg-primary transition-all duration-300"
+                  className="h-full bg-primary transition-[width] duration-200 ease-[var(--motion-ease-standard)]"
                   style={{ width: `${progress}%` }}
                 />
               </div>
@@ -200,7 +200,7 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
 
           {!mutation.isPending && !mutation.isSuccess && (
             <Button onClick={handleUpload} className="w-full">
-              <Upload data-icon="inline-start" className="mr-2 size-4" />
+              <Upload data-icon="inline-start" className="size-4" />
               Upload File
             </Button>
           )}

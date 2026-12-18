@@ -76,19 +76,19 @@ export function TopHeader({
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full border-b backdrop-blur-md transition-all duration-200",
+        "sticky top-0 z-50 w-full border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200",
         scrolled
-          ? "border-border bg-background/95 shadow-[0_1px_12px_-4px_rgb(0_0_0/0.12)]"
-          : "border-border/40 bg-background/90"
+          ? "border-border bg-background/95 shadow-[0_1px_0_var(--line),0_12px_24px_-18px_rgb(0_0_0/0.25)]"
+          : "border-border/50 bg-background/85"
       )}
     >
       <Container>
-        <div className="flex items-center justify-between h-16">
+        <div className="flex h-16 items-center justify-between">
 
           {/* Logo */}
           <Link
             href="/"
-            className="group flex shrink-0 items-center gap-2.5 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+            className="group flex shrink-0 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
           >
             <Image
               src="/logo.webp"
@@ -97,9 +97,9 @@ export function TopHeader({
               alt=""
               priority
               sizes="28px"
-              className="transition-transform duration-200 group-hover:scale-105"
+              className="size-7 object-contain transition-transform duration-200 group-hover:scale-105"
             />
-            <span className="font-heading text-sm font-semibold tracking-tight text-foreground sm:text-base">
+            <span className="font-heading text-[0.95rem] font-semibold tracking-tight text-foreground sm:text-base">
               PuNotes
             </span>
           </Link>
@@ -115,11 +115,12 @@ export function TopHeader({
                 <Link
                   key={item.name}
                   href={item.route}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
+                    "relative inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
                     active
-                      ? "text-foreground bg-muted"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                      ? "bg-card text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.7),0_0_0_1px_var(--border),0_1px_2px_rgb(0_0_0/0.05)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_0_0_1px_var(--border),0_1px_2px_rgb(0_0_0/0.25)]"
+                      : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
                   )}
                 >
                   {item.name}
@@ -136,12 +137,12 @@ export function TopHeader({
                 variant="ghost"
                 size="sm"
                 aria-label="Search notes, syllabus and past questions"
-                className="h-9 gap-2 px-2.5 text-muted-foreground hover:text-foreground"
+                className="h-9 gap-2 border border-transparent px-2.5 text-muted-foreground hover:text-foreground md:border-border/70 md:bg-card/70 md:shadow-2xs md:hover:border-border md:hover:bg-card"
                 title="Search (Cmd+K)"
               >
                 <Search className="size-4" />
-                <span className="hidden xl:inline text-xs font-medium">Search</span>
-                <kbd className="hidden xl:inline rounded border border-border bg-muted px-1 font-mono text-[10px] leading-4 text-muted-foreground">
+                <span className="hidden text-xs font-medium xl:inline">Search</span>
+                <kbd className="hidden rounded border border-border/80 bg-muted/70 px-1.5 font-mono text-[10px] leading-4 text-muted-foreground xl:inline">
                   ⌘K
                 </kbd>
               </Button>
@@ -181,19 +182,19 @@ export function TopHeader({
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href="/favorites" className="cursor-pointer">
-                      <Star data-icon="inline-start" className="size-4 mr-2" />
+                      <Star data-icon="inline-start" className="size-4" />
                       My Favorites
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/submissions" className="cursor-pointer">
-                      <FileText data-icon="inline-start" className="size-4 mr-2" />
+                      <FileText data-icon="inline-start" className="size-4" />
                       My Submissions
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link href="/feedback" className="cursor-pointer">
-                      <MessageSquare data-icon="inline-start" className="size-4 mr-2" />
+                      <MessageSquare data-icon="inline-start" className="size-4" />
                       Feedback
                     </Link>
                   </DropdownMenuItem>
@@ -203,13 +204,13 @@ export function TopHeader({
                       <DropdownMenuLabel className="text-xs text-muted-foreground">Admin</DropdownMenuLabel>
                       <DropdownMenuItem asChild>
                         <Link href="/admin/public-links" className="cursor-pointer">
-                          <Shield data-icon="inline-start" className="size-4 mr-2" />
+                          <Shield data-icon="inline-start" className="size-4" />
                           Review Links
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuItem asChild>
                         <Link href="/admin/audit-logs" className="cursor-pointer">
-                          <Shield data-icon="inline-start" className="size-4 mr-2" />
+                          <Shield data-icon="inline-start" className="size-4" />
                           Audit Logs
                         </Link>
                       </DropdownMenuItem>
@@ -220,7 +221,7 @@ export function TopHeader({
                     className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
                     onClick={() => user?.signOut()}
                   >
-                    <LogOut data-icon="inline-start" className="size-4 mr-2" />
+                    <LogOut data-icon="inline-start" className="size-4" />
                     Log out
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -242,12 +243,12 @@ export function TopHeader({
                     <Menu data-icon="inline-start" className="size-4" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-72 p-0" aria-describedby={undefined}>
+                <SheetContent side="right" className="w-72 gap-0 p-0" aria-describedby={undefined}>
                   <SheetTitle className="sr-only">Navigation menu</SheetTitle>
                   <SheetDescription className="sr-only">Main navigation links</SheetDescription>
                   <div className="flex flex-col h-full">
                     {/* Sheet header */}
-                    <div className="flex items-center gap-2.5 px-5 py-4 border-b border-border/60">
+                    <div className="flex h-14 items-center gap-2.5 border-b border-border/60 px-5">
                       <Image
                         src="/logo.webp"
                         width={24}
@@ -269,11 +270,12 @@ export function TopHeader({
                             key={item.name}
                             href={item.route}
                             onClick={() => setOpen(false)}
+                            aria-current={active ? "page" : undefined}
                             className={cn(
-                              "flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
+                              "flex items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
                               active
-                                ? "bg-muted text-foreground"
-                                : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                                ? "bg-card text-foreground shadow-[0_0_0_1px_var(--border),0_1px_2px_rgb(0_0_0/0.04)]"
+                                : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
                             )}
                           >
                             {item.name}

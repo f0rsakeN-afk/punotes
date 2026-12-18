@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { StackProvider, StackTheme } from "@stackframe/stack";
 import { stackClientApp } from "@/stack/client";
-import { Outfit, Source_Sans_3 } from "next/font/google";
+import { Instrument_Serif, Outfit, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { cn } from "@/lib/utils";
@@ -9,9 +9,13 @@ import { Toaster } from "react-hot-toast";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap", weight: ["400", "500", "600", "700"], preload: true });
 const sourceSans = Source_Sans_3({ subsets: ["latin"], variable: "--font-source-sans", display: "swap" });
+const instrumentSerif = Instrument_Serif({ subsets: ["latin"], variable: "--font-instrument-serif", display: "swap", weight: "400", style: ["normal", "italic"] });
 
 export const viewport: Viewport = {
-  themeColor: "#DEDBC8",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fbfaf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#1b1917" },
+  ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -145,7 +149,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" suppressHydrationWarning className={cn("font-sans", outfit.variable, sourceSans.variable)} data-scroll-behavior="smooth">
+    <html lang="en" suppressHydrationWarning className={cn("font-sans", outfit.variable, sourceSans.variable, instrumentSerif.variable)} data-scroll-behavior="smooth">
       <head>
         <link rel="preconnect" href="https://drive.google.com" />
         <link rel="apple-touch-icon" href="/icons/icon-512x512.png" />

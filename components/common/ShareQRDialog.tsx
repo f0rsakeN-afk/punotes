@@ -119,7 +119,7 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
                 rel="noopener noreferrer"
                 className="flex flex-col items-center gap-1.5 rounded-lg border border-transparent p-2.5 text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
               >
-                <social.icon className="size-5" />
+                <social.icon className="size-4" />
                 <span className="text-xs font-medium">{social.name}</span>
               </a>
             ))}

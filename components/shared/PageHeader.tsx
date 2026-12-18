@@ -20,24 +20,33 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3",
+        "flex flex-col gap-4",
         action && "sm:flex-row sm:items-end sm:justify-between",
         className
       )}
     >
-      <div className={cn("space-y-1.5", center && "flex flex-col items-center")}>
+      <div className={cn("space-y-2", center && "flex flex-col items-center")}>
         {eyebrow ? (
-          <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-primary">
+          <p
+            className={cn(
+              "flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-primary",
+              center && "justify-center"
+            )}
+          >
+            <span
+              aria-hidden="true"
+              className="h-px w-4 bg-current opacity-50"
+            />
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="font-display text-3xl leading-[1.1] font-normal tracking-[-0.01em] text-foreground sm:text-4xl">
           {title}
         </h1>
         {description ? (
           <p
             className={cn(
-              "max-w-xl text-sm leading-relaxed text-muted-foreground",
+              "max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]",
               center && "mx-auto"
             )}
           >

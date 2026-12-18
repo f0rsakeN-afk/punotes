@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { PageHeader } from "./PageHeader";
 
 type Tone = "default" | "warning" | "danger";
 
@@ -34,34 +35,31 @@ export function LegalPage({
 }) {
   return (
     <div className="mx-auto max-w-3xl">
-      <header className="mb-8">
-        <p className="mb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-primary">
-          {eyebrow}
-        </p>
-        <h1 className="font-heading text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          {title}
-        </h1>
-        <p className="mt-2 text-sm text-muted-foreground">Last updated: {updated}</p>
-      </header>
+      <PageHeader
+        eyebrow={eyebrow}
+        title={title}
+        description={`Last updated: ${updated}`}
+        className="mb-8 border-b border-line pb-8"
+      />
 
       <div className="space-y-4">
         {sections.map((section, index) => (
           <section
             key={section.title}
-            className="rounded-xl border border-border/70 bg-card p-5 shadow-xs sm:p-6"
+            className="rounded-xl border border-border/70 bg-card p-5 shadow-xs transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-border hover:shadow-sm sm:p-6"
           >
             <div className="flex items-start gap-4">
               <span
                 aria-hidden="true"
                 className={cn(
-                  "grid size-10 shrink-0 place-items-center rounded-lg",
+                  "grid size-9 shrink-0 place-items-center rounded-lg",
                   toneStyles[section.tone ?? "default"]
                 )}
               >
-                <section.icon className="size-5" />
+                <section.icon className="size-4" strokeWidth={1.75} />
               </span>
-              <div className="min-w-0 space-y-2">
-                <h2 className="font-heading text-base font-semibold text-foreground">
+              <div className="min-w-0 space-y-1.5">
+                <h2 className="font-heading text-[0.95rem] font-semibold tracking-tight text-foreground">
                   {index + 1}. {section.title}
                 </h2>
                 <p className="text-sm leading-relaxed text-muted-foreground">

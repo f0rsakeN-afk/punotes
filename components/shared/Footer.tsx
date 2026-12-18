@@ -1,4 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowUp } from "lucide-react";
+
+import { Container } from "./Container";
 
 function GithubIcon({ className }: { className?: string }) {
   return (
@@ -17,8 +21,6 @@ function GithubIcon({ className }: { className?: string }) {
     </svg>
   );
 }
-import Link from "next/link";
-import { Container } from "./Container";
 
 const resources = [
   { title: "Browse Notes", href: "/pdfs" },
@@ -31,6 +33,7 @@ const company = [
   { title: "About", href: "/about" },
   { title: "Feedback", href: "/feedback" },
   { title: "Analytics", href: "/analytics" },
+  { title: "Changelog", href: "/changelog" },
 ];
 
 const legal = [
@@ -38,49 +41,68 @@ const legal = [
   { title: "Privacy", href: "/privacy" },
 ];
 
+const linkClass =
+  "rounded-sm text-sm text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40";
+
 export default function Footer() {
   return (
-    <footer className="border-t border-border/60 bg-muted/20 mt-auto">
-      <Container className="py-12 lg:py-14">
+    <footer className="relative border-t border-line bg-muted/25">
+      <Container className="py-12 lg:py-16">
+        {/* Quiet utility row: status on the left, return link on the right. */}
+        <div className="mb-10 flex items-center justify-between gap-4 border-b border-line pb-5">
+          <p className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+            <span
+              aria-hidden="true"
+              className="size-1.5 rounded-full bg-primary"
+            />
+            Free and community-maintained · Purbanchal University
+          </p>
+          <a
+            href="#top"
+            className="inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+          >
+            Back to top
+            <ArrowUp className="size-3.5" aria-hidden="true" />
+          </a>
+        </div>
+
         {/* Main grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
+        <div className="mb-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-12">
           {/* Brand column */}
-          <div className="col-span-2 md:col-span-1">
-            <Link href="/" className="flex items-center gap-2.5 mb-4">
-              <Image
-                src="/logo.webp"
-                width={28}
-                height={28}
-                alt=""
-              />
-              <span className="font-heading font-semibold text-base tracking-tight">PuNotes</span>
+          <div className="col-span-2 md:col-span-5">
+            <Link
+              href="/"
+              className="mb-4 inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+            >
+              <Image src="/logo.webp" width={28} height={28} alt="" className="size-7 object-contain" />
+              <span className="font-heading text-base font-semibold tracking-tight">
+                PuNotes
+              </span>
             </Link>
-            <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-              Free academic resources for Purbanchal University students. Notes, syllabus, and past questions — all in one place.
+            <p className="mb-5 max-w-xs text-sm leading-relaxed text-muted-foreground">
+              Free academic resources for Purbanchal University students. Notes,
+              syllabus, and past questions — all in one place.
             </p>
-            <div className="flex items-center gap-3">
-              <a
-                href="https://github.com/f0rsakeN-afk/punotes"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="PuNotes on GitHub"
-                className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
-              >
-                <GithubIcon className="size-4" />
-              </a>
-            </div>
+            <a
+              href="https://github.com/f0rsakeN-afk/punotes"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="PuNotes on GitHub"
+              className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-2xs transition-colors outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/40"
+            >
+              <GithubIcon className="size-4" />
+            </a>
           </div>
 
           {/* Resources */}
-          <div>
-            <h2 className="mb-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Resources</h2>
-            <ul className="space-y-2.5">
+          <div className="md:col-span-3 md:col-start-7">
+            <h2 className="mb-4 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Resources
+            </h2>
+            <ul className="space-y-3">
               {resources.map(({ title, href }) => (
                 <li key={title}>
-                  <Link
-                    href={href}
-                    className="rounded-sm text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
-                  >
+                  <Link href={href} className={linkClass}>
                     {title}
                   </Link>
                 </li>
@@ -89,15 +111,14 @@ export default function Footer() {
           </div>
 
           {/* Company */}
-          <div>
-            <h2 className="mb-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Company</h2>
-            <ul className="space-y-2.5">
+          <div className="md:col-span-2">
+            <h2 className="mb-4 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Company
+            </h2>
+            <ul className="space-y-3">
               {company.map(({ title, href }) => (
                 <li key={title}>
-                  <Link
-                    href={href}
-                    className="rounded-sm text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
-                  >
+                  <Link href={href} className={linkClass}>
                     {title}
                   </Link>
                 </li>
@@ -106,15 +127,14 @@ export default function Footer() {
           </div>
 
           {/* Legal */}
-          <div>
-            <h2 className="mb-3 text-[0.6875rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Legal</h2>
-            <ul className="space-y-2.5">
+          <div className="md:col-span-1">
+            <h2 className="mb-4 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Legal
+            </h2>
+            <ul className="space-y-3">
               {legal.map(({ title, href }) => (
                 <li key={title}>
-                  <Link
-                    href={href}
-                    className="rounded-sm text-sm text-muted-foreground transition-colors duration-150 hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
-                  >
+                  <Link href={href} className={linkClass}>
                     {title}
                   </Link>
                 </li>
@@ -124,13 +144,10 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="pt-6 border-t border-border/60 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="flex flex-col items-start justify-between gap-3 border-t border-line pt-6 sm:flex-row sm:items-center">
           <p className="text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} PuNotes. Built with{" "}
-            <span className="inline-flex items-center gap-1 text-primary">
-              care
-            </span>{" "}
-            by PU students.
+            &copy; {new Date().getFullYear()} PuNotes. Built with care by PU
+            students.
           </p>
           <p className="text-xs text-muted-foreground">
             Made by{" "}
@@ -138,7 +155,7 @@ export default function Footer() {
               href="https://nareshrajbanshi.com.np"
               target="_blank"
               rel="author noopener"
-              className="font-medium text-foreground hover:text-primary transition-colors"
+              className="rounded-sm font-medium text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/40"
             >
               Naresh Rajbanshi
             </a>{" "}
@@ -147,7 +164,7 @@ export default function Footer() {
               href="https://github.com/f0rsakeN-afk"
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-sm transition-colors hover:text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+              className="rounded-sm transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
             >
               GitHub
             </a>{" "}

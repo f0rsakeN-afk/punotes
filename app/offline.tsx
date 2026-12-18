@@ -5,15 +5,17 @@ import { Button } from "@/components/ui/button";
 
 export default function Offline() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
-      <div className="grid size-14 place-items-center rounded-full bg-muted text-muted-foreground">
-        <WifiOff className="size-6" />
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-background px-4 text-center">
+      <div className="grid size-12 place-items-center rounded-xl border border-border/70 bg-card text-muted-foreground shadow-xs">
+        <WifiOff className="size-5" strokeWidth={1.75} />
       </div>
-      <h1 className="font-heading text-2xl font-bold tracking-tight">You are offline</h1>
+      <h1 className="font-display text-3xl leading-tight tracking-[-0.01em] text-foreground">
+        You are offline
+      </h1>
       <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
         Check your internet connection. Some pages are available offline once visited.
       </p>
-      <Button asChild className="mt-2">
+      <Button asChild className="mt-3 h-10">
         <Link href="/">Go home</Link>
       </Button>
     </div>

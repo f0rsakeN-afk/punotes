@@ -126,7 +126,7 @@ export default function ReadmeClient() {
 
         <PageHeader title={data.title} />
 
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-border py-4 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <User className="size-4" />
             <span>By PuNotes Admin</span>
@@ -154,7 +154,7 @@ export default function ReadmeClient() {
         </CardContent>
       </Card>
 
-      <div className="mt-8 border-t border-border pt-6 text-center">
+      <div className="mt-8 border-t border-line pt-6 text-center">
         <p className="text-sm text-muted-foreground">
           Found an error? Let us know via the feedback page or contribute to the repository.
         </p>

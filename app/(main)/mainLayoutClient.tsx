@@ -1,6 +1,7 @@
 "use client";
 
 import { TopHeader } from "@/components/shared/TopHeader";
+import { FrameGutters } from "@/components/shared/FrameGutters";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import Footer from "@/components/shared/Footer";
 import { MaintenanceBanner } from "@/components/shared/MaintenanceBanner";
@@ -9,8 +10,10 @@ import { InstallPrompt } from "@/components/common/InstallPrompt";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import axios from "axios";
+import { cn } from "@/lib/utils";
 
 const ReactQueryDevtools = dynamic(() => import("@tanstack/react-query-devtools").then(m => m.ReactQueryDevtools), { ssr: false });
 
@@ -39,15 +42,20 @@ export default function MainLayoutClient({
     profileImageUrl: string | null;
   } | null;
 }) {
-  const [queryClient] = useState(() => new QueryClient({
-      defaultOptions: {
-        queries: {
-          staleTime: 1000 * 60 * 60,
-          gcTime: 1000 * 60 * 10,
-          retry: 1,
+  const pathname = usePathname();
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 1000 * 60 * 60,
+            gcTime: 1000 * 60 * 10,
+            retry: 1,
+          },
         },
-      },
-    }));
+      })
+  );
+  const isHome = pathname === "/";
 
   useEffect(() => {
     let cancelled = false;
@@ -79,15 +87,24 @@ export default function MainLayoutClient({
       <TrackPageView />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:ring-3 focus:ring-ring/40 focus:outline-none"
       >
         Skip to content
       </a>
-      <div className="flex flex-col min-h-screen">
+      <FrameGutters />
+      <div id="top" className="relative z-10 flex min-h-screen flex-col">
         <MaintenanceBanner />
         <TopHeader isAdmin={isAdmin} initialUser={initialUser} />
-        <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          {children}
+        <main
+          id="main-content"
+          className={cn(
+            "relative mx-auto w-full max-w-[var(--frame-max-w)] flex-1 px-4 sm:px-6 lg:px-8 xl:border-x xl:border-line",
+            isHome ? "py-0" : "py-8 sm:py-10 lg:py-12"
+          )}
+        >
+          <div key={pathname} className="page-enter">
+            {children}
+          </div>
         </main>
         <Footer />
         <InstallPrompt />
