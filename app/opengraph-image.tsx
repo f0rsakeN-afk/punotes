@@ -34,6 +34,8 @@ export default async function Image() {
       >
         <div
           style={{
+            display: "flex",
+            alignItems: "baseline",
             fontSize: 30,
             fontWeight: 600,
             letterSpacing: "-0.02em",
