@@ -21,7 +21,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 import type { AnalyticsData } from "./analytics-charts";
 
-// Recharts is heavy (~100KB+) — load it only when charts scroll into view.
+// Recharts is heavy (~100KB+) - load it only when charts scroll into view.
 const AnalyticsCharts = dynamic(
   () => import("./analytics-charts").then((mod) => mod.AnalyticsCharts),
   {
@@ -131,7 +131,7 @@ export default function AnalyticsClient() {
         <EmptyState
           icon={<Eye className="size-6" />}
           title="Analytics unavailable"
-          description="No data available yet — analytics will appear once visits are tracked."
+          description="No data available yet, analytics will appear once visits are tracked."
         />
       </div>
     );
@@ -210,7 +210,7 @@ export default function AnalyticsClient() {
         />
       </div>
 
-      {/* Charts — heavy recharts bundle loads on demand */}
+      {/* Charts - heavy recharts bundle loads on demand */}
       <AnalyticsCharts data={data} />
     </div>
   );

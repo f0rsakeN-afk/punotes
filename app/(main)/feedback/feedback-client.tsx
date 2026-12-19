@@ -83,7 +83,7 @@ export default function Feedback() {
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="mx-auto max-w-xl space-y-6 rounded-xl border border-border/70 bg-card p-6 shadow-xs sm:p-8"
+          className="mx-auto max-w-xl space-y-6 rounded-xl border border-border bg-card p-6 shadow-xs sm:p-8"
         >
           <FormField
             control={form.control}

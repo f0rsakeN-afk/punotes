@@ -97,7 +97,7 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
           <p className="mb-4 truncate text-xs text-muted-foreground">{title}</p>
 
           {/* QR Code */}
-          <div className="mx-auto mb-4 w-fit rounded-xl bg-white p-4 ring-1 ring-border/60">
+          <div className="mx-auto mb-4 w-fit rounded-xl border border-border bg-white p-4">
             <QRCodeSVG
               id="qr-code-svg"
               value={url}
@@ -117,7 +117,7 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col items-center gap-1.5 rounded-lg border border-transparent p-2.5 text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+                className="flex flex-col items-center gap-1.5 rounded-lg border border-transparent p-2.5 text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
               >
                 <social.icon className="size-4" />
                 <span className="text-xs font-medium">{social.name}</span>

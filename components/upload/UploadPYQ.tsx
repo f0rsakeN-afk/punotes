@@ -178,7 +178,7 @@ export default function UploadPYQ() {
                     }}
                   />
                 ) : (
-                  <div className="flex items-center gap-2 rounded-lg border border-border/70 bg-muted/40 p-3">
+                  <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 p-3">
                     <CheckCircle2 className="size-4 shrink-0 text-success" />
                     <span className="min-w-0 flex-1 truncate text-sm">{uploadedUrl.split("/").pop()}</span>
                     <Button

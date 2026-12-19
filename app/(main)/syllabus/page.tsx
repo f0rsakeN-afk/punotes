@@ -7,7 +7,7 @@ import { SearchSyllabusClient as SyllabusClient } from "./syllabus-client";
 export const metadata: Metadata = {
   title: "Syllabus | PuNotes – Purbanchal University Complete Syllabus",
   description:
-    "Browse and download the official Purbanchal University syllabus for all engineering branches — Computer, Civil, Electrical, Electronics, BCA, and BIT. Updated semester-wise curriculum.",
+    "Browse and download the official Purbanchal University syllabus for all engineering branches, Computer, Civil, Electrical, Electronics, BCA, and BIT. Updated semester-wise curriculum.",
   keywords: [
     "PU Syllabus",
     "Purbanchal University Syllabus",

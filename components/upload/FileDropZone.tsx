@@ -118,7 +118,7 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           className={cn(
-            "relative cursor-pointer rounded-xl border border-dashed p-8 text-center transition-[border-color,background-color] duration-200 ease-[var(--motion-ease-standard)] has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/40",
+            "relative cursor-pointer rounded-xl border border-dashed p-8 text-center transition-[border-color,background-color] duration-200 ease-[var(--motion-ease-standard)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40",
             isDragging
               ? "border-primary bg-primary/5"
               : "border-border hover:border-primary/50 hover:bg-muted/40",
@@ -148,7 +148,7 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
           </p>
         </div>
       ) : (
-        <div className="space-y-3 rounded-xl border border-border/70 p-4">
+        <div className="space-y-3 rounded-xl border border-border p-4">
           <div className="flex items-center gap-3">
             <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10">
               <File className="size-4 text-primary" />

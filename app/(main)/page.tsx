@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "PuNotes | Free Notes & Resources for PU Students",
     description:
-      "Access comprehensive study materials, syllabus, and past questions for Purbanchal University — all free.",
+      "Access comprehensive study materials, syllabus, and past questions for Purbanchal University, all free.",
     url: "https://punotes.vercel.app",
     siteName: "PuNotes",
     locale: "en_US",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "PuNotes | Free PU Notes, Syllabus & PYQs",
     description:
-      "Download free study materials, syllabus, and past year questions for Purbanchal University — all branches and semesters.",
+      "Download free study materials, syllabus, and past year questions for Purbanchal University, all branches and semesters.",
     creator: "@punotes",
   },
   robots: { index: true, follow: true },

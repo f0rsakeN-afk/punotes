@@ -39,11 +39,11 @@ export default function FeedbackContent() {
             {data.map((item) => (
               <li
                 key={item.id}
-                className="rounded-xl border border-border/70 p-3.5 transition-colors duration-150 hover:bg-muted/40"
+                className="rounded-xl border border-border p-3.5 transition-colors duration-150 hover:bg-muted/40"
               >
                 <p className="text-sm leading-relaxed">{item.message}</p>
                 <div className="mt-1.5 text-xs text-muted-foreground">
-                  — {item.email ?? "Anonymous"}
+                  by {item.email ?? "Anonymous"}
                 </div>
               </li>
             ))}

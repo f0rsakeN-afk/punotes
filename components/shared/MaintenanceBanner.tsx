@@ -33,8 +33,8 @@ export function MaintenanceBanner() {
   if (!mounted || !bannerOpen) return null;
 
   return (
-    <div className="relative border-b border-warning/25 bg-warning/10">
-      <Container className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 py-2 pr-12 text-center text-xs sm:text-sm">
+    <div className="relative bg-warning/10">
+      <Container className="relative flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 border-b border-warning/25 py-2 pr-12 text-center text-xs xl:border-x xl:border-line sm:text-sm">
         <span className="inline-flex items-center gap-1.5 font-medium text-warning">
           <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
           This site is no longer actively maintained.
@@ -49,15 +49,15 @@ export function MaintenanceBanner() {
           </Link>
           .
         </span>
+        <button
+          type="button"
+          aria-label="Dismiss announcement"
+          onClick={() => setBannerOpen(false)}
+          className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+        >
+          <X className="size-4" />
+        </button>
       </Container>
-      <button
-        type="button"
-        aria-label="Dismiss announcement"
-        onClick={() => setBannerOpen(false)}
-        className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
-      >
-        <X className="size-4" />
-      </button>
     </div>
   );
 }

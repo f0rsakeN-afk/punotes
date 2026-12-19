@@ -7,7 +7,7 @@ export async function getMessages(cursor?: string) {
     try {
         const user = await getStackUser();
 
-        // Update lastSeenAt in background — never block message reads on a DB write
+        // Update lastSeenAt in background - never block message reads on a DB write
         if (user) {
             prisma.user.update({
                 where: { stackID: user.id },

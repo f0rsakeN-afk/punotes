@@ -1,6 +1,6 @@
 "use client";
 
-// Heavy chart bundle (recharts) — loaded on demand via next/dynamic
+// Heavy chart bundle (recharts) - loaded on demand via next/dynamic
 // so it never blocks the initial analytics page render.
 import {
   BarChart,

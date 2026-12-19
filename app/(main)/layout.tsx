@@ -7,7 +7,7 @@ export default async function MainLayout({
   children: React.ReactNode;
 }) {
   // Cached: 1 Stack verification per request (React cache) + 1 Redis
-  // lookup for role. No DB writes, no cache busting here — user sync
+  // lookup for role. No DB writes, no cache busting here - user sync
   // happens lazily on write paths via ensureUserExists().
   const [admin, stackUser] = await Promise.all([isAdmin(), getStackUser()]);
 

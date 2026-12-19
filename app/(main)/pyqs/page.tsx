@@ -7,7 +7,7 @@ import { SearchPYQClient as PyqsClient } from "./pyqs-client";
 export const metadata: Metadata = {
   title: "Past Year Questions | PuNotes – Purbanchal University PYQs",
   description:
-    "Download previous year question papers (PYQs) for Purbanchal University — all branches and semesters covered. Computer Engineering, Civil, Electrical, BCA, BIT and more.",
+    "Download previous year question papers (PYQs) for Purbanchal University, all branches and semesters covered. Computer Engineering, Civil, Electrical, BCA, BIT and more.",
   keywords: [
     "PU PYQs",
     "Purbanchal University Past Questions",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "PU Past Year Questions | PuNotes",
     description:
-      "Download free previous year question papers for Purbanchal University — all branches and semesters.",
+      "Download free previous year question papers for Purbanchal University, all branches and semesters.",
   },
   robots: { index: true, follow: true },
 };

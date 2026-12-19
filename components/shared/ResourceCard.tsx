@@ -30,7 +30,7 @@ export function ResourceCard({
   return (
     <article
       className={cn(
-        "group flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-4 shadow-xs transition-[border-color,box-shadow,transform] duration-200 ease-[var(--motion-ease-standard)] hover:border-border hover:shadow-sm",
+        "group flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-xs transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm",
         className
       )}
     >
@@ -44,7 +44,7 @@ export function ResourceCard({
         <div className="min-w-0 flex-1">
           <p
             className={cn(
-              "truncate font-heading text-[0.9rem] leading-snug font-semibold text-foreground",
+              "truncate font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground",
               titleClassName
             )}
           >
@@ -93,7 +93,7 @@ export function ResourceSkeleton({ withFavorite = false }: { withFavorite?: bool
   return (
     <div
       aria-hidden="true"
-      className="flex flex-col gap-3 rounded-xl border border-border/70 bg-card p-4 shadow-xs"
+      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-xs"
     >
       <div className="flex items-start gap-3">
         <div className="size-9 shrink-0 rounded-lg bg-muted" />

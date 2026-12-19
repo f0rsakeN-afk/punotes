@@ -4,7 +4,7 @@ import AboutPage from "./about-client";
 export const metadata: Metadata = {
   title: "About | PuNotes – Free Academic Platform for PU Students",
   description:
-    "Learn about PuNotes — the open-source academic platform built by Purbanchal University students. Meet the team, explore the tech stack, and understand our mission of free education.",
+    "Learn about PuNotes, the open-source academic platform built by Purbanchal University students. Meet the team, explore the tech stack, and understand our mission of free education.",
   keywords: [
     "PuNotes About",
     "Purbanchal University Academic Platform",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "About PuNotes",
     description:
-      "Free academic resources for Purbanchal University students — built by students, for students.",
+      "Free academic resources for Purbanchal University students, built by students, for students.",
   },
   robots: { index: true, follow: true },
 };
@@ -84,7 +84,7 @@ export default async function About() {
         name: "Is it free?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Yes — PuNotes is and will always be 100% free for students. Our mission is accessible education for everyone.",
+          text: "Yes, PuNotes is and will always be 100% free for students. Our mission is accessible education for everyone.",
         },
       },
       {

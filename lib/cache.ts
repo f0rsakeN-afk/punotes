@@ -34,7 +34,7 @@ export async function cacheSet<T>(
     await redis.setEx(key, ttl, JSON.stringify(value));
   } catch (error) {
     console.error('[Redis Error] set:', error);
-    // Silently fail — app continues without caching
+    // Silently fail - app continues without caching
   }
 }
 

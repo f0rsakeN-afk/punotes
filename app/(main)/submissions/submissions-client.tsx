@@ -77,7 +77,7 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
             const StatusIcon = status.icon;
 
             return (
-              <Card key={submission.id} className="transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-border hover:shadow-sm">
+              <Card key={submission.id} className="transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm">
                 <CardContent className="p-4 sm:p-5">
                   <div className="flex items-start gap-4">
                     <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
@@ -104,7 +104,7 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
                         </p>
                       )}
                       {submission.adminNotes && (
-                        <div className="mb-3 rounded-lg border border-border/70 bg-muted/40 p-3 text-sm">
+                        <div className="mb-3 rounded-lg border border-border bg-muted/40 p-3 text-sm">
                           <span className="font-medium">Admin note: </span>
                           <span className="text-muted-foreground">{submission.adminNotes}</span>
                         </div>
@@ -121,7 +121,7 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
                           href={submission.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-sm text-sm text-primary outline-none transition-colors hover:underline focus-visible:ring-3 focus-visible:ring-ring/40"
+                          className="inline-flex items-center gap-1 rounded-sm text-sm text-primary outline-none transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
                         >
                           View Link
                           <ExternalLink className="size-3.5" />

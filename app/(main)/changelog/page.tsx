@@ -93,7 +93,7 @@ function ChangelogItem({
       <div
         className={cn(
           "rounded-xl border bg-card p-5 shadow-xs sm:p-6",
-          isMajor ? "border-primary/30" : "border-border/70"
+          isMajor ? "border-primary/30" : "border-border"
         )}
       >
         <div className="mb-3 flex flex-wrap items-center gap-2">

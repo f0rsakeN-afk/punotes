@@ -90,7 +90,7 @@ export async function generateMetadata({
     alternates: { canonical: `/pdfs/${branch}` },
     openGraph: {
       title: `${formatted} Notes | PuNotes`,
-      description: `Browse all semesters for ${formatted} — Purbanchal University notes and resources.`,
+      description: `Browse all semesters for ${formatted}, Purbanchal University notes and resources.`,
       url: `https://punotes.vercel.app/pdfs/${branch}`,
       siteName: "PuNotes",
       locale: "en_US",
@@ -99,7 +99,7 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title: `${formatted} Notes | PuNotes`,
-      description: `Free ${formatted} study notes for Purbanchal University — all semesters.`,
+      description: `Free ${formatted} study notes for Purbanchal University, all semesters.`,
     },
     robots: { index: true, follow: true },
   };

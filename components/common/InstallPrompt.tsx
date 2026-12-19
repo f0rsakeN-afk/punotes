@@ -63,7 +63,7 @@ export function InstallPrompt() {
 
   return (
     <div className="pointer-events-none fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-0 right-0 z-50 p-3 sm:p-4">
-      <div className="pointer-events-auto mx-auto max-w-lg rounded-xl border border-border/70 bg-popover p-4 shadow-lg">
+      <div className="pointer-events-auto mx-auto max-w-lg rounded-xl border border-border bg-popover p-4 shadow-lg">
         <div className="flex items-start gap-3">
           <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
             <Download className="size-4" strokeWidth={1.75} />
@@ -78,7 +78,7 @@ export function InstallPrompt() {
             type="button"
             onClick={handleDismiss}
             aria-label="Dismiss install prompt"
-            className="-mr-1 -mt-1 grid size-7 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+            className="-mr-1 -mt-1 grid size-7 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             <X className="size-4" />
           </button>

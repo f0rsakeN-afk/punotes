@@ -19,7 +19,7 @@ export function ErrorState({
 }) {
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-4 py-16">
-      <div className="w-full max-w-md rounded-xl border border-border/70 bg-card p-8 text-center shadow-xs">
+      <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 text-center shadow-xs">
         <div className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-destructive/10 text-destructive">
           <AlertTriangle className="size-6" />
         </div>

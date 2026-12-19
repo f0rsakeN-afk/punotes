@@ -29,7 +29,7 @@ export function PageHeader({
         {eyebrow ? (
           <p
             className={cn(
-              "flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-primary",
+              "eyebrow flex items-center gap-2 text-primary",
               center && "justify-center"
             )}
           >
@@ -40,7 +40,7 @@ export function PageHeader({
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="font-display text-3xl leading-[1.1] font-normal tracking-[-0.01em] text-foreground sm:text-4xl">
+        <h1 className="font-display text-3xl leading-[1.1] font-semibold tracking-[-0.03em] text-foreground sm:text-4xl">
           {title}
         </h1>
         {description ? (

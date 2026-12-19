@@ -42,14 +42,14 @@ const legal = [
 ];
 
 const linkClass =
-  "rounded-sm text-sm text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40";
+  "rounded-sm text-sm text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40";
 
 export default function Footer() {
   return (
-    <footer className="relative border-t border-line bg-muted/25">
-      <Container className="py-12 lg:py-16">
+    <footer className="relative">
+      <Container className="border-y border-line bg-muted/25 py-12 xl:border-x xl:border-line lg:py-16">
         {/* Quiet utility row: status on the left, return link on the right. */}
-        <div className="mb-10 flex items-center justify-between gap-4 border-b border-line pb-5">
+        <div className="frame-line-bottom mb-10 flex items-center justify-between gap-4 pb-5">
           <p className="inline-flex items-center gap-2 text-xs text-muted-foreground">
             <span
               aria-hidden="true"
@@ -59,7 +59,7 @@ export default function Footer() {
           </p>
           <a
             href="#top"
-            className="inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+            className="inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             Back to top
             <ArrowUp className="size-3.5" aria-hidden="true" />
@@ -72,7 +72,7 @@ export default function Footer() {
           <div className="col-span-2 md:col-span-5">
             <Link
               href="/"
-              className="mb-4 inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+              className="mb-4 inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <Image src="/logo.webp" width={28} height={28} alt="" className="size-7 object-contain" />
               <span className="font-heading text-base font-semibold tracking-tight">
@@ -81,14 +81,14 @@ export default function Footer() {
             </Link>
             <p className="mb-5 max-w-xs text-sm leading-relaxed text-muted-foreground">
               Free academic resources for Purbanchal University students. Notes,
-              syllabus, and past questions — all in one place.
+              syllabus, and past questions, all in one place.
             </p>
             <a
               href="https://github.com/f0rsakeN-afk/punotes"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="PuNotes on GitHub"
-              className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-2xs transition-colors outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/40"
+              className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-2xs transition-colors outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <GithubIcon className="size-4" />
             </a>
@@ -96,7 +96,7 @@ export default function Footer() {
 
           {/* Resources */}
           <div className="md:col-span-3 md:col-start-7">
-            <h2 className="mb-4 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <h2 className="eyebrow mb-4 text-muted-foreground">
               Resources
             </h2>
             <ul className="space-y-3">
@@ -112,7 +112,7 @@ export default function Footer() {
 
           {/* Company */}
           <div className="md:col-span-2">
-            <h2 className="mb-4 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <h2 className="eyebrow mb-4 text-muted-foreground">
               Company
             </h2>
             <ul className="space-y-3">
@@ -128,7 +128,7 @@ export default function Footer() {
 
           {/* Legal */}
           <div className="md:col-span-1">
-            <h2 className="mb-4 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            <h2 className="eyebrow mb-4 text-muted-foreground">
               Legal
             </h2>
             <ul className="space-y-3">
@@ -144,7 +144,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="flex flex-col items-start justify-between gap-3 border-t border-line pt-6 sm:flex-row sm:items-center">
+        <div className="frame-line-top flex flex-col items-start justify-between gap-3 pt-6 sm:flex-row sm:items-center">
           <p className="text-xs text-muted-foreground">
             &copy; {new Date().getFullYear()} PuNotes. Built with care by PU
             students.
@@ -155,7 +155,7 @@ export default function Footer() {
               href="https://nareshrajbanshi.com.np"
               target="_blank"
               rel="author noopener"
-              className="rounded-sm font-medium text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/40"
+              className="rounded-sm font-medium text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               Naresh Rajbanshi
             </a>{" "}
@@ -164,7 +164,7 @@ export default function Footer() {
               href="https://github.com/f0rsakeN-afk"
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-sm transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+              className="rounded-sm transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               GitHub
             </a>{" "}

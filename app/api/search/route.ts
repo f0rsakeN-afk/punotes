@@ -27,7 +27,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Public endpoint — results contain only public listing data.
+    // Public endpoint - results contain only public listing data.
     // No auth check: every keystroke used to pay a Stack verification roundtrip.
 
     const { searchParams } = new URL(req.url);

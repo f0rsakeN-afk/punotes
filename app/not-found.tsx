@@ -11,11 +11,11 @@ export default function NotFound() {
         className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-70 [mask-image:radial-gradient(ellipse_55%_45%_at_50%_50%,black,transparent)]"
       />
       <div className="relative max-w-md">
-        <p className="mb-4 inline-flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-primary">
+        <p className="eyebrow mb-4 inline-flex items-center gap-2 text-primary">
           <span aria-hidden="true" className="h-px w-4 bg-current opacity-50" />
           Error 404
         </p>
-        <h1 className="font-display text-4xl leading-[1.05] tracking-[-0.01em] text-foreground sm:text-5xl">
+        <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-foreground sm:text-5xl">
           Page not found
         </h1>
         <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground sm:text-base">

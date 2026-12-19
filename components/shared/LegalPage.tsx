@@ -34,19 +34,21 @@ export function LegalPage({
   sections: LegalSection[];
 }) {
   return (
-    <div className="mx-auto max-w-3xl">
-      <PageHeader
-        eyebrow={eyebrow}
-        title={title}
-        description={`Last updated: ${updated}`}
-        className="mb-8 border-b border-line pb-8"
-      />
+    <>
+      <div className="frame-line-bottom mb-8 pb-8">
+        <PageHeader
+          eyebrow={eyebrow}
+          title={title}
+          description={`Last updated: ${updated}`}
+          className="mx-auto max-w-3xl"
+        />
+      </div>
 
-      <div className="space-y-4">
+      <div className="mx-auto max-w-3xl space-y-4">
         {sections.map((section, index) => (
           <section
             key={section.title}
-            className="rounded-xl border border-border/70 bg-card p-5 shadow-xs transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-border hover:shadow-sm sm:p-6"
+            className="rounded-xl border border-border bg-card p-5 shadow-xs transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm sm:p-6"
           >
             <div className="flex items-start gap-4">
               <span
@@ -70,6 +72,6 @@ export function LegalPage({
           </section>
         ))}
       </div>
-    </div>
+    </>
   );
 }

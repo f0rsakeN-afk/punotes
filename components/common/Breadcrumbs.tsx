@@ -75,7 +75,7 @@ export function Breadcrumbs({ items }: BreadcrumbsProps) {
               <BreadcrumbLink asChild>
                 <Link
                   href={crumb.href}
-                  className="flex items-center gap-1 rounded-sm transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+                  className="flex items-center gap-1 rounded-sm transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
                   {index === 0 && <Home className="w-3.5 h-3.5" />}
                   {crumb.label}

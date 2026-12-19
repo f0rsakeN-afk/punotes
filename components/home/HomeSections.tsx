@@ -27,32 +27,31 @@ function useHomeStats() {
   });
 }
 
-const eyebrow =
-  "text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-primary";
+const eyebrow = "eyebrow text-primary";
 
 function HeroSection() {
   return (
-    <section className="relative overflow-hidden border-b border-line">
+    <section className="frame-line-bottom relative">
       {/* A quiet grid, not a glow: structure without decoration. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-70 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]"
+        className="pointer-events-none absolute inset-y-0 right-[calc(-1*var(--frame-pad))] left-[calc(-1*var(--frame-pad))] bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-70 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]"
       />
       <div className="relative mx-auto max-w-3xl px-1 py-20 text-center sm:py-28">
-        <p className="mb-6 inline-flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+        <p className="eyebrow mb-6 inline-flex items-center gap-2 text-muted-foreground">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
           Free · Community maintained
         </p>
 
-        <h1 className="mb-6 font-display text-[2.75rem] leading-[0.98] tracking-[-0.015em] text-foreground sm:text-6xl md:text-[4.5rem]">
+        <h1 className="mb-6 font-display text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.025em] text-foreground sm:text-6xl md:text-[4.5rem]">
           Study smarter at
           <br />
-          <span className="text-primary italic">Purbanchal University.</span>
+          <span className="text-primary">Purbanchal University.</span>
         </h1>
 
         <p className="mx-auto mb-10 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-          Notes, syllabus, and past questions — organized by branch and semester,
-          and free for every student.
+          Notes, syllabus, and past questions for every branch and semester,
+          free for every student.
         </p>
 
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -74,6 +73,10 @@ function HeroSection() {
             </Link>
           </Button>
         </div>
+
+        <p className="mt-6 font-handwritten -rotate-2 text-lg leading-none text-muted-foreground">
+          free, always
+        </p>
       </div>
     </section>
   );
@@ -104,18 +107,18 @@ function QuickAccessSection() {
   ];
 
   return (
-    <section className="pt-12 pb-4 sm:pt-16">
+    <section className="py-12 sm:py-16">
       <div className="mx-auto max-w-4xl">
         <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-3">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="group rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+              className="group rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <div className="border-t border-line pt-5">
                 <div className="mb-5 flex items-center justify-between">
-                  <span className="grid size-9 place-items-center rounded-lg border border-border/70 bg-card text-primary shadow-2xs transition-colors duration-200 group-hover:border-primary/30 group-hover:bg-primary/5">
+                  <span className="grid size-9 place-items-center rounded-lg border border-border bg-card text-primary shadow-2xs transition-colors duration-200 group-hover:border-primary/30 group-hover:bg-primary/5">
                     <link.icon className="size-4" strokeWidth={1.75} />
                   </span>
                   <ArrowRight className="size-4 text-muted-foreground/60 transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-primary" />
@@ -135,12 +138,12 @@ function QuickAccessSection() {
 
 function ContributeSection() {
   return (
-    <section className="border-t border-line py-12 sm:py-16">
+    <section className="frame-line-top py-12 sm:py-16">
       <div className="mx-auto max-w-4xl">
         <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
           <div>
             <p className={eyebrow}>Contribute</p>
-            <h2 className="mt-3 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h2 className="mt-3 font-heading text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
               Have notes to share?
             </h2>
             <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
@@ -180,7 +183,7 @@ function FeaturesSection() {
   ];
 
   return (
-    <section className="border-t border-line py-12 sm:py-16">
+    <section className="frame-line-top py-12 sm:py-16">
       <div className="mx-auto max-w-4xl">
         <p className={eyebrow}>Why PuNotes</p>
         <h2 className="mt-3 mb-10 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -236,7 +239,7 @@ function AnalyticsSection() {
   ];
 
   return (
-    <section className="border-t border-line py-10 sm:py-12">
+    <section className="frame-line-top py-10 sm:py-12">
       <div className="mx-auto max-w-4xl">
         <dl className="grid grid-cols-2 gap-6 sm:grid-cols-4">
           {items.map((item) => (

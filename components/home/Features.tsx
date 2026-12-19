@@ -12,7 +12,7 @@ const features = [
     icon: BookOpen,
     title: "Complete Notes",
     description:
-      "Semester-wise notes, lab reports, and references for all branches — curated and verified.",
+      "Semester-wise notes, lab reports, and references for all branches, curated and verified.",
   },
   {
     icon: Download,
@@ -64,7 +64,7 @@ export default function Features() {
           {features.map((f, i) => (
             <div
               key={f.title}
-              className="group p-5 rounded-xl border border-border/60 bg-card hover:border-border hover:shadow-sm transition-all duration-200"
+              className="group p-5 rounded-xl border border-border bg-card hover:border-border hover:shadow-sm transition-all duration-200"
               style={{ animationDelay: `${i * 50}ms` }}
             >
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-4 group-hover:scale-110 transition-transform duration-200">

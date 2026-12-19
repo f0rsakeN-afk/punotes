@@ -134,7 +134,7 @@ export function SearchNotesClient({
         className="mb-8"
       />
 
-      <div className="mb-8 flex flex-col gap-3 border-b border-line pb-6">
+      <div className="frame-line-bottom mb-8 flex flex-col gap-3 pb-6">
         <SearchInput
           value={query}
           onChange={(e) => setQuery(e.target.value)}

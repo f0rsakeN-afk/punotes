@@ -176,7 +176,7 @@ export default function AuditLogsClient({
               {logs.map((log) => (
                 <div
                   key={log.id}
-                  className="rounded-lg border border-border/70 p-4 transition-colors duration-150 hover:bg-muted/40"
+                  className="rounded-lg border border-border p-4 transition-colors duration-150 hover:bg-muted/40"
                 >
                   {/* Header */}
                   <div className="flex items-start justify-between gap-4">
@@ -234,8 +234,8 @@ export default function AuditLogsClient({
 
                   {/* Details */}
                   {expandedId === log.id && log.details && (
-                    <div className="mt-4 border-t border-border/70 pt-4">
-                      <div className="overflow-auto rounded-lg border border-border/70 bg-muted/40 p-3 font-mono text-sm">
+                    <div className="mt-4 border-t border-border pt-4">
+                      <div className="overflow-auto rounded-lg border border-border bg-muted/40 p-3 font-mono text-sm">
                         <pre>{JSON.stringify(log.details, null, 2)}</pre>
                       </div>
                     </div>

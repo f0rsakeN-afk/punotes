@@ -90,7 +90,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
         description: form.description || undefined,
       });
       toast.success("Link submitted! It will be reviewed by an admin.");
-      // Loaded on demand — keeps canvas-confetti out of the initial page bundle.
+      // Loaded on demand - keeps canvas-confetti out of the initial page bundle.
       const { default: confetti } = await import("canvas-confetti");
       confetti({
         particleCount: 80,
@@ -126,7 +126,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
 
       {/* Stats Section */}
       {stats && (
-        <div className="mb-8 grid grid-cols-2 gap-x-6 gap-y-6 border-b border-line pb-8 md:grid-cols-4">
+        <div className="frame-line-bottom mb-8 grid grid-cols-2 gap-x-6 gap-y-6 pb-8 md:grid-cols-4">
           {[
             { icon: Users, label: "Contributors", value: `${stats.userCount}+` },
             { icon: FileUp, label: "Notes Shared", value: stats.notesCount },
@@ -134,7 +134,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
             { icon: HelpCircle, label: "PYQs Shared", value: stats.pyqCount },
           ].map((stat) => (
             <div key={stat.label} className="flex items-center gap-3">
-              <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-border/70 bg-card text-primary shadow-xs">
+              <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-card text-primary shadow-xs">
                 <stat.icon className="size-4" strokeWidth={1.75} />
               </div>
               <div className="min-w-0">

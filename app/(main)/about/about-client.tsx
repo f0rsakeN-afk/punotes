@@ -48,7 +48,7 @@ const faqs = [
   },
   {
     q: "Is it free?",
-    a: "Yes — PuNotes is and will always be 100% free for students. Our mission is accessible education for everyone.",
+    a: "Yes, PuNotes is and will always be 100% free for students. Our mission is accessible education for everyone.",
   },
   {
     q: "Who manages the platform?",
@@ -68,7 +68,7 @@ const faqs = [
   },
   {
     q: "How long does it take for my submission to be approved?",
-    a: "Submissions typically take 24-48 hours for review. Please be patient — our admin team reviews all contributions to ensure quality.",
+    a: "Submissions typically take 24-48 hours for review. Please be patient, our admin team reviews all contributions to ensure quality.",
   },
   {
     q: "Can I delete or edit my submissions?",
@@ -80,8 +80,7 @@ const faqs = [
   },
 ];
 
-const eyebrow =
-  "text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-primary";
+const eyebrow = "eyebrow text-primary";
 
 function StatSkeleton() {
   return (
@@ -99,22 +98,22 @@ export default function AboutPage() {
   const statItems = [
     {
       label: "Active Students",
-      value: stats?.userCount.toLocaleString() ?? "—",
+      value: stats?.userCount.toLocaleString() ?? "...",
       icon: Users,
     },
     {
       label: "Notes Available",
-      value: stats?.notesCount.toLocaleString() ?? "—",
+      value: stats?.notesCount.toLocaleString() ?? "...",
       icon: FileText,
     },
     {
       label: "Syllabus Files",
-      value: stats?.syllabusCount.toLocaleString() ?? "—",
+      value: stats?.syllabusCount.toLocaleString() ?? "...",
       icon: BookOpen,
     },
     {
       label: "Past Questions",
-      value: stats?.pyqCount.toLocaleString() ?? "—",
+      value: stats?.pyqCount.toLocaleString() ?? "...",
       icon: GraduationCap,
     },
   ];
@@ -122,31 +121,31 @@ export default function AboutPage() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-line">
+      <section className="frame-line-bottom relative">
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-70 [mask-image:radial-gradient(ellipse_65%_55%_at_50%_0%,black,transparent)]"
+          className="pointer-events-none absolute inset-y-0 right-[calc(-1*var(--frame-pad))] left-[calc(-1*var(--frame-pad))] bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] bg-[size:56px_56px] opacity-70 [mask-image:radial-gradient(ellipse_65%_55%_at_50%_0%,black,transparent)]"
         />
         <div className="relative mx-auto max-w-3xl px-1 py-16 text-center sm:py-20">
-          <p className="mb-5 inline-flex items-center gap-2 text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          <p className="eyebrow mb-5 inline-flex items-center gap-2 text-muted-foreground">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
             About PuNotes
           </p>
-          <h1 className="mb-5 font-display text-4xl leading-[1.02] tracking-[-0.015em] text-foreground sm:text-5xl md:text-6xl">
+          <h1 className="mb-5 font-display text-4xl leading-[1.02] font-semibold tracking-[-0.025em] text-foreground sm:text-5xl md:text-6xl">
             Notes for every
             <br />
-            <span className="text-primary italic">PU student.</span>
+            <span className="text-primary">PU student.</span>
           </h1>
           <p className="mx-auto max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
             A centralized hub for Purbanchal University notes, resources, and
-            academic materials — built by students, for students.
+            academic materials, built by students, for students.
           </p>
         </div>
       </section>
 
       {/* Stats */}
       <section
-        className="border-b border-line py-10"
+        className="frame-line-bottom py-10"
         aria-live="polite"
         aria-atomic="true"
       >
@@ -181,7 +180,7 @@ export default function AboutPage() {
       </section>
 
       {/* Mission */}
-      <section className="border-b border-line py-12 sm:py-16">
+      <section className="frame-line-bottom py-12 sm:py-16">
         <div className="mx-auto max-w-4xl">
           <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-12">
             <div>
@@ -192,7 +191,7 @@ export default function AboutPage() {
               <p className="mb-6 text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
                 We believe quality study resources should be accessible to
                 everyone. PuNotes bridges the gap between students who have
-                notes and students who need them — a collaborative space where
+                notes and students who need them, a collaborative space where
                 knowledge flows freely.
               </p>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -205,7 +204,7 @@ export default function AboutPage() {
               </div>
             </div>
 
-            <div className="divide-y divide-line rounded-xl border border-border/70 bg-card shadow-xs">
+            <div className="divide-y divide-line rounded-xl border border-border bg-card shadow-xs">
               {[
                 {
                   icon: GraduationCap,
@@ -247,7 +246,7 @@ export default function AboutPage() {
       </section>
 
       {/* Maintainer */}
-      <section className="border-b border-line py-12 sm:py-16">
+      <section className="frame-line-bottom py-12 sm:py-16">
         <div className="mx-auto max-w-4xl">
           <div className="mb-8">
             <p className={eyebrow}>Maintainer</p>
@@ -256,13 +255,13 @@ export default function AboutPage() {
             </h2>
           </div>
 
-          <div className="flex flex-col items-center gap-6 rounded-xl border border-border/70 bg-card p-6 shadow-xs sm:flex-row sm:items-start sm:p-8">
+          <div className="flex flex-col items-center gap-6 rounded-xl border border-border bg-card p-6 shadow-xs sm:flex-row sm:items-start sm:p-8">
             <Image
               src="https://avatars.githubusercontent.com/u/125626718?v=4"
               alt="Naresh Rajbanshi"
               width={80}
               height={80}
-              className="size-16 shrink-0 rounded-full border border-border/70 object-cover sm:size-20"
+              className="size-16 shrink-0 rounded-full border border-border object-cover sm:size-20"
             />
             <div className="min-w-0 flex-1 text-center sm:text-left">
               <h3 className="font-heading text-lg font-semibold tracking-tight text-foreground">
@@ -310,7 +309,7 @@ export default function AboutPage() {
         <div className="mx-auto max-w-3xl">
           <div className="mb-8">
             <p className={eyebrow}>FAQ</p>
-            <h2 className="mt-3 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h2 className="mt-3 font-heading text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
               Common questions
             </h2>
           </div>

@@ -11,7 +11,7 @@
    scale so every surface (cards, dialogs, menus, inputs) shares one rhythm.
    ========================================================================== */
 :root {
-  /* Base — warm paper with an ink foreground. Cards are pure white so
+  /* Base - warm paper with an ink foreground. Cards are pure white so
      elevation reads from contrast, not from decorative shadows. */
   --background: oklch(0.984 0.003 85);
   --foreground: oklch(0.245 0.008 70);
@@ -20,7 +20,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.245 0.008 70);
 
-  /* Brand — a single ember accent, dark enough for AA white text. */
+  /* Brand - a single ember accent, dark enough for AA white text. */
   --primary: oklch(0.505 0.145 40);
   --primary-foreground: oklch(0.99 0.002 85);
 
@@ -31,7 +31,7 @@
   --accent: oklch(0.955 0.008 80);
   --accent-foreground: oklch(0.28 0.01 70);
 
-  /* Feedback — one hue family per meaning, used via semantic tokens. */
+  /* Feedback - one hue family per meaning, used via semantic tokens. */
   --destructive: oklch(0.545 0.19 26);
   --destructive-foreground: oklch(0.99 0.002 85);
   --success: oklch(0.5 0.105 155);
@@ -42,13 +42,14 @@
   --info-foreground: oklch(0.99 0.002 250);
 
   --border: oklch(0.905 0.005 85);
-  /* Hairline used for frame rules and section dividers. It sits a step
-     closer to the page than --border so structure reads without noise. */
-  --line: oklch(0.93 0.004 85);
+  /* Hairline used for frame rules and section dividers. One step closer
+     to the page than --border so structure reads without noise, and it
+     adapts automatically to light and dark surfaces. */
+  --line: color-mix(in oklab, var(--border) 64%, var(--background));
   --input: oklch(0.86 0.006 85);
   --ring: oklch(0.505 0.145 40);
 
-  /* Data viz — ember, teal, ochre, plum, slate. Equal weight, no neon. */
+  /* Data viz - ember, teal, ochre, plum, slate. Equal weight, no neon. */
   --chart-1: oklch(0.58 0.14 40);
   --chart-2: oklch(0.52 0.09 195);
   --chart-3: oklch(0.68 0.11 85);
@@ -65,13 +66,16 @@
   --sidebar-border: oklch(0.91 0.004 85);
   --sidebar-ring: oklch(0.505 0.145 40);
 
-  /* Shape — one source of truth for every radius */
-  --radius: 0.75rem;
+  /* Shape - one source of truth for every radius */
+  --radius: 0.625rem;
 
-  /* Layout — header, main and footer all read this frame width. */
+  /* Layout - header, main and footer all read this frame width.
+     --frame-pad mirrors the horizontal gutters inside the frame and is used
+     by the frame-line utilities so horizontal rules reach the frame edges. */
   --frame-max-w: 72rem;
+  --frame-pad: 1rem;
 
-  /* Motion — one timing scale for every interactive surface. */
+  /* Motion - one timing scale for every interactive surface. */
   --motion-duration-fast: 140ms;
   --motion-duration-base: 200ms;
   --motion-duration-slow: 280ms;
@@ -85,7 +89,7 @@
 }
 
 .dark {
-  /* Base — graphite with a warm undertone, never blue-black. */
+  /* Base - graphite with a warm undertone, never blue-black. */
   --background: oklch(0.205 0.006 70);
   --foreground: oklch(0.955 0.004 85);
   --card: oklch(0.245 0.006 70);
@@ -113,11 +117,11 @@
   --info-foreground: oklch(0.17 0.02 250);
 
   --border: oklch(0.345 0.008 70);
-  --line: oklch(0.315 0.007 70);
+  --line: color-mix(in oklab, var(--border) 64%, var(--background));
   --input: oklch(0.42 0.008 70);
   --ring: oklch(0.715 0.13 45);
 
-  /* Data viz — lifted for dark surfaces */
+  /* Data viz - lifted for dark surfaces */
   --chart-1: oklch(0.71 0.13 45);
   --chart-2: oklch(0.68 0.09 195);
   --chart-3: oklch(0.78 0.11 85);
@@ -186,15 +190,18 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* Type — next/font exposes --font-outfit on <html> */
-  --font-sans: var(--font-source-sans), ui-sans-serif, system-ui, -apple-system,
-    "Segoe UI", sans-serif;
-  --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-instrument-serif), ui-serif, Georgia, Cambria,
-    "Times New Roman", Times, serif;
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, Cambria,
-    "Times New Roman", Times, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Type - self-hosted Hanken Grotesk (sans + display) and Caveat (accent) */
+  --font-sans: var(--font-hanken-grotesk), ui-sans-serif, system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--font-hanken-grotesk), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-display: var(--font-hanken-grotesk), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-handwritten: var(--font-caveat), cursive;
+  --font-serif: var(--font-hanken-grotesk), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono",
+    "Segoe UI Mono", Menlo, Consolas, monospace;
 
   --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
   --tracking-tight: calc(var(--tracking-normal) - 0.025em);
@@ -205,7 +212,7 @@
   --letter-spacing: var(--tracking-normal);
 }
 
-/* Elevation — a predictable, restrained scale (shadows stay subtle). */
+/* Elevation - a predictable, restrained scale (shadows stay subtle). */
 @theme {
   --shadow-2xs: 0 1px 2px 0 rgb(0 0 0 / 0.04);
   --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -245,6 +252,11 @@
     text-wrap: pretty;
   }
 
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
   /* Selection uses the live primary token instead of a frozen color. */
   ::selection {
     background-color: color-mix(in oklab, var(--primary) 22%, transparent);
@@ -256,9 +268,15 @@
     outline-offset: 2px;
   }
 
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent)
+      transparent;
+  }
+
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 7px;
+    height: 7px;
   }
 
   ::-webkit-scrollbar-track {
@@ -266,15 +284,72 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: color-mix(in oklab, var(--primary) 30%, transparent);
+    background: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in oklab, var(--primary) 45%, transparent);
+    background: color-mix(in oklab, var(--muted-foreground) 65%, transparent);
     background-clip: padding-box;
+  }
+}
+
+@layer components {
+  /* Tracked uppercase label used for page eyebrows and footer columns. */
+  .eyebrow {
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+}
+
+@media (min-width: 640px) {
+  :root {
+    --frame-pad: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --frame-pad: 2rem;
+  }
+}
+
+/* Horizontal rules that span the full content frame and meet the vertical
+   frame borders on xl. Applied to elements sitting at the frame's horizontal
+   edges; the pseudo-element bleeds into the frame padding without shifting
+   content or the element's own box. */
+@utility frame-line-top {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: calc(-1 * var(--frame-pad));
+    left: calc(-1 * var(--frame-pad));
+    height: 1px;
+    background: var(--line);
+    pointer-events: none;
+  }
+}
+
+@utility frame-line-bottom {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    right: calc(-1 * var(--frame-pad));
+    bottom: 0;
+    left: calc(-1 * var(--frame-pad));
+    height: 1px;
+    background: var(--line);
+    pointer-events: none;
   }
 }
 
@@ -431,11 +506,11 @@
   }
 
   .prose code {
-    @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground;
+    @apply rounded-md bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground;
   }
 
   .prose pre {
-    @apply overflow-x-auto rounded-lg bg-muted p-4 font-mono text-xs;
+    @apply overflow-x-auto rounded-lg border border-border bg-muted p-4 font-mono text-xs;
   }
 
   .prose pre code {
@@ -443,11 +518,11 @@
   }
 
   .prose img {
-    @apply rounded-xl border border-border/60;
+    @apply rounded-lg border border-border;
   }
 
   .prose hr {
-    @apply my-8 border-border;
+    @apply my-8 border-line;
   }
 
   .prose table {

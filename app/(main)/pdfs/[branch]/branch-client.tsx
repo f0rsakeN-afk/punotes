@@ -67,7 +67,7 @@ export default function BranchPage() {
           <Link
             key={sem}
             href={`/pdfs/${branch}/${sem}`}
-            className="group flex min-h-32 flex-col justify-between rounded-xl border border-border/70 bg-card p-4 shadow-xs transition-[background-color,border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-border hover:bg-muted/30 hover:shadow-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40 sm:min-h-36 sm:p-5"
+            className="group flex min-h-32 flex-col justify-between rounded-xl border border-border bg-card p-4 shadow-xs transition-[background-color,border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:bg-muted/30 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-36 sm:p-5"
           >
             <div className="flex items-start justify-between">
               <span className="font-heading text-2xl leading-none font-semibold tracking-tight text-muted-foreground/30 tabular-nums transition-colors group-hover:text-primary/40">

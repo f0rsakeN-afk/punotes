@@ -29,7 +29,7 @@ export async function generateMetadata({
 
   return {
     title: `${readme.title} | PuNotes`,
-    description: `Study notes for ${readme.title} — ${readme.branch}, Semester ${readme.semester}. Free Purbanchal University academic resources.`,
+    description: `Study notes for ${readme.title}, ${readme.branch}, Semester ${readme.semester}. Free Purbanchal University academic resources.`,
     keywords: [
       readme.title,
       `${readme.branch} Notes`,
@@ -41,7 +41,7 @@ export async function generateMetadata({
     alternates: { canonical: `/notes/${slug}` },
     openGraph: {
       title: `${readme.title} | PuNotes`,
-      description: `${readme.branch} Semester ${readme.semester} — ${readme.title}. Free study notes.`,
+      description: `${readme.branch} Semester ${readme.semester}, ${readme.title}. Free study notes.`,
       url: `https://punotes.vercel.app/notes/${slug}`,
       type: "article",
       siteName: "PuNotes",

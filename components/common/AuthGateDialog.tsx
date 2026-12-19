@@ -20,7 +20,7 @@ export function AuthGateDialog({ open, onOpenChange }: AuthGateDialogProps) {
         <DialogTitle className="sr-only">Sign in required</DialogTitle>
         <DialogDescription className="sr-only">You need to sign in to view and download notes</DialogDescription>
         {/* Header */}
-        <div className="border-b border-border/70 bg-muted/30 px-6 py-5">
+        <div className="border-b border-line bg-muted/30 px-6 py-5">
           <div className="flex items-start gap-3">
             <div className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
               <Lock className="size-4" />
@@ -37,7 +37,7 @@ export function AuthGateDialog({ open, onOpenChange }: AuthGateDialogProps) {
         </div>
 
         {/* Footer */}
-        <DialogFooter className="m-0 flex-row items-center justify-between gap-3 rounded-b-xl border-t border-border/70 bg-muted/20 px-6 py-4">
+        <DialogFooter className="m-0 flex-row items-center justify-between gap-3 rounded-b-xl border-t border-line bg-muted/20 px-6 py-4">
           <Button
             variant="ghost"
             size="sm"

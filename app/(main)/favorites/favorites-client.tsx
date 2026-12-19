@@ -105,7 +105,7 @@ function DraggableFavorite({
     >
       <Card
         className={cn(
-          "transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-border/80 hover:shadow-sm",
+          "transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm",
           showAddToCollection && "cursor-grab active:cursor-grabbing"
         )}
       >
@@ -121,11 +121,11 @@ function DraggableFavorite({
                 <GripVertical className="size-4" />
               </div>
             )}
-            <div className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+            <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
               {getIcon(favorite.type)}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-heading text-[0.9rem] leading-snug font-semibold tracking-tight text-foreground">
+              <p className="font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground">
                 {getTypeLabel(favorite.type)}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
@@ -136,7 +136,7 @@ function DraggableFavorite({
               {favorite.type}
             </Badge>
           </div>
-          <div className="ml-11 mt-3 flex items-center gap-2">
+          <div className="mt-3 ml-12 flex items-center gap-2">
             <Button size="sm" asChild>
               <Link href={favorite.type === "NOTES" ? "/pdfs" : favorite.type === "SYLLABUS" ? "/syllabus" : "/pyqs"}>
                 Browse
@@ -206,10 +206,10 @@ function DroppableCollection({
       }}
       aria-label={`Open collection ${collection.name}`}
       className={cn(
-        "rounded-xl border border-dashed outline-none transition-[border-color,background-color,transform] duration-200 ease-[var(--motion-ease-standard)] focus-visible:ring-3 focus-visible:ring-ring/40",
+        "rounded-xl border border-dashed outline-none transition-[border-color,background-color,transform] duration-200 ease-[var(--motion-ease-standard)] focus-visible:ring-2 focus-visible:ring-ring/40",
         isOver
           ? "scale-[1.02] border-primary bg-primary/5"
-          : "border-border/70 hover:border-border hover:bg-muted/20",
+          : "border-border hover:border-foreground/15 hover:bg-muted/20",
         isActive && "border-primary/50"
       )}
     >
@@ -289,7 +289,7 @@ export default function FavoritesClient({
   };
 
   useEffect(() => {
-    // Server already provided initial data — skip the client fetch.
+    // Server already provided initial data - skip the client fetch.
     if (hasInitialData) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
@@ -449,17 +449,15 @@ export default function FavoritesClient({
             <FilterChip
               active={activeTab === "FAVORITES"}
               onClick={() => setActiveTab("FAVORITES")}
-              className="h-9 gap-1.5 px-4 text-sm"
             >
-              <Star className="size-4" />
+              <Star className="size-3.5" />
               Favorites
             </FilterChip>
             <FilterChip
               active={activeTab === "COLLECTIONS"}
               onClick={() => setActiveTab("COLLECTIONS")}
-              className="h-9 gap-1.5 px-4 text-sm"
             >
-              <FolderOpen className="size-4" />
+              <FolderOpen className="size-3.5" />
               Collections
             </FilterChip>
           </div>
@@ -530,7 +528,7 @@ export default function FavoritesClient({
 
         {/* Selected Collection View */}
         {selectedCollection && activeTab === "COLLECTIONS" && (
-          <div className="mb-8 rounded-xl border border-border/70 bg-muted/25 p-4 sm:p-5">
+          <div className="mb-8 rounded-xl border border-border bg-muted/25 p-4 sm:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <Folder className="size-4 text-primary" />
@@ -574,15 +572,15 @@ export default function FavoritesClient({
                 {collectionItems.map((fav) => (
                   <Card
                     key={fav.itemId}
-                    className="transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-border/80 hover:shadow-sm"
+                    className="transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm"
                   >
                     <CardContent className="p-4">
                       <div className="flex items-start gap-3">
-                        <div className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                        <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                           <FileText className="size-4" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="font-heading text-[0.9rem] leading-snug font-semibold tracking-tight text-foreground">
+                          <p className="font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground">
                             {getTypeLabel(fav.type)}
                           </p>
                           <p className="mt-0.5 text-xs text-muted-foreground">
@@ -593,7 +591,7 @@ export default function FavoritesClient({
                           {fav.type}
                         </Badge>
                       </div>
-                      <div className="ml-11 mt-3 flex items-center gap-2">
+                      <div className="mt-3 ml-12 flex items-center gap-2">
                         <Button
                           size="sm"
                           variant="ghost"

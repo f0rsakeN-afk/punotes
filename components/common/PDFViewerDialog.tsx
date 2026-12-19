@@ -69,13 +69,13 @@ export function PDFViewerDialog({ url, title, buttonClassName }: PDFViewerDialog
           className="flex flex-col gap-0 overflow-hidden p-0"
           style={{ width: "95vw", height: "92vh", maxWidth: "none" }}
         >
-          <DialogHeader className="shrink-0 flex-row items-center justify-between border-b border-border/70 px-5 py-3">
-            <DialogTitle className="truncate font-heading text-sm font-medium">{title}</DialogTitle>
+          <DialogHeader className="shrink-0 flex-row items-center justify-between border-b border-line px-5 py-3">
+            <DialogTitle className="truncate text-sm font-semibold">{title}</DialogTitle>
             <a
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mr-8 flex shrink-0 items-center gap-1.5 rounded-sm text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+              className="mr-8 flex shrink-0 items-center gap-1.5 rounded-sm text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <ExternalLink className="size-3.5" />
               Open in Drive

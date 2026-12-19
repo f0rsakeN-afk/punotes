@@ -87,7 +87,7 @@ export default function MainLayoutClient({
       <TrackPageView />
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:ring-3 focus:ring-ring/40 focus:outline-none"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:ring-2 focus:ring-ring/40 focus:outline-none"
       >
         Skip to content
       </a>
@@ -98,7 +98,7 @@ export default function MainLayoutClient({
         <main
           id="main-content"
           className={cn(
-            "relative mx-auto w-full max-w-[var(--frame-max-w)] flex-1 px-4 sm:px-6 lg:px-8 xl:border-x xl:border-line",
+            "relative mx-auto w-full max-w-[var(--frame-max-w)] flex-1 px-[var(--frame-pad)] xl:border-x xl:border-line",
             isHome ? "py-0" : "py-8 sm:py-10 lg:py-12"
           )}
         >

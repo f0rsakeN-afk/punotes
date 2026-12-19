@@ -76,14 +76,13 @@ export default function BranchesPage() {
         className="mb-8"
       />
 
-      <div className="mb-8 flex flex-col gap-3 border-b border-line pb-6 sm:flex-row sm:items-center sm:justify-between">
+      <div className="frame-line-bottom mb-8 flex flex-col gap-3 pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
           {filters.map((f) => (
             <FilterChip
               key={f.label}
               active={active === f.label}
               onClick={() => setActive(f.label)}
-              className="h-9 px-3.5 text-sm"
             >
               {f.icon}
               {f.label}
@@ -116,7 +115,7 @@ export default function BranchesPage() {
                 key={b}
                 href={`/pdfs/${encodeURIComponent(b)}`}
                 prefetch
-                className="group flex h-full flex-col gap-4 rounded-xl border border-border/70 bg-card p-5 shadow-xs transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-border hover:shadow-sm focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+                className="group flex h-full flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-xs transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
               >
                 <div className="flex items-start justify-between">
                   <div className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
