@@ -103,7 +103,7 @@ export default function ReadmeClient() {
   }
 
   return (
-    <>
+    <div className="mx-auto w-full max-w-4xl">
       <Button
         variant="ghost"
         size="sm"
@@ -126,7 +126,7 @@ export default function ReadmeClient() {
 
         <PageHeader title={data.title} />
 
-        <div className="frame-line-top frame-line-bottom flex flex-wrap items-center gap-x-6 gap-y-2 py-4 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <User className="size-4" />
             <span>By PuNotes Admin</span>
@@ -144,7 +144,7 @@ export default function ReadmeClient() {
         </div>
       </div>
 
-      <Card>
+      <Card className="py-0">
         <CardContent className="p-6 sm:p-8">
           <div className="prose max-w-none">
             <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -154,11 +154,11 @@ export default function ReadmeClient() {
         </CardContent>
       </Card>
 
-      <div className="frame-line-top mt-8 pt-6 text-center">
+      <div className="border-t border-line mt-8 pt-6 text-center">
         <p className="text-sm text-muted-foreground">
           Found an error? Let us know via the feedback page or contribute to the repository.
         </p>
       </div>
-    </>
+    </div>
   );
 }

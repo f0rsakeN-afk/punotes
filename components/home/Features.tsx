@@ -55,7 +55,7 @@ export default function Features() {
           <p className="text-xs font-medium uppercase tracking-widest text-primary mb-3">
             Why PuNotes
           </p>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Everything you need to succeed
           </h2>
         </div>
@@ -64,7 +64,7 @@ export default function Features() {
           {features.map((f, i) => (
             <div
               key={f.title}
-              className="group p-5 rounded-xl border border-border bg-card hover:border-border hover:shadow-sm transition-all duration-200"
+              className="group rounded-xl border border-border bg-card p-5 transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm"
               style={{ animationDelay: `${i * 50}ms` }}
             >
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-4 group-hover:scale-110 transition-transform duration-200">

@@ -54,7 +54,7 @@ export function SearchSyllabusClient({ initialData }: { initialData: SyllabusDat
           {filtered.map((el) => (
             <div
               key={el.id}
-              className="group flex flex-col gap-3 p-4 rounded-xl border border-border bg-background hover:border-border hover:shadow-sm transition-all duration-150"
+              className="group flex flex-col gap-3 rounded-xl border border-border bg-background p-4 transition-[border-color,box-shadow] duration-150 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm"
             >
               {/* Top row */}
               <div className="flex items-start gap-3">

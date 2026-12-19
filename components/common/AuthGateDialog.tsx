@@ -40,13 +40,12 @@ export function AuthGateDialog({ open, onOpenChange }: AuthGateDialogProps) {
         <DialogFooter className="m-0 flex-row items-center justify-between gap-3 rounded-b-xl border-t border-line bg-muted/20 px-6 py-4">
           <Button
             variant="ghost"
-            size="sm"
             onClick={() => onOpenChange(false)}
             className="text-muted-foreground"
           >
             Cancel
           </Button>
-          <Button size="sm" asChild className="gap-1.5">
+          <Button asChild className="gap-1.5">
             <Link href={`/handler/signin?after=${encodeURIComponent(pathname)}`}>
               <LogIn className="size-3.5" />
               Sign in

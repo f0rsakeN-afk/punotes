@@ -63,7 +63,7 @@ export function InstallPrompt() {
 
   return (
     <div className="pointer-events-none fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-0 right-0 z-50 p-3 sm:p-4">
-      <div className="pointer-events-auto mx-auto max-w-lg rounded-xl border border-border bg-popover p-4 shadow-lg">
+      <div className="pointer-events-auto mx-auto max-w-lg animate-in rounded-xl border border-border bg-popover p-4 shadow-lg fade-in-0 slide-in-from-bottom-2 duration-200 ease-[var(--motion-ease-standard)]">
         <div className="flex items-start gap-3">
           <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
             <Download className="size-4" strokeWidth={1.75} />

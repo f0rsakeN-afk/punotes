@@ -81,7 +81,8 @@
   --motion-duration-slow: 280ms;
   --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --motion-press-scale: 0.985;
+  --motion-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --motion-press-scale: 0.97;
 
   /* Typography */
   --tracking-normal: 0em;
@@ -232,7 +233,18 @@
   html {
     @apply scroll-smooth;
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 5rem;
     scrollbar-gutter: stable;
+  }
+
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
   }
 
   body {
@@ -384,21 +396,20 @@
     transform: scale(var(--motion-press-scale));
   }
 
-  /* Route content enters once, quietly. Cards no longer animate individually,
-     which keeps long listing pages calm instead of cascading. */
+  /* Route content enters with a quiet opacity settle only. No translate:
+     navigating should feel instant, and movement on every route change
+     reads as lag rather than polish. */
   .page-enter {
-    animation: page-enter 260ms var(--motion-ease-standard) both;
+    animation: page-enter 150ms var(--motion-ease-standard) both;
   }
 }
 
 @keyframes page-enter {
   from {
-    opacity: 0.72;
-    transform: translateY(4px);
+    opacity: 0.78;
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -536,59 +547,5 @@
 
   .prose th {
     @apply bg-muted/60 font-medium;
-  }
-}
-
-/* Animation utilities */
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slide-in-from-bottom-4 {
-  from {
-    transform: translateY(16px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-@keyframes slide-in-from-top-4 {
-  from {
-    transform: translateY(-16px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-.animate-in {
-  animation: fade-in 0.3s ease-out both;
-}
-
-.fade-in {
-  animation: fade-in 0.3s ease-out both;
-}
-
-.slide-in-from-bottom-4 {
-  animation: slide-in-from-bottom-4 0.4s ease-out both;
-}
-
-.slide-in-from-top-4 {
-  animation: slide-in-from-top-4 0.4s ease-out both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
   }
 }

@@ -110,7 +110,7 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
           </div>
 
           {/* Social Share Options */}
-          <div className="mb-3 grid grid-cols-4 gap-2">
+          <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {socials.map((social) => (
               <a
                 key={social.name}
@@ -129,7 +129,6 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
           <div className="flex gap-2">
             <Button
               variant="outline"
-              size="sm"
               className="flex-1"
               onClick={handleCopy}
             >
@@ -138,7 +137,6 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
             </Button>
             <Button
               variant="outline"
-              size="sm"
               className="flex-1"
               onClick={handleDownload}
             >

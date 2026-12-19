@@ -151,18 +151,18 @@ export default function ShareClient({ branches }: ShareClientProps) {
       <div className="grid w-full min-w-0 gap-6 lg:grid-cols-5 lg:gap-8">
         {/* Form */}
         <div className="min-w-0 lg:col-span-3">
-          <Card className="min-w-0 overflow-hidden">
+          <Card className="min-w-0 overflow-hidden py-0">
             <CardContent className="min-w-0 p-6 sm:p-8">
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Upload Method Toggle */}
                 <Tabs value={uploadMethod} onValueChange={(v) => setUploadMethod(v as "link" | "upload")}>
                   <TabsList className="w-full">
-                    <TabsTrigger value="link" className="flex-1 gap-2">
-                      <Link2 className="size-4" />
+                    <TabsTrigger value="link" className="flex-1 gap-1.5 px-2 text-xs sm:gap-2 sm:text-sm">
+                      <Link2 className="hidden size-4 sm:block" />
                       Google Drive Link
                     </TabsTrigger>
-                    <TabsTrigger value="upload" className="flex-1 gap-2">
-                      <Upload className="size-4" />
+                    <TabsTrigger value="upload" className="flex-1 gap-1.5 px-2 text-xs sm:gap-2 sm:text-sm">
+                      <Upload className="hidden size-4 sm:block" />
                       Upload File
                     </TabsTrigger>
                   </TabsList>
@@ -224,7 +224,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
                     value={form.type}
                     onValueChange={(v) => setForm({ ...form, type: v as typeof form.type })}
                   >
-                    <SelectTrigger id="share-type">
+                    <SelectTrigger id="share-type" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -262,7 +262,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
                 </div>
 
                 {/* Branch and Semester */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="share-branch">
                       Branch <span className="text-destructive">*</span>
@@ -271,7 +271,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
                       value={form.branch}
                       onValueChange={(v) => { setForm({ ...form, branch: v }); if (errors.branch) setErrors((p) => ({ ...p, branch: "" })); }}
                     >
-                      <SelectTrigger id="share-branch" aria-invalid={!!errors.branch} aria-describedby={errors.branch ? "branch-error" : undefined} aria-required="true">
+                      <SelectTrigger id="share-branch" className="w-full" aria-invalid={!!errors.branch} aria-describedby={errors.branch ? "branch-error" : undefined} aria-required="true">
                         <SelectValue placeholder="Select branch" />
                       </SelectTrigger>
                       <SelectContent>
@@ -292,7 +292,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
                       value={form.semester}
                       onValueChange={(v) => { setForm({ ...form, semester: v }); if (errors.semester) setErrors((p) => ({ ...p, semester: "" })); }}
                     >
-                      <SelectTrigger id="share-semester" aria-invalid={!!errors.semester} aria-describedby={errors.semester ? "semester-error" : undefined} aria-required="true">
+                      <SelectTrigger id="share-semester" className="w-full" aria-invalid={!!errors.semester} aria-describedby={errors.semester ? "semester-error" : undefined} aria-required="true">
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
                       <SelectContent>
@@ -321,6 +321,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
 
                 <Button
                   type="submit"
+                  size="lg"
                   className="w-full"
                   disabled={isSubmitting}
                 >

@@ -87,7 +87,7 @@ export default function PublicLinksClient({
 
         <TabsContent value="pending">
           {pending.length === 0 ? (
-            <Card>
+            <Card className="py-0">
               <CardContent className="py-12 text-center">
                 <p className="text-sm text-muted-foreground">No pending submissions</p>
               </CardContent>
@@ -95,19 +95,19 @@ export default function PublicLinksClient({
           ) : (
             <div className="space-y-4">
               {pending.map((link) => (
-                <Card key={link.id}>
+                <Card key={link.id} className="py-0">
                   <CardContent className="p-5 sm:p-6">
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                       <div className="min-w-0 flex-1">
                         <div className="mb-2 flex items-center gap-2">
                           {(() => {
                             const Icon = typeIcons[link.type];
-                            return Icon ? <Icon className="size-4 text-primary" /> : null;
+                            return Icon ? <Icon className="size-4 shrink-0 text-primary" /> : null;
                           })()}
-                          <h3 className="truncate font-heading font-semibold text-foreground">
+                          <h3 className="min-w-0 flex-1 truncate font-heading font-semibold text-foreground">
                             {link.title}
                           </h3>
-                          <Badge variant="outline">
+                          <Badge variant="outline" className="shrink-0">
                             {link.type}
                           </Badge>
                         </div>
@@ -119,13 +119,13 @@ export default function PublicLinksClient({
                             {link.description}
                           </p>
                         )}
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                          <span>Submitted{link.submitterEmail ? ` by ${link.submitterEmail}` : " anonymously"}</span>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                          <span className="min-w-0 break-words">Submitted{link.submitterEmail ? ` by ${link.submitterEmail}` : " anonymously"}</span>
                           <span>·</span>
                           <span>{new Date(link.createdAt).toLocaleDateString()}</span>
                         </div>
                       </div>
-                      <div className="flex shrink-0 gap-2 sm:flex-col">
+                      <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-stretch">
                         <a
                           href={link.url}
                           target="_blank"
@@ -166,7 +166,7 @@ export default function PublicLinksClient({
 
         <TabsContent value="reviewed">
           {reviewed.length === 0 ? (
-            <Card>
+            <Card className="py-0">
               <CardContent className="py-12 text-center">
                 <p className="text-sm text-muted-foreground">No reviewed links yet</p>
               </CardContent>
@@ -174,20 +174,21 @@ export default function PublicLinksClient({
           ) : (
             <div className="space-y-4">
               {reviewed.map((link) => (
-                <Card key={link.id}>
+                <Card key={link.id} className="py-0">
                   <CardContent className="p-5 sm:p-6">
                     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                       <div className="min-w-0 flex-1">
                         <div className="mb-2 flex items-center gap-2">
                           {(() => {
                             const Icon = typeIcons[link.type];
-                            return Icon ? <Icon className="size-4 text-primary" /> : null;
+                            return Icon ? <Icon className="size-4 shrink-0 text-primary" /> : null;
                           })()}
-                          <h3 className="truncate font-heading font-semibold text-foreground">
+                          <h3 className="min-w-0 flex-1 truncate font-heading font-semibold text-foreground">
                             {link.title}
                           </h3>
                           <Badge
                             variant={link.status === "APPROVED" ? "success" : "destructive"}
+                            className="shrink-0"
                           >
                             {link.status}
                           </Badge>

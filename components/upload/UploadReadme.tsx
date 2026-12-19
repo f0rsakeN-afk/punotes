@@ -5,19 +5,19 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 import {
-Form,
-FormControl,
-FormField,
-FormItem,
-FormLabel,
-FormMessage,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
 } from "../ui/form";
 import {
-Select,
-SelectContent,
-SelectItem,
-SelectTrigger,
-SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from "../ui/select";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
@@ -28,163 +28,161 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 
 const semesterData = [
-{ name: "1st semester", value: 1 },
-{ name: "2nd semester", value: 2 },
-{ name: "3rd semester", value: 3 },
-{ name: "4th semester", value: 4 },
-{ name: "5th semester", value: 5 },
-{ name: "6th semester", value: 6 },
-{ name: "7th semester", value: 7 },
-{ name: "8th semester", value: 8 },
+  { name: "1st semester", value: 1 },
+  { name: "2nd semester", value: 2 },
+  { name: "3rd semester", value: 3 },
+  { name: "4th semester", value: 4 },
+  { name: "5th semester", value: 5 },
+  { name: "6th semester", value: 6 },
+  { name: "7th semester", value: 7 },
+  { name: "8th semester", value: 8 },
 ];
 
 export default function UploadReadme() {
-const [isPending, setIsPending] = useState(false);
+  const [isPending, setIsPending] = useState(false);
 
-const form = useForm<ReadmeInput>({
+  const form = useForm<ReadmeInput>({
     resolver: zodResolver(readmeSchema),
     defaultValues: {
-        semester: "1",
-        branch: BranchEnum.options[0],
-        title: "",
-        content: "",
+      semester: "1",
+      branch: BranchEnum.options[0],
+      title: "",
+      content: "",
     },
-});
+  });
 
-const onSubmit = async (data: ReadmeInput) => {
+  const onSubmit = async (data: ReadmeInput) => {
     setIsPending(true);
     try {
-        await uploadReadme(data);
-        toast.success("README uploaded successfully!");
-        form.reset();
+      await uploadReadme(data);
+      toast.success("README uploaded successfully!");
+      form.reset();
     } catch (error: unknown) {
-        const err = error as { message?: string };
-        toast.error(err.message || "Something went wrong");
+      const err = error as { message?: string };
+      toast.error(err.message || "Something went wrong");
     } finally {
-        setIsPending(false);
+      setIsPending(false);
     }
-};
+  };
 
-return (
-    <div className="max-h-[80vh] overflow-y-auto pr-2">
-        <DialogHeader>
-            <DialogTitle>Upload Markdown README</DialogTitle>
-            <DialogDescription>
-                Create and upload a markdown page for students.
-            </DialogDescription>
-        </DialogHeader>
+  return (
+    <div className="pr-1">
+      <DialogHeader>
+        <DialogTitle>Upload Markdown README</DialogTitle>
+        <DialogDescription>
+          Create and upload a markdown page for students.
+        </DialogDescription>
+      </DialogHeader>
 
-        <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="mt-5 space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                        control={form.control}
-                        name="semester"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Semester</FormLabel>
-                                <FormControl>
-                                    <Select
-                                        onValueChange={field.onChange}
-                                        value={field.value?.toString()}
-                                    >
-                                        <SelectTrigger aria-label="Select semester" className="w-full">
-                                            <SelectValue placeholder="Select a semester" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {semesterData.map((el) => (
-                                                <SelectItem value={el.value.toString()} key={el.value}>
-                                                    {el.name}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="mt-5 space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FormField
+              control={form.control}
+              name="semester"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Semester</FormLabel>
+                  <FormControl>
+                    <Select
+                      onValueChange={field.onChange}
+                      value={field.value?.toString()}
+                    >
+                      <SelectTrigger aria-label="Select semester" className="w-full">
+                        <SelectValue placeholder="Select a semester" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {semesterData.map((el) => (
+                          <SelectItem value={el.value.toString()} key={el.value}>
+                            {el.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                    <FormField
-                        control={form.control}
-                        name="branch"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Branch</FormLabel>
-                                <FormControl>
-                                    <Select onValueChange={field.onChange} value={field.value}>
-                                        <SelectTrigger aria-label="Select branch" className="w-full">
-                                            <SelectValue placeholder="Select a branch" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {BranchEnum.options.map((b) => (
-                                                <SelectItem value={b} key={b}>
-                                                    {b}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                </div>
+            <FormField
+              control={form.control}
+              name="branch"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Branch</FormLabel>
+                  <FormControl>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <SelectTrigger aria-label="Select branch" className="w-full">
+                        <SelectValue placeholder="Select a branch" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {BranchEnum.options.map((b) => (
+                          <SelectItem value={b} key={b}>
+                            {b}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
-                <FormField
-                    control={form.control}
-                    name="title"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Page Title</FormLabel>
-                            <FormControl>
-                                <Input
-                                    placeholder="Enter readme title"
-                                    {...field}
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
+          <FormField
+            control={form.control}
+            name="title"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Page Title</FormLabel>
+                <FormControl>
+                  <Input placeholder="Enter readme title" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-                <FormField
-                    control={form.control}
-                    name="content"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Markdown Content</FormLabel>
-                            <FormControl>
-                                <Textarea
-                                    className="min-h-[200px] font-mono text-sm"
-                                    placeholder="# Hello World\n\nWrite your markdown content here..."
-                                    {...field}
-                                />
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
+          <FormField
+            control={form.control}
+            name="content"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Markdown Content</FormLabel>
+                <FormControl>
+                  <Textarea
+                    className="min-h-[200px] font-mono text-sm"
+                    placeholder="# Hello World\n\nWrite your markdown content here..."
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-                <Button
-                    type="submit"
-                    className="w-full"
-                    disabled={isPending}
-                >
-                    {isPending ? (
-                        <>
-                            <Loader className="size-4 animate-spin" />
-                            Submitting to GitHub...
-                        </>
-                    ) : (
-                        <>
-                            Publish README
-                            <FileCode className="size-4" />
-                        </>
-                    )}
-                </Button>
-            </form>
-        </Form>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            disabled={isPending}
+          >
+            {isPending ? (
+              <>
+                <Loader className="size-4 animate-spin" />
+                Submitting to GitHub...
+              </>
+            ) : (
+              <>
+                Publish README
+                <FileCode className="size-4" />
+              </>
+            )}
+          </Button>
+        </form>
+      </Form>
     </div>
-);
+  );
 }

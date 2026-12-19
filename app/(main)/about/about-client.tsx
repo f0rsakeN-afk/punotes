@@ -44,7 +44,7 @@ const faqs = [
   },
   {
     q: "How can I contribute?",
-    a: "Head to /share to submit notes, syllabus, or past questions. Your contributions go live after admin review and help hundreds of PU students.",
+    a: "Head to the Share page to submit notes, syllabus, or past questions. Your contributions go live after admin review and help hundreds of PU students.",
   },
   {
     q: "Is it free?",
@@ -144,13 +144,9 @@ export default function AboutPage() {
       </section>
 
       {/* Stats */}
-      <section
-        className="frame-line-bottom py-10"
-        aria-live="polite"
-        aria-atomic="true"
-      >
+      <section className="frame-line-bottom py-10">
         <div
-          className="grid grid-cols-2 gap-8 sm:grid-cols-4"
+          className="mx-auto grid w-full max-w-4xl grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4"
           role="status"
           aria-live="polite"
         >
@@ -172,16 +168,11 @@ export default function AboutPage() {
                 </div>
               ))}
         </div>
-        <span className="sr-only" role="status" aria-live="polite">
-          {isLoading
-            ? "Loading statistics"
-            : `Loaded ${statItems.length} statistics`}
-        </span>
       </section>
 
       {/* Mission */}
       <section className="frame-line-bottom py-12 sm:py-16">
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto w-full max-w-4xl">
           <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-12">
             <div>
               <p className={eyebrow}>Our Mission</p>
@@ -247,7 +238,7 @@ export default function AboutPage() {
 
       {/* Maintainer */}
       <section className="frame-line-bottom py-12 sm:py-16">
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto w-full max-w-4xl">
           <div className="mb-8">
             <p className={eyebrow}>Maintainer</p>
             <h2 className="mt-3 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
@@ -306,10 +297,10 @@ export default function AboutPage() {
 
       {/* FAQ */}
       <section className="py-12 sm:py-16">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto w-full max-w-4xl">
           <div className="mb-8">
             <p className={eyebrow}>FAQ</p>
-            <h2 className="mt-3 font-heading text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl">
+            <h2 className="mt-3 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               Common questions
             </h2>
           </div>

@@ -158,6 +158,7 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
               <p className="text-xs text-muted-foreground">{formatSize(file.size)}</p>
             </div>
             <Button
+              type="button"
               variant="ghost"
               size="icon-xs"
               onClick={handleClear}
@@ -199,7 +200,7 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
           )}
 
           {!mutation.isPending && !mutation.isSuccess && (
-            <Button onClick={handleUpload} className="w-full">
+            <Button type="button" size="lg" onClick={handleUpload} className="w-full">
               <Upload data-icon="inline-start" className="size-4" />
               Upload File
             </Button>

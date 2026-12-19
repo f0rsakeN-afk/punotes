@@ -44,7 +44,7 @@ export default async function Page() {
       <div className="grid w-full min-w-0 gap-6 lg:grid-cols-5 lg:gap-8">
         {/* Guidelines */}
         <div className="min-w-0 lg:col-span-3">
-          <Card className="h-full min-w-0 overflow-hidden">
+          <Card className="h-full min-w-0 overflow-hidden py-0">
             <CardContent className="space-y-6 p-6 sm:p-8">
               <Alert variant="warning">
                 <Shield />

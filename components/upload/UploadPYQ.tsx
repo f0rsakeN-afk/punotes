@@ -201,6 +201,7 @@ export default function UploadPYQ() {
 
           <Button
             type="submit"
+            size="lg"
             className="w-full"
             disabled={mutation.isPending}
           >

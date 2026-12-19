@@ -92,7 +92,7 @@ export default function MainLayoutClient({
         Skip to content
       </a>
       <FrameGutters />
-      <div id="top" className="relative z-10 flex min-h-screen flex-col">
+      <div id="top" className="relative z-10 flex min-h-dvh flex-col">
         <MaintenanceBanner />
         <TopHeader isAdmin={isAdmin} initialUser={initialUser} />
         <main

@@ -27,7 +27,7 @@ type Period = "daily" | "weekly" | "monthly";
 
 function SummaryStat({ label, value }: { label: string; value: number }) {
   return (
-    <Card>
+    <Card className="py-0">
       <CardContent className="p-5">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="mt-1 font-heading text-2xl font-semibold tracking-tight tabular-nums text-foreground">
@@ -138,7 +138,7 @@ export default function ReportsPage() {
             <div className="space-y-2">
               <label htmlFor="report-period" className="text-sm font-medium text-foreground">Period</label>
               <Select value={period} onValueChange={(v) => setPeriod(v as Period)}>
-                <SelectTrigger id="report-period">
+                <SelectTrigger id="report-period" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -173,6 +173,7 @@ export default function ReportsPage() {
               <Button
                 onClick={exportCSV}
                 disabled={loading || !report}
+                size="lg"
                 className="w-full"
               >
                 <Download data-icon="inline-start" className="size-4" />
@@ -185,7 +186,7 @@ export default function ReportsPage() {
 
       {/* Summary Cards */}
       {report && (
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           <SummaryStat label="Messages" value={report.summary.totalMessages} />
           <SummaryStat label="Reactions" value={report.summary.totalReactions} />
           <SummaryStat label="Visits" value={report.summary.totalVisits} />
@@ -215,7 +216,7 @@ export default function ReportsPage() {
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="py-0">
           <CardContent className="py-12 text-center">
             <p className="text-muted-foreground">No data available for this period</p>
           </CardContent>

@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,14 +55,12 @@ function DraggableFavorite({
   onAddToCollection,
   collections,
   showAddToCollection,
-  onDragStart,
 }: {
   favorite: Favorite;
   onRemove: () => void;
   onAddToCollection?: (favoriteId: string, collectionId: string) => void;
   collections?: Collection[];
   showAddToCollection?: boolean;
-  onDragStart?: () => void;
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: favorite.itemId,
@@ -104,22 +102,20 @@ function DraggableFavorite({
       )}
     >
       <Card
-        className={cn(
-          "transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm",
-          showAddToCollection && "cursor-grab active:cursor-grabbing"
-        )}
+        className="py-0 transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm"
       >
         <CardContent className="p-4">
           <div className="flex items-start gap-3">
             {showAddToCollection && (
-              <div
+              <button
+                type="button"
                 {...attributes}
                 {...listeners}
-                className="mt-1 shrink-0 cursor-grab text-muted-foreground hover:text-foreground"
-                onPointerDown={onDragStart}
+                aria-label="Drag to a collection"
+                className="mt-1 grid size-7 shrink-0 touch-none place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 cursor-grab active:cursor-grabbing"
               >
                 <GripVertical className="size-4" />
-              </div>
+              </button>
             )}
             <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
               {getIcon(favorite.type)}
@@ -136,7 +132,12 @@ function DraggableFavorite({
               {favorite.type}
             </Badge>
           </div>
-          <div className="mt-3 ml-12 flex items-center gap-2">
+          <div
+            className={cn(
+              "mt-3 flex flex-wrap items-center gap-2",
+              showAddToCollection ? "ml-[5.5rem]" : "ml-12"
+            )}
+          >
             <Button size="sm" asChild>
               <Link href={favorite.type === "NOTES" ? "/pdfs" : favorite.type === "SYLLABUS" ? "/syllabus" : "/pyqs"}>
                 Browse
@@ -185,7 +186,7 @@ function DroppableCollection({
   isActive,
 }: {
   collection: Collection;
-  onClick: () => void;
+  onClick?: () => void;
   isActive: boolean;
 }) {
   const { setNodeRef, isOver } = useDroppable({
@@ -196,24 +197,29 @@ function DroppableCollection({
     <div
       ref={setNodeRef}
       onClick={onClick}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onClick();
-        }
-      }}
-      aria-label={`Open collection ${collection.name}`}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      aria-label={onClick ? `Open collection ${collection.name}` : undefined}
       className={cn(
         "rounded-xl border border-dashed outline-none transition-[border-color,background-color,transform] duration-200 ease-[var(--motion-ease-standard)] focus-visible:ring-2 focus-visible:ring-ring/40",
+        onClick && "cursor-pointer",
         isOver
           ? "scale-[1.02] border-primary bg-primary/5"
           : "border-border hover:border-foreground/15 hover:bg-muted/20",
         isActive && "border-primary/50"
       )}
     >
-      <Card className="border-0 bg-transparent">
+      <Card className="border-0 bg-transparent py-0 shadow-none">
         <CardContent className="p-4">
           <div className="flex items-start gap-3">
             <div className={cn(
@@ -505,6 +511,9 @@ export default function FavoritesClient({
             <DialogTitle className="font-heading text-base font-semibold">
               Create Collection
             </DialogTitle>
+            <DialogDescription className="sr-only">
+              Name a new collection to group your favorite resources.
+            </DialogDescription>
             <div className="flex gap-2">
               <Input
                 value={newCollectionName}
@@ -516,6 +525,8 @@ export default function FavoritesClient({
                 onKeyDown={(e) => e.key === "Enter" && createCollection()}
               />
               <Button
+                type="button"
+                size="icon-lg"
                 onClick={createCollection}
                 disabled={creating || !newCollectionName.trim()}
                 aria-label="Create collection"
@@ -572,7 +583,7 @@ export default function FavoritesClient({
                 {collectionItems.map((fav) => (
                   <Card
                     key={fav.itemId}
-                    className="transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm"
+                    className="py-0 transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm"
                   >
                     <CardContent className="p-4">
                       <div className="flex items-start gap-3">
@@ -591,7 +602,7 @@ export default function FavoritesClient({
                           {fav.type}
                         </Badge>
                       </div>
-                      <div className="mt-3 ml-12 flex items-center gap-2">
+                      <div className="mt-3 ml-12 flex flex-wrap items-center gap-2">
                         <Button
                           size="sm"
                           variant="ghost"
@@ -646,9 +657,22 @@ export default function FavoritesClient({
         {activeTab === "FAVORITES" && (
           <>
             {activeDragId && collections.length > 0 && (
-              <div className="mb-4 rounded-lg border border-primary/20 bg-primary/5 p-3 text-center text-sm">
-                <Folder className="mr-1.5 inline size-4" />
-                Drop on a collection to add it
+              <div className="fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 px-4">
+                <div className="mx-auto max-h-[45dvh] w-full max-w-xl space-y-3 overflow-y-auto rounded-xl border border-primary/25 bg-popover p-4 shadow-xl">
+                  <p className="text-center text-sm text-muted-foreground">
+                    <Folder className="mr-1.5 inline size-4" />
+                    Drop on a collection to add it
+                  </p>
+                  <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+                    {collections.map((col) => (
+                      <DroppableCollection
+                        key={col.id}
+                        collection={col}
+                        isActive={activeDragId !== null}
+                      />
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
             {loading ? (
@@ -674,8 +698,7 @@ export default function FavoritesClient({
                     onRemove={() => removeFavorite(fav.type, fav.itemId)}
                     onAddToCollection={addToCollection}
                     collections={collections}
-                    showAddToCollection={activeDragId !== null}
-                    onDragStart={() => setActiveDragId(fav.itemId)}
+                    showAddToCollection={collections.length > 0}
                   />
                 ))}
               </div>
@@ -686,7 +709,7 @@ export default function FavoritesClient({
 
       <DragOverlay>
         {activeDragId && (
-          <Card className="shadow-lg opacity-90">
+          <Card className="py-0 shadow-lg opacity-90">
             <CardContent className="p-3">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <GripVertical className="size-4" />

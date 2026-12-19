@@ -48,7 +48,7 @@ export function LegalPage({
         {sections.map((section, index) => (
           <section
             key={section.title}
-            className="rounded-xl border border-border bg-card p-5 shadow-xs transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm sm:p-6"
+            className="rounded-xl border border-border bg-card p-5 shadow-xs sm:p-6"
           >
             <div className="flex items-start gap-4">
               <span

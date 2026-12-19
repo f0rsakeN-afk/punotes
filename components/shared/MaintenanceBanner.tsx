@@ -43,7 +43,7 @@ export function MaintenanceBanner() {
           Help keep it alive by{" "}
           <Link
             href="/share"
-            className="font-medium text-foreground underline underline-offset-2 transition-colors hover:text-primary"
+            className="rounded-sm font-medium text-foreground underline underline-offset-2 transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             uploading notes
           </Link>

@@ -83,12 +83,12 @@ export function TopHeader({
             : "border-line bg-background/85"
         )}
       >
-        <div className="grid h-16 grid-cols-[1fr_auto_1fr] items-center">
+        <div className="grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 lg:grid-cols-[1fr_auto_1fr] lg:gap-0">
 
           {/* Logo */}
           <Link
             href="/"
-            className="group flex shrink-0 items-center justify-self-start gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+            className="group flex min-w-0 shrink-0 items-center justify-self-start gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
           >
             <Image
               src="/logo.webp"
@@ -97,9 +97,9 @@ export function TopHeader({
               alt=""
               priority
               sizes="28px"
-              className="size-7 object-contain transition-transform duration-200 group-hover:scale-105"
+              className="size-7 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105"
             />
-            <span className="font-heading text-[0.95rem] font-semibold tracking-tight text-foreground sm:text-base">
+            <span className="truncate font-heading text-[0.95rem] font-semibold tracking-tight text-foreground sm:text-base">
               PuNotes
             </span>
           </Link>
@@ -130,7 +130,7 @@ export function TopHeader({
           </nav>
 
           {/* Right actions */}
-          <div className="flex items-center gap-1 justify-self-end">
+          <div className="col-start-2 flex items-center justify-self-end gap-1 lg:col-start-3">
             {/* Global search */}
             <SearchDialog>
               <Button
@@ -227,10 +227,10 @@ export function TopHeader({
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Button size="sm" className="gap-1.5 px-3.5" asChild>
-                <Link href="/handler/signin">
+              <Button size="sm" className="h-9 gap-1.5 px-2.5 sm:px-3.5" asChild>
+                <Link href="/handler/signin" aria-label="Sign in">
                   <LogIn data-icon="inline-start" className="size-3.5" />
-                  Sign in
+                  <span className="hidden sm:inline">Sign in</span>
                 </Link>
               </Button>
             )}
@@ -243,7 +243,7 @@ export function TopHeader({
                     <Menu data-icon="inline-start" className="size-4" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-72 gap-0 p-0" aria-describedby={undefined}>
+                <SheetContent side="right" className="w-[min(18rem,calc(100vw-1rem))] gap-0 p-0" aria-describedby={undefined}>
                   <SheetTitle className="sr-only">Navigation menu</SheetTitle>
                   <SheetDescription className="sr-only">Main navigation links</SheetDescription>
                   <div className="flex flex-col h-full">
@@ -303,7 +303,7 @@ export function TopHeader({
                           </div>
                           <button
                             onClick={() => { user?.signOut(); setOpen(false); }}
-                            className="mt-3 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-destructive transition-colors outline-none hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-ring/40"
+                            className="mt-3 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-destructive transition-colors outline-none hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-ring/40"
                           >
                             <LogOut data-icon="inline-start" className="size-4" />
                             Log out

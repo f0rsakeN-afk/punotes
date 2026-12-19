@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef } from "react"
 import { cn } from "@/lib/utils"
 
 export function ScrollProgress({
@@ -8,34 +8,45 @@ export function ScrollProgress({
 }: {
   className?: string
 }) {
-  const [progress, setProgress] = useState(0)
+  const barRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const updateProgress = () => {
-      const scrollTop = window.scrollY
+    let frame = 0
+    const paint = () => {
+      frame = 0
       const docHeight = document.documentElement.scrollHeight - window.innerHeight
-      const scrollProgress = docHeight > 0 ? scrollTop / docHeight : 0
-      setProgress(scrollProgress)
+      const progress = docHeight > 0 ? Math.min(window.scrollY / docHeight, 1) : 0
+      if (barRef.current) {
+        barRef.current.style.transform = `scaleX(${progress})`
+      }
+    }
+    const onScroll = () => {
+      if (frame === 0) frame = requestAnimationFrame(paint)
     }
 
-    window.addEventListener("scroll", updateProgress, { passive: true })
-    updateProgress()
+    paint()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll, { passive: true })
 
-    return () => window.removeEventListener("scroll", updateProgress)
+    return () => {
+      if (frame !== 0) cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+    }
   }, [])
 
   return (
     <div
+      aria-hidden="true"
       className={cn(
-        "fixed inset-x-0 top-0 z-50 h-px bg-border",
+        "pointer-events-none fixed inset-x-0 top-0 z-50 h-px bg-border",
         className
       )}
     >
       <div
-        className="h-full origin-left bg-primary transition-transform duration-75 ease-out"
-        style={{
-          transform: `scaleX(${progress})`,
-        }}
+        ref={barRef}
+        className="h-full w-full origin-left bg-primary transition-transform duration-75 ease-out"
+        style={{ transform: "scaleX(0)" }}
       />
     </div>
   )

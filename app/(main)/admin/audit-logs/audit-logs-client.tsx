@@ -108,7 +108,7 @@ export default function AuditLogsClient({
     fetchLogs();
   }, [page, action, searchUser]);
 
-  const totalPages = Math.ceil(total / limit);
+  const totalPages = Math.max(1, Math.ceil(total / limit));
 
   return (
     <div className="space-y-8">
@@ -121,8 +121,14 @@ export default function AuditLogsClient({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-2">
               <label id="audit-action-label" className="text-sm font-medium text-foreground">Action Type</label>
-              <Select value={action} onValueChange={setAction}>
-                <SelectTrigger aria-labelledby="audit-action-label" aria-label="Filter by action type">
+              <Select
+                value={action}
+                onValueChange={(v) => {
+                  setAction(v);
+                  setPage(1);
+                }}
+              >
+                <SelectTrigger className="w-full" aria-labelledby="audit-action-label" aria-label="Filter by action type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -159,7 +165,7 @@ export default function AuditLogsClient({
         <CardHeader>
           <CardTitle>Audit Trail</CardTitle>
           <CardDescription>
-            {total} total entries • Page {page} of {totalPages}
+            {total} total entries · Page {page} of {totalPages}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -176,48 +182,47 @@ export default function AuditLogsClient({
               {logs.map((log) => (
                 <div
                   key={log.id}
-                  className="rounded-lg border border-border p-4 transition-colors duration-150 hover:bg-muted/40"
+                  className="rounded-lg border border-border p-4"
                 >
                   {/* Header */}
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex min-w-0 flex-1 items-center gap-3">
-                      {/* Admin Avatar */}
-                      <Avatar className="size-10">
-                        <AvatarImage src={log.admin.profileImageUrl || undefined} alt={log.admin.displayName || log.admin.email} />
-                        <AvatarFallback>{log.admin.email[0]}</AvatarFallback>
-                      </Avatar>
+                  <div className="flex items-start gap-3">
+                    {/* Admin Avatar */}
+                    <Avatar className="size-9 shrink-0 sm:size-10">
+                      <AvatarImage src={log.admin.profileImageUrl || undefined} alt={log.admin.displayName || log.admin.email} />
+                      <AvatarFallback>{log.admin.email[0]}</AvatarFallback>
+                    </Avatar>
 
-                      {/* Action Details */}
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium">{log.admin.displayName || log.admin.email}</span>
-                          <span className="text-muted-foreground">{actionLabels[log.action]}</span>
-                          {log.target && (
-                            <>
-                              <span className="text-muted-foreground/60">→</span>
-                              <span className="font-medium">
-                                {log.target.displayName || log.target.email}
-                              </span>
-                            </>
-                          )}
-                        </div>
-                        <div className="mt-1 text-sm text-muted-foreground">
-                          {format(new Date(log.createdAt), "PPP p")}
-                        </div>
+                    {/* Action Details */}
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                        <span className="font-medium">{log.admin.displayName || log.admin.email}</span>
+                        <span className="text-muted-foreground">{actionLabels[log.action]}</span>
+                        {log.target && (
+                          <>
+                            <span className="text-muted-foreground/60">→</span>
+                            <span className="min-w-0 break-words font-medium">
+                              {log.target.displayName || log.target.email}
+                            </span>
+                          </>
+                        )}
                       </div>
-
-                      {/* Action Badge */}
-                      <Badge
-                        className={actionColors[log.action] || "bg-muted text-muted-foreground"}
-                      >
-                        {log.action}
-                      </Badge>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          className={actionColors[log.action] || "bg-muted text-muted-foreground"}
+                        >
+                          {log.action}
+                        </Badge>
+                        <span className="text-xs text-muted-foreground sm:text-sm">
+                          {format(new Date(log.createdAt), "PPP p")}
+                        </span>
+                      </div>
                     </div>
 
                     {/* Expand Button */}
                     <Button
                       variant="ghost"
                       size="icon-sm"
+                      className="shrink-0"
                       aria-label={expandedId === log.id ? "Hide details" : "Show details"}
                       aria-expanded={expandedId === log.id}
                       onClick={() =>

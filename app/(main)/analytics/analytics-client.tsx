@@ -49,23 +49,23 @@ function StatCard({
   trendValue?: string;
 }) {
   return (
-    <Card>
-      <CardContent className="p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+    <Card className="py-0">
+      <CardContent className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary sm:size-9">
               <Icon className="size-4" strokeWidth={1.75} />
             </span>
             <div className="min-w-0">
               <p className="text-xs text-muted-foreground">{title}</p>
-              <p className="mt-0.5 font-heading text-xl leading-tight font-semibold tracking-tight tabular-nums text-foreground">
+              <p className="mt-0.5 font-heading text-lg leading-tight font-semibold tracking-tight tabular-nums text-foreground sm:text-xl">
                 {value}
               </p>
             </div>
           </div>
           {trend && trendValue ? (
             <div
-              className={`flex shrink-0 items-center gap-1 text-xs font-medium ${
+              className={`flex shrink-0 items-center gap-1 text-[11px] font-medium sm:text-xs ${
                 trend === "up"
                   ? "text-success"
                   : "text-destructive"
@@ -102,8 +102,8 @@ export default function AnalyticsClient() {
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i}>
-              <CardContent className="p-5">
+            <Card key={i} className="py-0">
+              <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center gap-3">
                   <Skeleton className="size-9 rounded-lg" />
                   <div className="space-y-2">

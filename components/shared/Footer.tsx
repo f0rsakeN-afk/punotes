@@ -49,11 +49,11 @@ export default function Footer() {
     <footer className="relative">
       <Container className="border-y border-line bg-muted/25 py-12 xl:border-x xl:border-line lg:py-16">
         {/* Quiet utility row: status on the left, return link on the right. */}
-        <div className="frame-line-bottom mb-10 flex items-center justify-between gap-4 pb-5">
+        <div className="frame-line-bottom mb-10 flex flex-col items-start gap-2 pb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <p className="inline-flex items-center gap-2 text-xs text-muted-foreground">
             <span
               aria-hidden="true"
-              className="size-1.5 rounded-full bg-primary"
+              className="size-1.5 shrink-0 rounded-full bg-primary"
             />
             Free and community-maintained · Purbanchal University
           </p>

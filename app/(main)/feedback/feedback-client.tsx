@@ -59,7 +59,7 @@ export default function Feedback() {
       {isAdmin && (
         <Dialog>
           <DialogTrigger asChild>
-            <Button aria-label="View submitted feedback" size="icon" className="fixed right-5 bottom-5 z-50 size-12 rounded-full shadow-lg">
+            <Button aria-label="View submitted feedback" size="icon" className="fixed right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-50 size-12 rounded-full shadow-lg sm:right-5">
               <ScrollText className="size-5" />
             </Button>
           </DialogTrigger>

@@ -51,10 +51,9 @@ export function SearchDialog({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener("keydown", handleKeydown);
   }, []);
 
-  // Focus input when dialog opens
+  // Reset state whenever the dialog opens
   useEffect(() => {
     if (open) {
-      setTimeout(() => inputRef.current?.focus(), 50);
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setQuery("");
       setResults([]);
@@ -132,6 +131,11 @@ export function SearchDialog({ children }: { children: React.ReactNode }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           showCloseButton={false}
+          disableAnimation
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            inputRef.current?.focus();
+          }}
           className="top-[10vh] flex h-[min(72dvh,29rem)] w-[calc(100%-1.5rem)] translate-y-0 flex-col gap-0 overflow-hidden rounded-xl border border-border bg-popover p-0 shadow-lg sm:top-[12vh] sm:max-w-xl"
         >
           <DialogTitle className="sr-only">Search</DialogTitle>
@@ -247,8 +251,8 @@ export function SearchDialog({ children }: { children: React.ReactNode }) {
                           {result.title}
                         </p>
                         <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                          {result.branch} &middot; Sem {result.semester}
-                          {result.subject && ` &middot; ${result.subject}`}
+                          {result.branch} · Sem {result.semester}
+                          {result.subject ? ` · ${result.subject}` : null}
                         </p>
                       </div>
                       <span className="shrink-0 rounded-md border border-border bg-card px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">

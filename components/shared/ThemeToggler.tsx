@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -18,7 +19,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "punotes_theme_mode";
 
@@ -88,24 +88,26 @@ export default function ThemeToggle() {
             </DropdownMenuTrigger>
           </TooltipTrigger>
           <DropdownMenuContent align="end" className="w-44">
-            {items.map(({ value, label, icon: Icon }) => (
-              <DropdownMenuItem
-                key={value}
-                onClick={() => setMode(value)}
-                className={cn("gap-2", mode === value && "bg-muted")}
-              >
-                <Icon className="size-4" />
-                {label}
-              </DropdownMenuItem>
-            ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={() => setMode("auto")}
-              className={cn("gap-2", mode === "auto" && "bg-muted")}
+            <DropdownMenuRadioGroup
+              value={mode}
+              onValueChange={(value) => setMode(value as typeof mode)}
             >
-              <Monitor className="size-4" />
-              Auto (System)
-            </DropdownMenuItem>
+              {items.map(({ value, label, icon: Icon }) => (
+                <DropdownMenuRadioItem
+                  key={value}
+                  value={value}
+                  className="gap-2"
+                >
+                  <Icon className="size-4" />
+                  {label}
+                </DropdownMenuRadioItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuRadioItem value="auto" className="gap-2">
+                <Monitor className="size-4" />
+                Auto (System)
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
           </DropdownMenuContent>
         </DropdownMenu>
         <TooltipContent side="bottom">
