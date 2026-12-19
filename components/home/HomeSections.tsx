@@ -1,8 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -14,18 +10,8 @@ import {
   Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-function useHomeStats() {
-  return useQuery({
-    queryKey: ["home-stats"],
-    queryFn: async () => {
-      const res = await axios.get("/api/stats/about");
-      return res.data;
-    },
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
-}
+import { HomeQuickCount } from "@/components/home/HomeQuickCount";
+import { HomeAnalyticsSection } from "@/components/home/HomeAnalyticsSection";
 
 const eyebrow = "eyebrow text-primary";
 
@@ -83,26 +69,30 @@ function HeroSection() {
 }
 
 function QuickAccessSection() {
-  const { data } = useHomeStats();
-
   const links = [
     {
       icon: BookMarked,
       label: "Notes",
       href: "/pdfs",
-      desc: data?.notesCount ? `${data.notesCount} files` : "8 semesters",
+      desc: (
+        <HomeQuickCount field="notesCount" fallback="8 semesters" suffix=" files" />
+      ),
     },
     {
       icon: BookOpen,
       label: "Syllabus",
       href: "/syllabus",
-      desc: data?.syllabusCount ? `${data.syllabusCount} files` : "All branches",
+      desc: (
+        <HomeQuickCount field="syllabusCount" fallback="All branches" suffix=" files" />
+      ),
     },
     {
       icon: HelpCircle,
       label: "Past Questions",
       href: "/pyqs",
-      desc: data?.pyqCount ? `${data.pyqCount} papers` : "PYQs & solutions",
+      desc: (
+        <HomeQuickCount field="pyqCount" fallback="PYQs & solutions" suffix=" papers" />
+      ),
     },
   ];
 
@@ -218,44 +208,6 @@ function FeaturesSection() {
   );
 }
 
-function AnalyticsSection() {
-  const { data, isLoading } = useQuery({
-    queryKey: ["home-analytics"],
-    queryFn: async () => {
-      const res = await axios.get("/api/analytics/stats");
-      return res.data;
-    },
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
-
-  if (isLoading || !data) return null;
-
-  const items = [
-    { label: "Total Views", value: data.overview.totalVisits },
-    { label: "This Week", value: data.overview.visits7Days },
-    { label: "Visitors", value: data.overview.uniqueVisitors7Days },
-    { label: "Users", value: data.content.totalUsers },
-  ];
-
-  return (
-    <section className="frame-line-top py-10 sm:py-12">
-      <div className="mx-auto max-w-4xl">
-        <dl className="grid grid-cols-2 gap-6 sm:grid-cols-4">
-          {items.map((item) => (
-            <div key={item.label}>
-              <dt className="text-xs text-muted-foreground">{item.label}</dt>
-              <dd className="mt-1 font-heading text-2xl font-semibold tabular-nums text-foreground">
-                {item.value.toLocaleString()}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </section>
-  );
-}
-
 export function HomeSections() {
   return (
     <div>
@@ -263,7 +215,7 @@ export function HomeSections() {
       <QuickAccessSection />
       <ContributeSection />
       <FeaturesSection />
-      <AnalyticsSection />
+      <HomeAnalyticsSection />
     </div>
   );
 }

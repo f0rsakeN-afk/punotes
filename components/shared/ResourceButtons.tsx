@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { Check, Link2, Share2, Star } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useUser } from "@stackframe/stack";
@@ -9,7 +10,12 @@ import { useUser } from "@stackframe/stack";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useFavorites } from "@/hooks/useFavorites";
-import { ShareQRDialog } from "@/components/common/ShareQRDialog";
+
+const ShareQRDialog = dynamic(
+  () =>
+    import("@/components/common/ShareQRDialog").then((m) => m.ShareQRDialog),
+  { ssr: false, loading: () => null }
+);
 
 type ResourceType = "NOTES" | "SYLLABUS" | "PYQ";
 
@@ -98,6 +104,7 @@ export function CopyLinkButton({ url }: { url: string }) {
 /** Open the QR / social share dialog for a resource. */
 export function ShareButton({ url, title }: { url: string; title: string }) {
   const [qrOpen, setQrOpen] = useState(false);
+  const [qrMounted, setQrMounted] = useState(false);
 
   return (
     <>
@@ -108,6 +115,7 @@ export function ShareButton({ url, title }: { url: string; title: string }) {
         onClick={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          setQrMounted(true);
           setQrOpen(true);
         }}
         title="Share"
@@ -116,7 +124,14 @@ export function ShareButton({ url, title }: { url: string; title: string }) {
       >
         <Share2 className="size-3.5" />
       </Button>
-      <ShareQRDialog url={url} title={title} open={qrOpen} onOpenChange={setQrOpen} />
+      {qrMounted && (
+        <ShareQRDialog
+          url={url}
+          title={title}
+          open={qrOpen}
+          onOpenChange={setQrOpen}
+        />
+      )}
     </>
   );
 }

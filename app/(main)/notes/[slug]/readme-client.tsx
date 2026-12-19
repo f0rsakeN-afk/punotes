@@ -4,7 +4,6 @@ import { useQuery } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import axiosInstance from "@/services/axios";
 import {
   AlertCircle,
   ArrowLeft,
@@ -13,7 +12,6 @@ import {
   Loader,
   User,
 } from "lucide-react";
-import remarkGfm from "remark-gfm";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,10 +19,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 
-const ReactMarkdown = dynamic(
-  () => import("react-markdown").then((mod) => mod.default),
-  { ssr: false, loading: () => <div className="h-64 animate-pulse rounded-lg bg-muted" /> }
-);
+const MarkdownRenderer = dynamic(() => import("./markdown-renderer"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-64 animate-pulse rounded-lg bg-muted" />
+  ),
+});
 
 export default function ReadmeClient() {
   const { slug } = useParams<{ slug: string }>();
@@ -32,8 +32,9 @@ export default function ReadmeClient() {
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["readme", slug],
     queryFn: async () => {
-      const res = await axiosInstance.get(`/api/notes/${slug}`);
-      return res.data;
+      const res = await fetch(`/api/notes/${encodeURIComponent(slug)}`);
+      if (!res.ok) throw new Error("Failed to load note");
+      return res.json();
     },
   });
 
@@ -147,9 +148,7 @@ export default function ReadmeClient() {
       <Card className="py-0">
         <CardContent className="p-6 sm:p-8">
           <div className="prose max-w-none">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {data.content}
-            </ReactMarkdown>
+            <MarkdownRenderer content={data.content} />
           </div>
         </CardContent>
       </Card>

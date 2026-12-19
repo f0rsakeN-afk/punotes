@@ -1,0 +1,157 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { LogIn, LogOut } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+
+interface NavItem {
+  name: string;
+  route: string;
+}
+
+interface MobileUser {
+  displayName: string | null;
+  primaryEmail: string | null;
+  profileImageUrl: string | null;
+}
+
+export function MobileMenuSheet({
+  open,
+  onOpenChange,
+  pathname,
+  displayUser,
+  initials,
+  onSignOut,
+  navItems,
+  mobileExtraItems,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  pathname: string;
+  displayUser: MobileUser | null;
+  initials: string;
+  onSignOut: () => void;
+  navItems: NavItem[];
+  mobileExtraItems: NavItem[];
+}) {
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        className="w-[min(18rem,calc(100vw-1rem))] gap-0 p-0"
+        aria-describedby={undefined}
+      >
+        <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+        <SheetDescription className="sr-only">
+          Main navigation links
+        </SheetDescription>
+        <div className="flex h-full flex-col">
+          {/* Sheet header */}
+          <div className="flex h-16 items-center gap-2.5 border-b border-line pr-12 pl-4">
+            <Image
+              src="/logo.webp"
+              width={24}
+              height={24}
+              alt=""
+              className="size-6 object-contain"
+            />
+            <span className="font-heading text-base font-semibold tracking-tight">
+              PuNotes
+            </span>
+          </div>
+
+          {/* Nav links */}
+          <nav className="flex flex-col gap-0.5 px-1 py-3">
+            {[...navItems, ...mobileExtraItems].map((item) => {
+              const active =
+                item.route === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.route);
+              return (
+                <Link
+                  key={item.name}
+                  href={item.route}
+                  onClick={() => onOpenChange(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                    active
+                      ? "bg-card text-foreground shadow-[0_0_0_1px_var(--border),0_1px_2px_rgb(0_0_0/0.04)]"
+                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  )}
+                >
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Sheet footer */}
+          <div className="mt-auto border-t border-line px-4 py-4">
+            {displayUser ? (
+              <>
+                <div className="flex items-center gap-3">
+                  <Avatar className="size-9 border border-border">
+                    <AvatarImage
+                      src={displayUser.profileImageUrl ?? ""}
+                      alt={
+                        displayUser.displayName ??
+                        displayUser.primaryEmail ??
+                        "User avatar"
+                      }
+                    />
+                    <AvatarFallback className="bg-muted text-xs font-semibold">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">
+                      {displayUser.displayName ?? "Account"}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {displayUser.primaryEmail}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    onSignOut();
+                    onOpenChange(false);
+                  }}
+                  className="mt-3 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-destructive transition-colors outline-none hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-ring/40"
+                >
+                  <LogOut data-icon="inline-start" className="size-4" />
+                  Log out
+                </button>
+              </>
+            ) : (
+              <Button className="w-full gap-2" asChild>
+                <Link
+                  href="/handler/signin"
+                  onClick={() => onOpenChange(false)}
+                >
+                  <LogIn data-icon="inline-start" className="size-4" />
+                  Sign in
+                </Link>
+              </Button>
+            )}
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}

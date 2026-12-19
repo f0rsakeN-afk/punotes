@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,8 +21,15 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { useUser } from "@stackframe/stack";
 import { Link2, FileText, BookOpen, ScrollText, CheckCircle, Loader2, Users, FileUp, BookMarked, HelpCircle, Upload, AlertTriangle } from "lucide-react";
 import { toast } from "react-hot-toast";
-import axios from "axios";
-import FileDropZone from "@/components/upload/FileDropZone";
+const FileDropZone = dynamic(
+  () => import("@/components/upload/FileDropZone"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-28 animate-pulse rounded-lg bg-muted" aria-hidden="true" />
+    ),
+  }
+);
 
 interface ShareClientProps {
   branches: string[];
@@ -51,9 +59,16 @@ export default function ShareClient({ branches }: ShareClientProps) {
   });
 
   useEffect(() => {
-    axios.get("/api/stats/about").then((res) => {
-      setStats(res.data);
-    }).catch(() => {});
+    let cancelled = false;
+    fetch("/api/stats/about")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setStats(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Clear URL when switching upload methods
@@ -80,15 +95,25 @@ export default function ShareClient({ branches }: ShareClientProps) {
 
     setIsSubmitting(true);
     try {
-      await axios.post("/api/public-links", {
-        url: form.url,
-        branch: form.branch,
-        semester: form.semester,
-        type: form.type,
-        subject: form.subject || undefined,
-        title: form.title,
-        description: form.description || undefined,
+      const res = await fetch("/api/public-links", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: form.url,
+          branch: form.branch,
+          semester: form.semester,
+          type: form.type,
+          subject: form.subject || undefined,
+          title: form.title,
+          description: form.description || undefined,
+        }),
       });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(data?.error || "Failed to submit link");
+      }
       toast.success("Link submitted! It will be reviewed by an admin.");
       // Loaded on demand - keeps canvas-confetti out of the initial page bundle.
       const { default: confetti } = await import("canvas-confetti");
@@ -108,8 +133,9 @@ export default function ShareClient({ branches }: ShareClientProps) {
         description: "",
       });
     } catch (error: unknown) {
-      const err = error as { response?: { data?: { error?: string } } };
-      toast.error(err.response?.data?.error || "Failed to submit link");
+      const message =
+        error instanceof Error ? error.message : "Failed to submit link";
+      toast.error(message);
     } finally {
       setIsSubmitting(false);
     }

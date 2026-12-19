@@ -1,9 +1,5 @@
-"use client";
-
 import Image from "next/image";
 import {
-  BookOpen,
-  FileText,
   GraduationCap,
   Users,
   Globe,
@@ -17,7 +13,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { useGetStats } from "@/services/stats";
+import { AboutStats } from "./about-stats";
 
 function GithubIcon({ className }: { className?: string }) {
   return (
@@ -82,42 +78,7 @@ const faqs = [
 
 const eyebrow = "eyebrow text-primary";
 
-function StatSkeleton() {
-  return (
-    <div className="animate-pulse">
-      <div className="mb-3 size-4 rounded bg-muted" />
-      <div className="mb-1.5 h-8 w-16 rounded bg-muted" />
-      <div className="h-4 w-24 rounded bg-muted" />
-    </div>
-  );
-}
-
 export default function AboutPage() {
-  const { data: stats, isLoading } = useGetStats();
-
-  const statItems = [
-    {
-      label: "Active Students",
-      value: stats?.userCount.toLocaleString() ?? "...",
-      icon: Users,
-    },
-    {
-      label: "Notes Available",
-      value: stats?.notesCount.toLocaleString() ?? "...",
-      icon: FileText,
-    },
-    {
-      label: "Syllabus Files",
-      value: stats?.syllabusCount.toLocaleString() ?? "...",
-      icon: BookOpen,
-    },
-    {
-      label: "Past Questions",
-      value: stats?.pyqCount.toLocaleString() ?? "...",
-      icon: GraduationCap,
-    },
-  ];
-
   return (
     <div>
       {/* Hero */}
@@ -144,31 +105,7 @@ export default function AboutPage() {
       </section>
 
       {/* Stats */}
-      <section className="frame-line-bottom py-10">
-        <div
-          className="mx-auto grid w-full max-w-4xl grid-cols-2 gap-x-8 gap-y-8 sm:grid-cols-4"
-          role="status"
-          aria-live="polite"
-        >
-          {isLoading
-            ? Array.from({ length: 4 }).map((_, i) => <StatSkeleton key={i} />)
-            : statItems.map((stat) => (
-                <div key={stat.label}>
-                  <stat.icon
-                    className="mb-3 size-4 text-primary"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <div className="font-heading text-2xl font-semibold tabular-nums tracking-tight text-foreground sm:text-3xl">
-                    {stat.value}
-                  </div>
-                  <div className="mt-1 text-sm text-muted-foreground">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-        </div>
-      </section>
+      <AboutStats />
 
       {/* Mission */}
       <section className="frame-line-bottom py-12 sm:py-16">

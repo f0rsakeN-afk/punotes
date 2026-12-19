@@ -80,7 +80,7 @@ const nextConfig: NextConfig = {
   },
 
   experimental: {
-    optimizePackageImports: ["lucide-react", "recharts", "date-fns"],
+    optimizePackageImports: ["lucide-react", "recharts", "date-fns", "radix-ui"],
   },
 
   images: {

@@ -1,7 +1,5 @@
 import { redirect } from "next/navigation";
 import {
-  FileText,
-  BookOpen,
   HelpCircle,
   Shield,
   CheckCircle,
@@ -11,11 +9,7 @@ import {
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
-import UploadSyllabus from "@/components/upload/UploadSyllabus";
-import UploadPYQ from "@/components/upload/UploadPYQ";
-import UploadNotes from "@/components/upload/UploadNotes";
+import { UploadDialog } from "@/components/upload/UploadDialog";
 import { getStackUser, getCurrentUser } from "@/lib/auth";
 import { PageHeader } from "@/components/shared/PageHeader";
 
@@ -123,41 +117,9 @@ export default async function Page() {
               <CardTitle>Choose upload type</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="h-10 w-full justify-start gap-3 px-4">
-                    <BookOpen className="size-4 text-primary" />
-                    <span className="font-medium">Upload Syllabus</span>
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <UploadSyllabus />
-                </DialogContent>
-              </Dialog>
-
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="h-10 w-full justify-start gap-3 px-4">
-                    <FileText className="size-4 text-primary" />
-                    <span className="font-medium">Upload Notes</span>
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <UploadNotes />
-                </DialogContent>
-              </Dialog>
-
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button variant="outline" className="h-10 w-full justify-start gap-3 px-4">
-                    <HelpCircle className="size-4 text-primary" />
-                    <span className="font-medium">Upload Past Questions</span>
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <UploadPYQ />
-                </DialogContent>
-              </Dialog>
+              <UploadDialog kind="syllabus" />
+              <UploadDialog kind="notes" />
+              <UploadDialog kind="pyq" />
             </CardContent>
           </Card>
         </div>

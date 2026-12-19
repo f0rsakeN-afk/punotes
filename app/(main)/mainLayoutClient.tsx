@@ -3,7 +3,6 @@
 import { TopHeader } from "@/components/shared/TopHeader";
 import { FrameGutters } from "@/components/shared/FrameGutters";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
-import Footer from "@/components/shared/Footer";
 import { MaintenanceBanner } from "@/components/shared/MaintenanceBanner";
 import { KeyboardShortcuts } from "@/components/shared/KeyboardShortcuts";
 import { InstallPrompt } from "@/components/common/InstallPrompt";
@@ -12,18 +11,32 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import axios from "axios";
 import { cn } from "@/lib/utils";
 
 const ReactQueryDevtools = dynamic(() => import("@tanstack/react-query-devtools").then(m => m.ReactQueryDevtools), { ssr: false });
 
 function TrackPageView() {
   useEffect(() => {
-    // Fire and forget - don't block UI
-    axios.post("/api/analytics/track", {
+    // Fire and forget - don't block UI or pull an HTTP client into the chunk.
+    const payload = JSON.stringify({
       path: window.location.pathname,
       referrer: document.referrer,
-    }).catch(() => {});
+    });
+    let sent = false;
+    if (typeof navigator.sendBeacon === "function") {
+      sent = navigator.sendBeacon(
+        "/api/analytics/track",
+        new Blob([payload], { type: "application/json" })
+      );
+    }
+    if (!sent) {
+      fetch("/api/analytics/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        keepalive: true,
+      }).catch(() => {});
+    }
   }, []);
 
   return null;
@@ -33,9 +46,11 @@ export default function MainLayoutClient({
   children,
   isAdmin,
   initialUser,
+  footer,
 }: {
   children: React.ReactNode;
   isAdmin?: boolean;
+  footer?: React.ReactNode;
   initialUser?: {
     displayName: string | null;
     primaryEmail: string | null;
@@ -59,11 +74,19 @@ export default function MainLayoutClient({
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
-      const { createAsyncStoragePersister } = await import("@tanstack/query-async-storage-persister");
-      const { persistQueryClient: persist } = await import("@tanstack/react-query-persist-client");
+    let idleId: number | null = null;
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+
+    const initPersistence = async () => {
+      const [{ createAsyncStoragePersister }, { persistQueryClient: persist }] =
+        await Promise.all([
+          import("@tanstack/query-async-storage-persister"),
+          import("@tanstack/react-query-persist-client"),
+        ]);
       if (cancelled) return;
-      const persister = createAsyncStoragePersister({ storage: window.localStorage });
+      const persister = createAsyncStoragePersister({
+        storage: window.localStorage,
+      });
       persist({
         queryClient,
         persister,
@@ -73,8 +96,31 @@ export default function MainLayoutClient({
           shouldDehydrateQuery: (q) => q.queryKey[0] !== "favorites",
         },
       });
-    })();
-    return () => { cancelled = true; };
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (
+        callback: () => void,
+        options?: { timeout: number }
+      ) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === "function") {
+      idleId = win.requestIdleCallback(() => void initPersistence(), {
+        timeout: 2500,
+      });
+    } else {
+      timeoutId = setTimeout(() => void initPersistence(), 1500);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== null && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timeoutId !== null) clearTimeout(timeoutId);
+    };
   }, [queryClient]);
 
   return (
@@ -106,7 +152,7 @@ export default function MainLayoutClient({
             {children}
           </div>
         </main>
-        <Footer />
+        {footer}
         <InstallPrompt />
       </div>
     </QueryClientProvider>

@@ -1,4 +1,5 @@
 import { isAdmin, getStackUser } from "@/lib/auth";
+import Footer from "@/components/shared/Footer";
 import MainLayoutClient from "./mainLayoutClient";
 
 export default async function MainLayout({
@@ -14,6 +15,7 @@ export default async function MainLayout({
   return (
     <MainLayoutClient
       isAdmin={admin}
+      footer={<Footer />}
       initialUser={
         stackUser
           ? {

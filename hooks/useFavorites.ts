@@ -2,7 +2,6 @@
 
 import { useCallback, useMemo } from "react";
 import { useQuery, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
-import axios from "axios";
 
 type FavoriteType = "NOTES" | "SYLLABUS" | "PYQ";
 
@@ -15,8 +14,9 @@ interface Favorite {
 }
 
 async function fetchFavorites(): Promise<Favorite[]> {
-  const { data } = await axios.get("/api/favorites");
-  return data;
+  const res = await fetch("/api/favorites");
+  if (!res.ok) throw new Error("Failed to load favorites");
+  return res.json();
 }
 
 export const favoritesQueryOptions = queryOptions({
@@ -37,8 +37,18 @@ export function useFavorites() {
 
   const mutation = useMutation({
     mutationFn: async ({ type, itemId, action }: { type: FavoriteType; itemId: string; action: "add" | "remove" }) => {
-      if (action === "add") await axios.post("/api/favorites", { type, itemId });
-      else await axios.delete(`/api/favorites?type=${type}&itemId=${itemId}`);
+      const res =
+        action === "add"
+          ? await fetch("/api/favorites", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ type, itemId }),
+            })
+          : await fetch(
+              `/api/favorites?type=${encodeURIComponent(type)}&itemId=${encodeURIComponent(itemId)}`,
+              { method: "DELETE" }
+            );
+      if (!res.ok) throw new Error("Failed to update favorite");
     },
     onMutate: async ({ type, itemId, action }) => {
       await queryClient.cancelQueries({ queryKey: ["favorites"] });
