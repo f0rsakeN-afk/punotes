@@ -13,7 +13,7 @@ export default async function SubmissionsPage() {
   const user = await getStackUser();
 
   if (!user) {
-    redirect("/handler/signin");
+    redirect("/handler/sign-in");
   }
 
   const submissions = await prisma.publicLink.findMany({

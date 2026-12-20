@@ -1,17 +1,17 @@
 import Link from "next/link";
 import {
-  ArrowRight,
-  ArrowUpRight,
-  BookMarked,
-  Users,
-  BookOpen,
-  HelpCircle,
-  Upload,
-  Star,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
+  ArrowUpRightIcon,
+  BookMarkedIcon,
+  BookOpenIcon,
+  HelpCircleIcon,
+  StarIcon,
+  UploadIcon,
+  UsersIcon,
+} from "@/components/shared/ClientIcons";
+import { shellButtonClass } from "@/components/shared/shellStyles";
 import { HomeQuickCount } from "@/components/home/HomeQuickCount";
 import { HomeAnalyticsSection } from "@/components/home/HomeAnalyticsSection";
+import { getAboutStats, getHomeAnalytics, type AboutStatsData } from "@/lib/stats";
 
 const eyebrow = "eyebrow text-primary";
 
@@ -41,23 +41,27 @@ function HeroSection() {
         </p>
 
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Button size="lg" className="w-full gap-2 sm:w-auto" asChild>
-            <Link href="/pdfs">
-              Browse Notes
-              <ArrowUpRight className="size-4 transition-transform duration-200 group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5" />
-            </Link>
-          </Button>
-          <Button
-            variant="outline"
-            size="lg"
-            className="w-full gap-2 sm:w-auto"
-            asChild
+          <Link
+            href="/pdfs"
+            className={shellButtonClass({
+              size: "lg",
+              className: "w-full sm:w-auto",
+            })}
           >
-            <Link href="/share">
-              <Upload className="size-4" />
-              Contribute
-            </Link>
-          </Button>
+            Browse Notes
+            <ArrowUpRightIcon className="size-4 transition-transform duration-200 group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5" />
+          </Link>
+          <Link
+            href="/share"
+            className={shellButtonClass({
+              variant: "outline",
+              size: "lg",
+              className: "w-full sm:w-auto",
+            })}
+          >
+            <UploadIcon className="size-4" />
+            Contribute
+          </Link>
         </div>
 
         <p className="mt-6 font-handwritten -rotate-2 text-lg leading-none text-muted-foreground">
@@ -68,30 +72,51 @@ function HeroSection() {
   );
 }
 
-function QuickAccessSection() {
+function QuickAccessSection({ stats }: { stats: AboutStatsData | null }) {
   const links = [
     {
-      icon: BookMarked,
+      icon: BookMarkedIcon,
       label: "Notes",
       href: "/pdfs",
-      desc: (
-        <HomeQuickCount field="notesCount" fallback="8 semesters" suffix=" files" />
+      caption: "Semester-wise notes for every branch.",
+      count: (
+        <HomeQuickCount
+          value={stats?.notesCount}
+          fallback="All semesters"
+          suffix="files"
+          className="font-display text-[2rem] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums"
+          suffixClassName="text-sm font-normal tracking-normal text-muted-foreground"
+        />
       ),
     },
     {
-      icon: BookOpen,
+      icon: BookOpenIcon,
       label: "Syllabus",
       href: "/syllabus",
-      desc: (
-        <HomeQuickCount field="syllabusCount" fallback="All branches" suffix=" files" />
+      caption: "The full course structure, branch by branch.",
+      count: (
+        <HomeQuickCount
+          value={stats?.syllabusCount}
+          fallback="All branches"
+          suffix="files"
+          className="font-display text-[2rem] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums"
+          suffixClassName="text-sm font-normal tracking-normal text-muted-foreground"
+        />
       ),
     },
     {
-      icon: HelpCircle,
+      icon: HelpCircleIcon,
       label: "Past Questions",
       href: "/pyqs",
-      desc: (
-        <HomeQuickCount field="pyqCount" fallback="PYQs & solutions" suffix=" papers" />
+      caption: "Previous year papers and their solutions.",
+      count: (
+        <HomeQuickCount
+          value={stats?.pyqCount}
+          fallback="All papers"
+          suffix="papers"
+          className="font-display text-[2rem] leading-none font-semibold tracking-[-0.03em] text-foreground tabular-nums"
+          suffixClassName="text-sm font-normal tracking-normal text-muted-foreground"
+        />
       ),
     },
   ];
@@ -99,24 +124,32 @@ function QuickAccessSection() {
   return (
     <section className="py-12 sm:py-16">
       <div className="mx-auto max-w-4xl">
-        <div className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-3">
+        <div className="grid grid-cols-1 divide-y divide-line overflow-hidden rounded-xl border border-border bg-card shadow-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="group rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="group relative flex flex-col justify-between gap-8 p-5 outline-none transition-colors duration-200 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring/40 sm:p-6"
             >
-              <div className="border-t border-line pt-5">
-                <div className="mb-5 flex items-center justify-between">
-                  <span className="grid size-9 place-items-center rounded-lg border border-border bg-card text-primary shadow-2xs transition-colors duration-200 group-hover:border-primary/30 group-hover:bg-primary/5">
-                    <link.icon className="size-4" strokeWidth={1.75} />
-                  </span>
-                  <ArrowRight className="size-4 text-muted-foreground/60 transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-primary" />
-                </div>
-                <p className="font-heading text-base font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
+              <div className="flex items-center justify-between gap-3">
+                <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                  <link.icon
+                    className="size-3.5 text-primary"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                   {link.label}
+                </span>
+                <ArrowUpRightIcon
+                  className="size-4 shrink-0 text-muted-foreground/50 transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                  aria-hidden="true"
+                />
+              </div>
+              <div>
+                <p>{link.count}</p>
+                <p className="mt-2 max-w-[15rem] text-xs leading-relaxed text-muted-foreground">
+                  {link.caption}
                 </p>
-                <p className="mt-1 text-sm text-muted-foreground">{link.desc}</p>
               </div>
             </Link>
           ))}
@@ -141,12 +174,17 @@ function ContributeSection() {
               reviewed, they help every PU student studying for the same exam.
             </p>
           </div>
-          <Button variant="outline" className="h-10 w-full gap-2 sm:w-auto" asChild>
-            <Link href="/share">
-              Share resources
-              <ArrowUpRight className="size-4 transition-transform duration-200 group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5" />
-            </Link>
-          </Button>
+          <Link
+            href="/share"
+            className={shellButtonClass({
+              variant: "outline",
+              size: "defaultTall",
+              className: "w-full sm:w-auto",
+            })}
+          >
+            Share resources
+            <ArrowUpRightIcon className="size-4 transition-transform duration-200 group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5" />
+          </Link>
         </div>
       </div>
     </section>
@@ -156,17 +194,17 @@ function ContributeSection() {
 function FeaturesSection() {
   const features = [
     {
-      icon: BookMarked,
+      icon: BookMarkedIcon,
       title: "Complete notes",
       desc: "Semester-wise materials across every branch.",
     },
     {
-      icon: Users,
+      icon: UsersIcon,
       title: "Community driven",
       desc: "Uploaded and reviewed by PU students.",
     },
     {
-      icon: Star,
+      icon: StarIcon,
       title: "Always free",
       desc: "No paywalls, no account required to browse.",
     },
@@ -208,14 +246,19 @@ function FeaturesSection() {
   );
 }
 
-export function HomeSections() {
+export async function HomeSections() {
+  // Sequential keeps the shared Redis client initialization race-free; both
+  // helpers use short-lived caches so pages stay cheap to revalidate.
+  const stats = await getAboutStats();
+  const analytics = await getHomeAnalytics();
+
   return (
     <div>
       <HeroSection />
-      <QuickAccessSection />
+      <QuickAccessSection stats={stats} />
       <ContributeSection />
       <FeaturesSection />
-      <HomeAnalyticsSection />
+      <HomeAnalyticsSection data={analytics} />
     </div>
   );
 }

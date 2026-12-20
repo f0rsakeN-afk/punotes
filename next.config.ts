@@ -14,13 +14,20 @@ const withPWA = withPWAInit({
   workboxOptions: {
     disableDevLogs: true,
     runtimeCaching: [
+      // Only cache explicitly public, read-only API responses. Authenticated
+      // routes such as /api/me, /api/favorites, collections and submissions
+      // must never be written to a shared browser cache.
       {
-        urlPattern: /^\/api\/.*/,
+        urlPattern: ({ url, request }) =>
+          request.method === "GET" &&
+          (url.pathname === "/api/search" ||
+            url.pathname === "/api/stats/about"),
         handler: "NetworkFirst",
         options: {
-          cacheName: "api-cache",
-          networkTimeoutSeconds: 10,
-          expiration: { maxEntries: 50, maxAgeSeconds: 60 * 5 },
+          cacheName: "public-api",
+          networkTimeoutSeconds: 5,
+          cacheableResponse: { statuses: [0, 200] },
+          expiration: { maxEntries: 30, maxAgeSeconds: 60 * 5 },
         },
       },
     ],
@@ -68,11 +75,29 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/favicon.:ext(ico|svg)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         source: "/manifest.json",
         headers: [
           {
             key: "Cache-Control",
             value: "public, max-age=86400, stale-while-revalidate=3600",
+          },
+        ],
+      },
+      {
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, must-revalidate",
           },
         ],
       },
@@ -103,6 +128,7 @@ const nextConfig: NextConfig = {
       },
     ],
     formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 2678400,
   },
 
   poweredByHeader: false,

@@ -1,6 +1,8 @@
 import { Metadata } from "next";
 import AboutPage from "./about-client";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "About | PuNotes – Free Academic Platform for PU Students",
   description:

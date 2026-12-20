@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, Download } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { DownloadIcon, XIcon } from "@/components/shared/ClientIcons";
+import { shellButtonClass } from "@/components/shared/shellStyles";
 
 // Extend Window interface for beforeinstallprompt
 declare global {
@@ -66,7 +66,7 @@ export function InstallPrompt() {
       <div className="pointer-events-auto mx-auto max-w-lg animate-in rounded-xl border border-border bg-popover p-4 shadow-lg fade-in-0 slide-in-from-bottom-2 duration-200 ease-[var(--motion-ease-standard)]">
         <div className="flex items-start gap-3">
           <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-            <Download className="size-4" strokeWidth={1.75} />
+            <DownloadIcon className="size-4" strokeWidth={1.75} />
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="font-heading text-sm font-semibold tracking-tight text-popover-foreground">Install PuNotes</h3>
@@ -80,16 +80,24 @@ export function InstallPrompt() {
             aria-label="Dismiss install prompt"
             className="-mr-1 -mt-1 grid size-7 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
           >
-            <X className="size-4" />
+            <XIcon className="size-4" />
           </button>
         </div>
         <div className="mt-3 flex gap-2">
-          <Button onClick={handleInstall} size="sm" className="flex-1">
+          <button
+            type="button"
+            onClick={handleInstall}
+            className={shellButtonClass({ size: "sm", className: "flex-1" })}
+          >
             Install
-          </Button>
-          <Button onClick={handleDismiss} variant="ghost" size="sm">
+          </button>
+          <button
+            type="button"
+            onClick={handleDismiss}
+            className={shellButtonClass({ variant: "ghost", size: "sm" })}
+          >
             Not now
-          </Button>
+          </button>
         </div>
       </div>
     </div>

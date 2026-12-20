@@ -1,10 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { StackProvider, StackTheme } from "@stackframe/stack";
-import { stackClientApp } from "@/stack/client";
 import "./globals.css";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
+import { LazyToaster } from "@/components/shared/LazyToaster";
 import { caveat, hankenGrotesk } from "@/lib/fonts";
-import { Toaster } from "react-hot-toast";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -151,7 +149,6 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
     >
       <head>
-        <link rel="preconnect" href="https://drive.google.com" />
         <link rel="apple-touch-icon" href="/icons/icon-512x512.png" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -167,46 +164,15 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
-        <StackProvider app={stackClientApp}>
-          <StackTheme>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="system"
-              enableSystem
-              disableTransitionOnChange
-            >
-              {children}
-              <Toaster
-                position="bottom-right"
-                gutter={8}
-                toastOptions={{
-                  duration: 3000,
-                  style: {
-                    background: "var(--popover)",
-                    color: "var(--popover-foreground)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "var(--radius)",
-                    fontSize: "0.875rem",
-                    boxShadow: "var(--shadow-lg)",
-                    padding: "0.75rem 0.875rem",
-                  },
-                  success: {
-                    iconTheme: {
-                      primary: "var(--success)",
-                      secondary: "var(--success-foreground)",
-                    },
-                  },
-                  error: {
-                    iconTheme: {
-                      primary: "var(--destructive)",
-                      secondary: "var(--destructive-foreground)",
-                    },
-                  },
-                }}
-              />
-            </ThemeProvider>
-          </StackTheme>
-        </StackProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {children}
+          <LazyToaster />
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ComponentType } from "react";
-import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import type { ComponentType, ReactNode } from "react";
 
 type SearchDialogPanelComponent = ComponentType<{
   open: boolean;
@@ -31,7 +30,7 @@ type IdleWindow = Window & {
   cancelIdleCallback?: (handle: number) => void;
 };
 
-export function SearchDialog({ children }: { children: React.ReactNode }) {
+export function SearchDialog({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [Panel, setPanel] = useState<SearchDialogPanelComponent | null>(null);
   const mountedRef = useRef(true);
@@ -99,18 +98,19 @@ export function SearchDialog({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <>
       <span
         className="contents"
+        onClick={() => handleOpenChange(true)}
         onPointerEnter={prefetchPanel}
         onFocusCapture={prefetchPanel}
         onTouchStart={prefetchPanel}
       >
-        <DialogTrigger asChild>{children}</DialogTrigger>
+        {children}
       </span>
       {Panel ? (
         <Panel open={open} onOpenChange={handleOpenChange} />
       ) : null}
-    </Dialog>
+    </>
   );
 }

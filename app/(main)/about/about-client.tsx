@@ -1,37 +1,16 @@
-import Image from "next/image";
+import Link from "next/link";
 import {
-  GraduationCap,
-  Users,
-  Globe,
-  Heart,
-} from "lucide-react";
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  ChevronDownIcon,
+  GlobeIcon,
+  GraduationCapIcon,
+  HeartIcon,
+  UsersIcon,
+} from "@/components/shared/ClientIcons";
+import { getAboutStats } from "@/lib/stats";
 
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
 import { AboutStats } from "./about-stats";
-
-function GithubIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-      <path d="M9 18c-4.51 2-5-2-7-2" />
-    </svg>
-  );
-}
 
 const faqs = [
   {
@@ -78,7 +57,9 @@ const faqs = [
 
 const eyebrow = "eyebrow text-primary";
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const stats = await getAboutStats();
+
   return (
     <div>
       {/* Hero */}
@@ -105,7 +86,7 @@ export default function AboutPage() {
       </section>
 
       {/* Stats */}
-      <AboutStats />
+      <AboutStats stats={stats} />
 
       {/* Mission */}
       <section className="frame-line-bottom py-12 sm:py-16">
@@ -123,7 +104,7 @@ export default function AboutPage() {
                 knowledge flows freely.
               </p>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Globe
+                <GlobeIcon
                   data-icon="inline-start"
                   className="size-4 text-primary"
                   aria-hidden="true"
@@ -135,17 +116,17 @@ export default function AboutPage() {
             <div className="divide-y divide-line rounded-xl border border-border bg-card shadow-xs">
               {[
                 {
-                  icon: GraduationCap,
+                  icon: GraduationCapIcon,
                   title: "Academic Excellence",
                   desc: "Curated, verified content for every subject",
                 },
                 {
-                  icon: Users,
+                  icon: UsersIcon,
                   title: "Community Driven",
                   desc: "Students helping students succeed",
                 },
                 {
-                  icon: Heart,
+                  icon: HeartIcon,
                   title: "Always Free",
                   desc: "No paywalls, no hidden costs",
                 },
@@ -176,56 +157,75 @@ export default function AboutPage() {
       {/* Maintainer */}
       <section className="frame-line-bottom py-12 sm:py-16">
         <div className="mx-auto w-full max-w-4xl">
-          <div className="mb-8">
-            <p className={eyebrow}>Maintainer</p>
-            <h2 className="mt-3 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-              Built &amp; maintained by
-            </h2>
-          </div>
+          <div className="grid gap-10 sm:grid-cols-[12rem_1fr] sm:gap-12">
+            <div className="flex items-start gap-5 sm:block">
+              {/* eslint-disable-next-line @next/next/no-img-element -- GitHub CDN serves a pre-sized 224px avatar; avoids shipping the Next Image runtime */}
+              <img
+                src="https://avatars.githubusercontent.com/u/125626718?v=4&s=224"
+                alt="Naresh Rajbanshi"
+                width={112}
+                height={112}
+                loading="lazy"
+                decoding="async"
+                className="size-20 shrink-0 rounded-xl border border-border object-cover shadow-xs sm:size-28"
+              />
+              <div className="sm:mt-6">
+                <p className={eyebrow}>Maintainer</p>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  Computer Engineering
+                  <br />
+                  Purbanchal University
+                </p>
+              </div>
+            </div>
 
-          <div className="flex flex-col items-center gap-6 rounded-xl border border-border bg-card p-6 shadow-xs sm:flex-row sm:items-start sm:p-8">
-            <Image
-              src="https://avatars.githubusercontent.com/u/125626718?v=4"
-              alt="Naresh Rajbanshi"
-              width={80}
-              height={80}
-              className="size-16 shrink-0 rounded-full border border-border object-cover sm:size-20"
-            />
-            <div className="min-w-0 flex-1 text-center sm:text-left">
-              <h3 className="font-heading text-lg font-semibold tracking-tight text-foreground">
+            <div className="border-t border-line pt-8 sm:border-t-0 sm:border-l sm:border-line sm:pt-0 sm:pl-10">
+              <p className="font-handwritten text-xl leading-none text-muted-foreground">
+                student-run, always
+              </p>
+              <h2 className="mt-3 font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 Naresh Rajbanshi
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Computer Engineering · Purbanchal University
+              </h2>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
+                PuNotes exists so that no PU student has to hunt for notes the
+                night before an exam. It stays free, ad-free, and shaped around
+                what students actually need.
               </p>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-                Keeping PuNotes free, fast, and useful for every Purbanchal
-                University student.
-              </p>
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                <Button variant="outline" size="sm" asChild className="h-9">
-                  <a
-                    href="https://nareshrajbanshi.com.np"
-                    target="_blank"
-                    rel="author noopener"
-                  >
-                    <Globe data-icon="inline-start" className="size-4" />
-                    Portfolio
-                  </a>
-                </Button>
-                <Button variant="outline" size="sm" asChild className="h-9">
-                  <a
-                    href="https://github.com/f0rsaken-afk"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <GithubIcon className="size-4" />
-                    GitHub
-                  </a>
-                </Button>
-                <Button size="sm" asChild className="h-9">
-                  <a href="/share">Contribute</a>
-                </Button>
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-5">
+                <a
+                  href="https://nareshrajbanshi.com.np"
+                  target="_blank"
+                  rel="author noopener"
+                  className="group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-foreground underline decoration-line decoration-1 underline-offset-4 transition-colors duration-200 outline-none hover:text-primary hover:decoration-primary/40 focus-visible:ring-2 focus-visible:ring-ring/40"
+                >
+                  Portfolio
+                  <ArrowUpRightIcon
+                    className="size-3.5 text-muted-foreground transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                    aria-hidden="true"
+                  />
+                </a>
+                <a
+                  href="https://github.com/f0rsaken-afk"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-foreground underline decoration-line decoration-1 underline-offset-4 transition-colors duration-200 outline-none hover:text-primary hover:decoration-primary/40 focus-visible:ring-2 focus-visible:ring-ring/40"
+                >
+                  GitHub
+                  <ArrowUpRightIcon
+                    className="size-3.5 text-muted-foreground transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                    aria-hidden="true"
+                  />
+                </a>
+                <Link
+                  href="/share"
+                  className="group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline decoration-primary/30 decoration-1 underline-offset-4 transition-colors duration-200 outline-none hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring/40"
+                >
+                  Contribute
+                  <ArrowRightIcon
+                    className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
               </div>
             </div>
           </div>
@@ -241,18 +241,25 @@ export default function AboutPage() {
               Common questions
             </h2>
           </div>
-          <Accordion type="single" collapsible className="w-full">
-            {faqs.map((faq, i) => (
-              <AccordionItem key={i} value={`item-${i}`}>
-                <AccordionTrigger className="text-left text-sm font-medium transition-colors hover:text-primary">
-                  {faq.q}
-                </AccordionTrigger>
-                <AccordionContent className="pb-4 text-sm leading-relaxed text-muted-foreground">
+          <div className="w-full">
+            {faqs.map((faq) => (
+              <details
+                key={faq.q}
+                className="group border-b border-line last:border-b-0"
+              >
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-3 rounded-lg border border-transparent py-3 text-left text-sm font-medium transition-colors duration-150 outline-none hover:text-primary focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 [&::-webkit-details-marker]:hidden">
+                  <span>{faq.q}</span>
+                  <ChevronDownIcon
+                    className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180"
+                    aria-hidden="true"
+                  />
+                </summary>
+                <div className="pt-0 pb-4 text-sm leading-relaxed text-muted-foreground">
                   {faq.a}
-                </AccordionContent>
-              </AccordionItem>
+                </div>
+              </details>
             ))}
-          </Accordion>
+          </div>
         </div>
       </section>
     </div>

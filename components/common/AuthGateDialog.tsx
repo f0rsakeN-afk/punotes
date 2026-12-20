@@ -46,7 +46,7 @@ export function AuthGateDialog({ open, onOpenChange }: AuthGateDialogProps) {
             Cancel
           </Button>
           <Button asChild className="gap-1.5">
-            <Link href={`/handler/signin?after=${encodeURIComponent(pathname)}`}>
+            <Link href={`/handler/sign-in?after=${encodeURIComponent(pathname)}`}>
               <LogIn className="size-3.5" />
               Sign in
             </Link>

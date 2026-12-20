@@ -2,16 +2,17 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
-  Search,
-  FileText,
-  BookOpen,
-  ScrollText,
-  Loader2,
-  X,
-  ArrowRight,
-  SearchX,
-} from "lucide-react";
+  ArrowRightIcon,
+  BookOpenIcon,
+  FileTextIcon,
+  LoaderCircleIcon,
+  ScrollTextIcon,
+  SearchIcon,
+  SearchXIcon,
+  XIcon,
+} from "@/components/shared/ClientIcons";
 import {
+  Dialog,
   DialogContent,
   DialogTitle,
   DialogDescription,
@@ -32,9 +33,9 @@ interface SearchResult {
 }
 
 const typeIcon = {
-  NOTES: FileText,
-  SYLLABUS: BookOpen,
-  PYQ: ScrollText,
+  NOTES: FileTextIcon,
+  SYLLABUS: BookOpenIcon,
+  PYQ: ScrollTextIcon,
 };
 
 const typeLabel = {
@@ -232,7 +233,8 @@ export function SearchDialogPanel({
       : "Notes · Syllabus · PYQs";
 
   return (
-    <DialogContent
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
       showCloseButton={false}
       disableAnimation
       onOpenAutoFocus={(event) => {
@@ -249,9 +251,9 @@ export function SearchDialogPanel({
       {/* Search input */}
       <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-line bg-popover px-4 transition-colors duration-200 focus-within:border-ring/25">
         {loading ? (
-          <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
+          <LoaderCircleIcon className="size-4 shrink-0 animate-spin text-muted-foreground" />
         ) : (
-          <Search className="size-4 shrink-0 text-muted-foreground" />
+          <SearchIcon className="size-4 shrink-0 text-muted-foreground" />
         )}
         <input
           ref={inputRef}
@@ -283,7 +285,7 @@ export function SearchDialogPanel({
             aria-label="Clear search"
             className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground outline-none transition-colors duration-150 hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
           >
-            <X className="size-4" />
+            <XIcon className="size-4" />
           </button>
         ) : (
           <kbd className="hidden h-5 shrink-0 items-center rounded border border-border bg-muted/70 px-1.5 font-mono text-[10px] leading-none text-muted-foreground sm:inline-flex">
@@ -313,7 +315,7 @@ export function SearchDialogPanel({
         {query.length < 2 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
             <div className="grid size-10 place-items-center rounded-full border border-border bg-muted/40 text-muted-foreground">
-              <Search className="size-4" />
+              <SearchIcon className="size-4" />
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">
@@ -355,7 +357,7 @@ export function SearchDialogPanel({
         ) : results.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
             <div className="grid size-10 place-items-center rounded-full border border-border bg-muted/40 text-muted-foreground">
-              <SearchX className="size-4" />
+              <SearchXIcon className="size-4" />
             </div>
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">
@@ -376,7 +378,7 @@ export function SearchDialogPanel({
               onClick={clearSearch}
               className="gap-1.5"
             >
-              <X className="size-3.5" />
+              <XIcon className="size-3.5" />
               Clear search
             </Button>
           </div>
@@ -425,7 +427,7 @@ export function SearchDialogPanel({
                   <span className="hidden shrink-0 rounded-md border border-border bg-card px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground min-[380px]:inline-flex">
                     {typeLabel[result.type]}
                   </span>
-                  <ArrowRight
+                  <ArrowRightIcon
                     className={cn(
                       "hidden size-3.5 shrink-0 transition-colors sm:block",
                       selected ? "text-primary" : "text-muted-foreground"
@@ -462,6 +464,7 @@ export function SearchDialogPanel({
         </div>
         <span className="ml-auto shrink-0 tabular-nums">{resultLabel}</span>
       </div>
-    </DialogContent>
+      </DialogContent>
+    </Dialog>
   );
 }

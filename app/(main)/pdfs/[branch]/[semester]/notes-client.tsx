@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Download, Eye, FileSearch, FileText, Filter, X } from "lucide-react";
-import { useUser } from "@stackframe/stack";
+import { useAuthUser } from "@/components/shared/AuthProvider";
 
 import { Button } from "@/components/ui/button";
 import { getDownloadUrl } from "@/utils/googleDrive";
@@ -69,7 +69,7 @@ export function SearchNotesClient({
   const [query, setQuery] = useState("");
   const [activeSubject, setActiveSubject] = useState<string | null>(null);
   const [authGateOpen, setAuthGateOpen] = useState(false);
-  const user = useUser();
+  const user = useAuthUser();
 
   const subjects = useMemo(
     () => Array.from(new Set(initialData.map((n) => n.subject))).sort(),

@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { notesSchema } from "@/schema/upload";
 import prisma from "@/lib/prisma";
 import { getStackUser, getCurrentUser } from "@/lib/auth";
 import { cacheDelete, buildCacheKey, cacheDeletePattern } from "@/lib/cache";
+import { ABOUT_STATS_TAG } from "@/lib/stats";
 import { rateLimiters } from "@/lib/rateLimit";
 import { treeifyError } from "zod";
 import { validateCsrf } from "@/lib/csrf";
@@ -70,8 +72,11 @@ export async function POST(req: NextRequest) {
     const cacheKey = buildCacheKey("pdfs", parsed.data.branch, parsed.data.semester);
     await cacheDelete(cacheKey);
 
-    // Invalidate about page stats cache
+    // Invalidate about page stats cache (Redis API + Next data/route cache)
     await cacheDelete("stats:about");
+    revalidateTag(ABOUT_STATS_TAG, { expire: 0 });
+    revalidatePath("/");
+    revalidatePath("/about");
 
     // Invalidate search caches
     await cacheDelete("search:all");

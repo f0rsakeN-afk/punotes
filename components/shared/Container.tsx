@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { joinClasses } from "@/components/shared/shellStyles";
 
 // Single source of truth for horizontal page alignment.
 // Matches the header/footer chrome gutters at every breakpoint.
@@ -11,7 +11,7 @@ export function Container({
 }) {
   return (
     <div
-      className={cn(
+      className={joinClasses(
         "mx-auto w-full max-w-[var(--frame-max-w)] px-[var(--frame-pad)]",
         className
       )}

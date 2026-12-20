@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { cn } from "@/lib/utils";
+import { joinClasses } from "@/components/shared/shellStyles";
 
 /**
  * Ambient dot field in the gutters either side of the content frame.
@@ -139,8 +139,8 @@ export function FrameGutters() {
       className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden select-none xl:block"
     >
       <div className="relative mx-auto h-full w-full max-w-[var(--frame-max-w)]">
-        <div className={cn(BAND, "right-full")}>
-          <div className={cn("absolute inset-0", FIELD_FADE.left)}>
+        <div className={joinClasses(BAND, "right-full")}>
+          <div className={joinClasses("absolute inset-0", FIELD_FADE.left)}>
             <div className="frame-gutter-dots absolute inset-0" />
             <div
               ref={leftLit}
@@ -149,8 +149,8 @@ export function FrameGutters() {
           </div>
         </div>
 
-        <div className={cn(BAND, "left-full")}>
-          <div className={cn("absolute inset-0", FIELD_FADE.right)}>
+        <div className={joinClasses(BAND, "left-full")}>
+          <div className={joinClasses("absolute inset-0", FIELD_FADE.right)}>
             <div className="frame-gutter-dots absolute inset-0" />
             <div
               ref={rightLit}

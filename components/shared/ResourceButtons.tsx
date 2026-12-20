@@ -5,7 +5,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { Check, Link2, Share2, Star } from "lucide-react";
 import { toast } from "react-hot-toast";
-import { useUser } from "@stackframe/stack";
+import { useAuthUser } from "@/components/shared/AuthProvider";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,7 @@ export function FavoriteButton({
   type: ResourceType;
   requireAuth?: boolean;
 }) {
-  const user = useUser();
+  const user = useAuthUser();
   const { toggleFavorite, isFavorited } = useFavorites();
   const [loading, setLoading] = useState(false);
   const favorited = isFavorited(type, itemId);

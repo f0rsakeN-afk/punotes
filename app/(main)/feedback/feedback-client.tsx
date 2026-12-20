@@ -1,6 +1,7 @@
 "use client";
 
 import { type feedbackInput, feedbackSchema } from "@/schema/feedbackSchema";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -22,16 +23,15 @@ import {
   Loader,
   ScrollText,
 } from "lucide-react";
-import { useUser } from "@stackframe/stack";
+import { useAuth } from "@/components/shared/AuthProvider";
 import { useSendFeedback } from "@/services/feedback";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/shared/PageHeader";
 import FeedbackContent from "@/components/me/FeedbackContent";
-import { useGetMe } from "@/services/me";
 
 export default function Feedback() {
-  const user = useUser();
-  const { data: meData } = useGetMe();
+  const { user } = useAuth();
+  const isAdmin = user?.isAdmin;
 
   const form = useForm({
     resolver: zodResolver(feedbackSchema),
@@ -42,6 +42,12 @@ export default function Feedback() {
     },
   });
 
+  useEffect(() => {
+    if (!user) return;
+    if (user.primaryEmail) form.setValue("email", user.primaryEmail);
+    if (user.displayName) form.setValue("name", user.displayName);
+  }, [user, form]);
+
   const sendFeedbackMutation = useSendFeedback();
 
   const onSubmit = (data: feedbackInput) => {
@@ -51,8 +57,6 @@ export default function Feedback() {
       },
     });
   };
-
-  const isAdmin = meData?.data?.role === "ADMIN";
 
   return (
     <div className="relative">

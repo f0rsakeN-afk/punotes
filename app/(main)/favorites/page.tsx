@@ -14,7 +14,7 @@ export default async function FavoritesPage() {
   const user = await getStackUser();
 
   if (!user) {
-    redirect("/handler/signin");
+    redirect("/handler/sign-in");
   }
 
   // Server-render initial data alongside auth: eliminates the

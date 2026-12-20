@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { cn } from "@/lib/utils"
+import { joinClasses } from "@/components/shared/shellStyles"
 
 export function ScrollProgress({
   className,
@@ -38,7 +38,7 @@ export function ScrollProgress({
   return (
     <div
       aria-hidden="true"
-      className={cn(
+      className={joinClasses(
         "pointer-events-none fixed inset-x-0 top-0 z-50 h-px bg-border",
         className
       )}

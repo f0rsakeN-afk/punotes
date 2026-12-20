@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
+import { BookOpenIcon } from "@/components/shared/ClientIcons";
 
 import { Button } from "@/components/ui/button";
 
@@ -28,7 +28,7 @@ export default function NotFound() {
           </Button>
           <Button variant="outline" asChild className="h-10 w-full gap-2 sm:w-auto">
             <Link href="/pdfs">
-              <BookOpen className="size-4" />
+              <BookOpenIcon className="size-4" />
               Browse notes
             </Link>
           </Button>

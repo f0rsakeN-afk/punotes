@@ -2,7 +2,10 @@ import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { cacheGet, cacheSet } from "@/lib/cache";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { QueryProvider } from "@/components/shared/QueryProvider";
 import { SearchPYQClient as PyqsClient } from "./pyqs-client";
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Past Year Questions | PuNotes – Purbanchal University PYQs",
@@ -78,7 +81,9 @@ export default async function PyqsPage() {
         />
       </div>
 
-      <PyqsClient initialData={pyqsData} />
+      <QueryProvider>
+        <PyqsClient initialData={pyqsData} />
+      </QueryProvider>
     </>
   );
 }

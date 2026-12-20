@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import ReadmeClient from "./readme-client";
 import { QueryClient, dehydrate, HydrationBoundary } from "@tanstack/react-query";
+import { QueryProvider } from "@/components/shared/QueryProvider";
 import axios from "axios";
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
@@ -82,8 +83,10 @@ export default async function ReadmePage({
   });
 
   return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <ReadmeClient />
-    </HydrationBoundary>
+    <QueryProvider>
+      <HydrationBoundary state={dehydrate(queryClient)}>
+        <ReadmeClient />
+      </HydrationBoundary>
+    </QueryProvider>
   );
 }

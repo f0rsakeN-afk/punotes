@@ -1,6 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowUp } from "lucide-react";
+import { ArrowUpIcon } from "./ClientIcons";
 
 import { Container } from "./Container";
 
@@ -48,21 +47,33 @@ export default function Footer() {
   return (
     <footer className="relative">
       <Container className="border-y border-line bg-muted/25 py-12 xl:border-x xl:border-line lg:py-16">
-        {/* Quiet utility row: status on the left, return link on the right. */}
-        <div className="frame-line-bottom mb-10 flex flex-col items-start gap-2 pb-5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-          <p className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+        {/* Utility row: who runs this, and a clear way back up. */}
+        <div className="frame-line-bottom mb-10 flex flex-col gap-5 pb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+          <div className="flex items-start gap-3">
             <span
               aria-hidden="true"
-              className="size-1.5 shrink-0 rounded-full bg-primary"
+              className="mt-1.5 size-2 shrink-0 rounded-full bg-primary"
             />
-            Free and community-maintained · Purbanchal University
-          </p>
+            <div>
+              <p className="text-sm font-medium text-foreground">
+                Free and community-maintained
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Built for Purbanchal University students.
+              </p>
+            </div>
+          </div>
           <a
             href="#top"
-            className="inline-flex items-center gap-1.5 rounded-sm text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+            className="group inline-flex h-9 items-center gap-2.5 self-start rounded-lg border border-border bg-card pr-1.5 pl-3 text-xs font-medium text-foreground shadow-2xs transition-colors duration-200 outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40 sm:self-auto"
           >
             Back to top
-            <ArrowUp className="size-3.5" aria-hidden="true" />
+            <span className="grid size-6 place-items-center rounded-md bg-muted text-muted-foreground transition-colors duration-200 group-hover:bg-primary/10 group-hover:text-primary">
+              <ArrowUpIcon
+                className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </span>
           </a>
         </div>
 
@@ -74,7 +85,16 @@ export default function Footer() {
               href="/"
               className="mb-4 inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
-              <Image src="/logo.webp" width={28} height={28} alt="" className="size-7 object-contain" />
+              {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized 1 KB static logo avoids shipping the Next Image runtime */}
+              <img
+                src="/logo-64.webp"
+                width={64}
+                height={41}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="size-7 object-contain"
+              />
               <span className="font-heading text-base font-semibold tracking-tight">
                 PuNotes
               </span>

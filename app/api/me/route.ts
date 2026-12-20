@@ -1,34 +1,33 @@
 import { getStackUser, getCurrentUser } from "@/lib/auth";
-import { NextRequest, NextResponse } from "next/server";
-import { rateLimiters } from "@/lib/rateLimit";
+import { NextResponse } from "next/server";
 import { ERROR_MESSAGES } from "@/lib/sanitizeError";
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
-    const rateLimit = await rateLimiters.standard(req);
-    if (!rateLimit.success) {
-      return NextResponse.json(
-        { error: ERROR_MESSAGES.RATE_LIMITED },
-        { status: 429, headers: { "X-RateLimit-Remaining": String(rateLimit.remaining), "X-RateLimit-Reset": String(rateLimit.reset) } }
-      );
-    }
-
     const user = await getStackUser();
 
     if (!user) {
       return NextResponse.json(
         { message: "You are not authorized. Please signin to get access." },
-        { status: 401 },
+        { status: 401, headers: { "Cache-Control": "no-store" } },
       );
     }
 
     const data = await getCurrentUser();
 
     return NextResponse.json(
-      { data },
+      {
+        data,
+        user: {
+          displayName: user.displayName ?? null,
+          primaryEmail: user.primaryEmail ?? null,
+          profileImageUrl: user.profileImageUrl ?? null,
+          isAdmin: data?.role === "ADMIN",
+        },
+      },
       {
         status: 200,
-        headers: { "Cache-Control": "private, max-age=60, stale-while-revalidate=120" },
+        headers: { "Cache-Control": "no-store" },
       },
     );
   } catch (error) {

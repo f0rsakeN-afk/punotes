@@ -1,6 +1,8 @@
 import { Metadata } from "next";
 import BranchesPage from "./pdfs-client";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: "Notes & PDFs | PuNotes – Purbanchal University Study Materials",
   description:

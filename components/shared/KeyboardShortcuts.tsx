@@ -1,9 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { toast } from "react-hot-toast";
+
+function notifySuccess(
+  message: ReactElement | string,
+  options?: { duration?: number }
+) {
+  void import("react-hot-toast")
+    .then(({ toast }) => toast.success(message, options))
+    .catch(() => {});
+}
 
 export function KeyboardShortcuts() {
   const router = useRouter();
@@ -54,7 +62,7 @@ export function KeyboardShortcuts() {
         e.preventDefault();
         const newTheme = theme === "dark" ? "light" : "dark";
         setTheme(newTheme);
-        toast.success(`${newTheme.charAt(0).toUpperCase() + newTheme.slice(1)} mode`);
+        notifySuccess(`${newTheme.charAt(0).toUpperCase() + newTheme.slice(1)} mode`);
       }
 
       // 'f' - Go to favorites
@@ -86,7 +94,7 @@ export function KeyboardShortcuts() {
       // '?' - Show shortcuts help
       if (key === "?") {
         e.preventDefault();
-        toast.success(
+        notifySuccess(
           <div className="text-sm">
             <p className="font-medium mb-2">Keyboard Shortcuts</p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground">

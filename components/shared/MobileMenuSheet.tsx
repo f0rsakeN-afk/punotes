@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { LogIn, LogOut } from "lucide-react";
+import { LogInIcon, LogOutIcon } from "./ClientIcons";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -62,11 +61,14 @@ export function MobileMenuSheet({
         <div className="flex h-full flex-col">
           {/* Sheet header */}
           <div className="flex h-16 items-center gap-2.5 border-b border-line pr-12 pl-4">
-            <Image
-              src="/logo.webp"
-              width={24}
-              height={24}
+            {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized 1 KB static logo avoids shipping the Next Image runtime */}
+            <img
+              src="/logo-64.webp"
+              width={64}
+              height={41}
               alt=""
+              loading="lazy"
+              decoding="async"
               className="size-6 object-contain"
             />
             <span className="font-heading text-base font-semibold tracking-tight">
@@ -134,17 +136,17 @@ export function MobileMenuSheet({
                   }}
                   className="mt-3 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-destructive transition-colors outline-none hover:bg-destructive/10 focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
-                  <LogOut data-icon="inline-start" className="size-4" />
+                  <LogOutIcon data-icon="inline-start" className="size-4" />
                   Log out
                 </button>
               </>
             ) : (
               <Button className="w-full gap-2" asChild>
                 <Link
-                  href="/handler/signin"
+                  href="/handler/sign-in"
                   onClick={() => onOpenChange(false)}
                 >
-                  <LogIn data-icon="inline-start" className="size-4" />
+                  <LogInIcon data-icon="inline-start" className="size-4" />
                   Sign in
                 </Link>
               </Button>

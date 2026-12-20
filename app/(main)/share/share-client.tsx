@@ -18,7 +18,7 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { useUser } from "@stackframe/stack";
+import { useAuthUser } from "@/components/shared/AuthProvider";
 import { Link2, FileText, BookOpen, ScrollText, CheckCircle, Loader2, Users, FileUp, BookMarked, HelpCircle, Upload, AlertTriangle } from "lucide-react";
 import { toast } from "react-hot-toast";
 const FileDropZone = dynamic(
@@ -43,7 +43,7 @@ interface Stats {
 }
 
 export default function ShareClient({ branches }: ShareClientProps) {
-  const user = useUser();
+  const user = useAuthUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [stats, setStats] = useState<Stats | null>(null);
   const [uploadMethod, setUploadMethod] = useState<"link" | "upload">("link");
@@ -368,7 +368,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
                   <p className="text-center text-xs text-muted-foreground">
                     You&apos;re submitting as a guest.{" "}
                     <Link
-                      href="/handler/signin"
+                      href="/handler/sign-in"
                       className="rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
                     >
                       Sign in

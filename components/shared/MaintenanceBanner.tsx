@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangleIcon, XIcon } from "./ClientIcons";
 
 import { Container } from "./Container";
 
@@ -36,7 +36,7 @@ export function MaintenanceBanner() {
     <div className="relative bg-warning/10">
       <Container className="relative flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 border-b border-warning/25 py-2 pr-12 text-center text-xs xl:border-x xl:border-line sm:text-sm">
         <span className="inline-flex items-center gap-1.5 font-medium text-warning">
-          <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
+          <AlertTriangleIcon className="size-4 shrink-0" aria-hidden="true" />
           This site is no longer actively maintained.
         </span>
         <span className="text-muted-foreground">
@@ -55,7 +55,7 @@ export function MaintenanceBanner() {
           onClick={() => setBannerOpen(false)}
           className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
         >
-          <X className="size-4" />
+          <XIcon className="size-4" />
         </button>
       </Container>
     </div>

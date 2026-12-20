@@ -2,7 +2,9 @@ import prisma from "@/lib/prisma";
 import { syllabusSchema } from "@/schema/upload";
 import { getStackUser, getCurrentUser } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { cacheGet, cacheSet, cacheDelete, cacheDeletePattern } from "@/lib/cache";
+import { ABOUT_STATS_TAG } from "@/lib/stats";
 import { rateLimiters } from "@/lib/rateLimit";
 import { treeifyError } from "zod";
 import { validateCsrf } from "@/lib/csrf";
@@ -102,8 +104,11 @@ export async function POST(req: NextRequest) {
     // Invalidate cache
     await cacheDelete(CACHE_KEY);
 
-    // Invalidate about page stats cache
+    // Invalidate about page stats cache (Redis API + Next data/route cache)
     await cacheDelete("stats:about");
+    revalidateTag(ABOUT_STATS_TAG, { expire: 0 });
+    revalidatePath("/");
+    revalidatePath("/about");
 
     // Invalidate search caches
     await cacheDelete("search:all");

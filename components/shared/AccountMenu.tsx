@@ -1,0 +1,112 @@
+"use client";
+
+import Link from "next/link";
+import {
+  FileTextIcon,
+  LogOutIcon,
+  MessageSquareIcon,
+  ShieldIcon,
+  StarIcon,
+} from "./ClientIcons";
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import type { SessionUser } from "./AuthProvider";
+
+export function AccountMenu({
+  user,
+  onSignOut,
+}: {
+  user: SessionUser;
+  onSignOut: () => void;
+}) {
+  const initials = user.displayName
+    ? user.displayName.slice(0, 2).toUpperCase()
+    : user.primaryEmail?.slice(0, 2).toUpperCase() ?? "??";
+  const isAdmin = user.isAdmin;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          aria-label="Account menu"
+          className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+        >
+          <Avatar className="size-9 border border-border transition-opacity hover:opacity-80">
+            <AvatarImage
+              src={user.profileImageUrl ?? ""}
+              alt={user.displayName ?? user.primaryEmail ?? "User avatar"}
+            />
+            <AvatarFallback className="bg-muted text-xs font-semibold">
+              {initials}
+            </AvatarFallback>
+          </Avatar>
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel className="font-normal py-2">
+          <p className="text-sm font-semibold truncate">
+            {user.displayName ?? "Account"}
+          </p>
+          <p className="text-xs text-muted-foreground truncate mt-0.5">
+            {user.primaryEmail}
+          </p>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href="/favorites" className="cursor-pointer">
+            <StarIcon data-icon="inline-start" className="size-4" />
+            My Favorites
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/submissions" className="cursor-pointer">
+            <FileTextIcon data-icon="inline-start" className="size-4" />
+            My Submissions
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/feedback" className="cursor-pointer">
+            <MessageSquareIcon data-icon="inline-start" className="size-4" />
+            Feedback
+          </Link>
+        </DropdownMenuItem>
+        {isAdmin && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-xs text-muted-foreground">
+              Admin
+            </DropdownMenuLabel>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/public-links" className="cursor-pointer">
+                <ShieldIcon data-icon="inline-start" className="size-4" />
+                Review Links
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/audit-logs" className="cursor-pointer">
+                <ShieldIcon data-icon="inline-start" className="size-4" />
+                Audit Logs
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          className="text-destructive focus:text-destructive focus:bg-destructive/10 cursor-pointer"
+          onClick={onSignOut}
+        >
+          <LogOutIcon data-icon="inline-start" className="size-4" />
+          Log out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

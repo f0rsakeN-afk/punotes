@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { cacheGet, cacheSet } from "@/lib/cache";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { QueryProvider } from "@/components/shared/QueryProvider";
 import { SearchSyllabusClient as SyllabusClient } from "./syllabus-client";
 
 export const metadata: Metadata = {
@@ -82,7 +83,9 @@ export default async function SyllabusPage() {
         />
       </div>
 
-      <SyllabusClient initialData={syllabusData} />
+      <QueryProvider>
+        <SyllabusClient initialData={syllabusData} />
+      </QueryProvider>
     </>
   );
 }

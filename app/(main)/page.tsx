@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { HomeSections } from "@/components/home/HomeSections";
 
+// Refresh server-rendered stats/analytics every 5 minutes.
+export const revalidate = 300;
+
 export const metadata: Metadata = {
   title: "PuNotes | Purbanchal University Notes, Syllabus & PYQs",
   description:

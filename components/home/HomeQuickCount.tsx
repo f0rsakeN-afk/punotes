@@ -1,39 +1,24 @@
-"use client";
-
-import { useQuery } from "@tanstack/react-query";
-
-interface AboutStats {
-  userCount: number;
-  notesCount: number;
-  syllabusCount: number;
-  pyqCount: number;
-}
-
-async function fetchAboutStats(): Promise<AboutStats> {
-  const res = await fetch("/api/stats/about");
-  if (!res.ok) throw new Error("Failed to load stats");
-  return res.json();
-}
-
-export function useHomeStats() {
-  return useQuery({
-    queryKey: ["home-stats"],
-    queryFn: fetchAboutStats,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
-}
-
 export function HomeQuickCount({
-  field,
+  value,
   fallback,
   suffix,
+  className,
+  suffixClassName,
 }: {
-  field: "notesCount" | "syllabusCount" | "pyqCount";
+  value?: number;
   fallback: string;
-  suffix: string;
+  suffix?: string;
+  className?: string;
+  suffixClassName?: string;
 }) {
-  const { data } = useHomeStats();
-  const value = data?.[field];
-  return <>{value ? `${value}${suffix}` : fallback}</>;
+  if (typeof value !== "number") {
+    return <span className={className}>{fallback}</span>;
+  }
+
+  return (
+    <span className="inline-flex items-baseline gap-1.5">
+      <span className={className}>{value.toLocaleString("en-US")}</span>
+      {suffix ? <span className={suffixClassName}>{suffix}</span> : null}
+    </span>
+  );
 }

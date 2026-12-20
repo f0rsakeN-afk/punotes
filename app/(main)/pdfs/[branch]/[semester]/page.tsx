@@ -1,7 +1,10 @@
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { cacheGet, cacheSet, buildCacheKey } from "@/lib/cache";
+import { QueryProvider } from "@/components/shared/QueryProvider";
 import { SearchNotesClient as NotesClient } from "./notes-client";
+
+export const revalidate = 3600;
 
 const branches = [
   "Computer Engineering",
@@ -96,5 +99,9 @@ export default async function NotesPage({
   const data = await getNotes(branch, semester);
   const notesData = Array.isArray(data) ? data : [];
 
-  return <NotesClient initialData={notesData} />;
+  return (
+    <QueryProvider>
+      <NotesClient initialData={notesData} />
+    </QueryProvider>
+  );
 }

@@ -1,6 +1,8 @@
 import { Metadata } from "next";
 import BranchPage from "./branch-client";
 
+export const revalidate = 3600;
+
 const branches = [
   "Computer Engineering",
   "Civil Engineering",

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Eye, Download } from "lucide-react";
 import { DownloadButton } from "@/components/common/DownloadButton";
-import { useUser } from "@stackframe/stack";
+import { useAuthUser } from "@/components/shared/AuthProvider";
 
 const PDFViewerDialog = dynamic(
   () => import("@/components/common/PDFViewerDialog").then((m) => m.PDFViewerDialog),
@@ -33,7 +33,7 @@ interface NotesData {
 export function SearchNotesClient({ initialData }: { initialData: NotesData[] }) {
   const [query, setQuery] = useState("");
   const [authGateOpen, setAuthGateOpen] = useState(false);
-  const user = useUser();
+  const user = useAuthUser();
 
   const filtered = initialData.filter((n) =>
     `${n.name} ${n.subject}`.toLowerCase().includes(query.toLowerCase())

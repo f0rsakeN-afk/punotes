@@ -1,31 +1,11 @@
-"use client";
+import type { HomeAnalyticsData } from "@/lib/stats";
 
-import { useQuery } from "@tanstack/react-query";
-
-interface HomeAnalyticsData {
-  overview: {
-    totalVisits: number;
-    visits7Days: number;
-    uniqueVisitors7Days: number;
-  };
-  content: {
-    totalUsers: number;
-  };
-}
-
-export function HomeAnalyticsSection() {
-  const { data, isLoading } = useQuery({
-    queryKey: ["home-analytics"],
-    queryFn: async () => {
-      const res = await fetch("/api/analytics/stats");
-      if (!res.ok) throw new Error("Failed to load analytics");
-      return res.json() as Promise<HomeAnalyticsData>;
-    },
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
-
-  if (isLoading || !data) return null;
+export function HomeAnalyticsSection({
+  data,
+}: {
+  data: HomeAnalyticsData | null;
+}) {
+  if (!data) return null;
 
   const items = [
     { label: "Total Views", value: data.overview.totalVisits },
