@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { QueryProvider } from "@/components/shared/QueryProvider";
 import ShareClient from "./share-client";
 
 export const metadata: Metadata = {
@@ -37,5 +38,9 @@ const branches = [
 ];
 
 export default function SharePage() {
-  return <ShareClient branches={branches} />;
+  return (
+    <QueryProvider>
+      <ShareClient branches={branches} />
+    </QueryProvider>
+  );
 }

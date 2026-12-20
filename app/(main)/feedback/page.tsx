@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { QueryProvider } from "@/components/shared/QueryProvider";
 import FeedbackPage from "./feedback-client";
 
 export const metadata: Metadata = {
@@ -17,5 +18,9 @@ export const metadata: Metadata = {
 };
 
 export default function Feedback() {
-  return <FeedbackPage />;
+  return (
+    <QueryProvider>
+      <FeedbackPage />
+    </QueryProvider>
+  );
 }
