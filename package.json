@@ -2,6 +2,7 @@
   "name": "punotes",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "next dev --webpack",
     "build": "next build --webpack",
