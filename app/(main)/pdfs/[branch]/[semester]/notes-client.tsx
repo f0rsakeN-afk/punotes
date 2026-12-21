@@ -144,7 +144,7 @@ export function SearchNotesClient({
         />
 
         {subjects.length > 0 && (
-          <div className="scrollbar-hide -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1">
+          <div className="scrollbar-hide -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             <FilterChip active={!activeSubject} onClick={() => setActiveSubject(null)}>
               <Filter className="size-3" />
               All

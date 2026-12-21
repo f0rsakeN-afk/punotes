@@ -41,85 +41,96 @@ const legal = [
 ];
 
 const linkClass =
-  "rounded-sm text-sm text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40";
+  "inline-flex min-h-8 items-center rounded-sm text-sm text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40";
+
+const footerInner = "mx-auto w-full";
 
 export default function Footer() {
   return (
     <footer className="relative">
-      <Container className="border-y border-line bg-muted/25 py-12 xl:border-x xl:border-line lg:py-16">
-        {/* Utility row: who runs this, and a clear way back up. */}
-        <div className="frame-line-bottom mb-10 flex flex-col gap-4 pb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-          <div className="flex items-start gap-3">
-            <span
-              aria-hidden="true"
-              className="mt-1.5 size-2 shrink-0 rounded-full bg-primary"
-            />
-            <div>
-              <p className="text-sm font-medium text-foreground">
-                Free and community-maintained
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Built for Purbanchal University students.
-              </p>
-            </div>
-          </div>
-          <a
-            href="#top"
-            className="group inline-flex h-11 w-full items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground shadow-2xs transition-colors duration-200 outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-9 sm:w-auto sm:justify-center sm:gap-2.5 sm:pr-1.5"
+      <Container className="border-y border-line bg-muted/25 xl:border-x xl:border-line">
+        {/* Closing strip: who this is for, and a compact route back up. */}
+        <div className="frame-line-bottom">
+          <div
+            className={`${footerInner} flex items-center justify-between gap-3 py-5 sm:gap-6 sm:py-6`}
           >
-            Back to top
-            <span className="grid size-7 place-items-center rounded-md bg-muted text-muted-foreground transition-colors duration-200 group-hover:bg-primary/10 group-hover:text-primary sm:size-6">
-              <ArrowUpIcon
-                className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
+            <div className="flex min-w-0 items-start gap-2.5 sm:gap-3">
+              <span
                 aria-hidden="true"
-              />
-            </span>
-          </a>
+                className="grid size-5 shrink-0 place-items-center rounded-full bg-primary/10 ring-1 ring-primary/15 ring-inset"
+              >
+                <span className="size-1.5 rounded-full bg-primary" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-heading text-[13px] leading-5 font-semibold tracking-tight text-foreground sm:text-sm">
+                  Free and community-maintained
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                  Built for Purbanchal University students.
+                </p>
+              </div>
+            </div>
+            <a
+              href="#top"
+              aria-label="Back to top"
+              className="group inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card text-xs font-medium text-foreground shadow-2xs transition-[border-color,color,box-shadow] duration-200 outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-10 sm:w-auto sm:gap-2.5 sm:pr-1.5 sm:pl-4"
+            >
+              <span className="hidden sm:inline">Back to top</span>
+              <span className="grid size-7 place-items-center rounded-full bg-muted text-muted-foreground transition-colors duration-200 group-hover:bg-primary/10 group-hover:text-primary">
+                <ArrowUpIcon
+                  className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </span>
+            </a>
+          </div>
         </div>
 
         {/* Main grid */}
-        <div className="mb-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:grid-cols-12">
+        <div
+          className={`${footerInner} grid grid-cols-2 gap-x-6 gap-y-8 py-8 sm:grid-cols-3 sm:gap-x-8 sm:py-10 md:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] md:gap-x-6 md:gap-y-0 lg:gap-x-10 lg:py-12`}
+        >
           {/* Brand column */}
-          <div className="col-span-2 sm:col-span-3 md:col-span-4">
-            <Link
-              href="/"
-              className="mb-4 inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized 1 KB static logo avoids shipping the Next Image runtime */}
-              <img
-                src="/logo-64.webp"
-                width={64}
-                height={41}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="size-7 object-contain"
-              />
-              <span className="font-heading text-base font-semibold tracking-tight">
-                PuNotes
-              </span>
-            </Link>
-            <p className="mb-5 max-w-xs text-sm leading-relaxed text-muted-foreground">
-              Free academic resources for Purbanchal University students. Notes,
-              syllabus, and past questions, all in one place.
-            </p>
-            <a
-              href="https://github.com/f0rsakeN-afk/punotes"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="PuNotes on GitHub"
-              className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-2xs transition-colors outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
-            >
-              <GithubIcon className="size-4" />
-            </a>
+          <div className="col-span-2 sm:col-span-3 md:col-span-1">
+            <div className="flex flex-col items-start sm:flex-row sm:items-center sm:gap-5 md:flex-col md:items-start md:gap-0">
+              <Link
+                href="/"
+                className="mb-4 inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:mb-0 sm:shrink-0 md:mb-4"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized 1 KB static logo avoids shipping the Next Image runtime */}
+                <img
+                  src="/logo-64.webp"
+                  width={64}
+                  height={41}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="size-7 object-contain"
+                />
+                <span className="font-heading text-base font-semibold tracking-tight">
+                  PuNotes
+                </span>
+              </Link>
+              <p className="mb-5 max-w-sm text-sm leading-relaxed text-muted-foreground sm:mb-0 sm:min-w-0 sm:flex-1 md:mb-5 md:max-w-xs md:flex-none">
+                Free academic resources for Purbanchal University students.
+                Notes, syllabus, and past questions, all in one place.
+              </p>
+              <a
+                href="https://github.com/f0rsakeN-afk/punotes"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="PuNotes on GitHub"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-2xs transition-colors outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
+              >
+                <GithubIcon className="size-4" />
+              </a>
+            </div>
           </div>
 
           {/* Resources */}
-          <div className="md:col-span-3 md:col-start-6">
-            <h2 className="eyebrow mb-4 text-muted-foreground">
-              Resources
-            </h2>
-            <ul className="space-y-3">
+          <div>
+            <h2 className="eyebrow mb-3 text-muted-foreground">Resources</h2>
+            <ul className="space-y-0.5">
               {resources.map(({ title, href }) => (
                 <li key={title}>
                   <Link href={href} className={linkClass}>
@@ -131,11 +142,9 @@ export default function Footer() {
           </div>
 
           {/* Company */}
-          <div className="md:col-span-2">
-            <h2 className="eyebrow mb-4 text-muted-foreground">
-              Company
-            </h2>
-            <ul className="space-y-3">
+          <div>
+            <h2 className="eyebrow mb-3 text-muted-foreground">Company</h2>
+            <ul className="space-y-0.5">
               {company.map(({ title, href }) => (
                 <li key={title}>
                   <Link href={href} className={linkClass}>
@@ -147,11 +156,9 @@ export default function Footer() {
           </div>
 
           {/* Legal */}
-          <div className="col-span-2 sm:col-span-1 md:col-span-2">
-            <h2 className="eyebrow mb-4 text-muted-foreground">
-              Legal
-            </h2>
-            <ul className="flex flex-wrap gap-x-6 gap-y-3 sm:flex-col sm:gap-x-0">
+          <div className="col-span-2 sm:col-span-1">
+            <h2 className="eyebrow mb-3 text-muted-foreground">Legal</h2>
+            <ul className="flex flex-wrap gap-x-6 gap-y-0.5 sm:flex-col sm:gap-x-0">
               {legal.map(({ title, href }) => (
                 <li key={title}>
                   <Link href={href} className={linkClass}>
@@ -164,32 +171,36 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="frame-line-top flex flex-col items-start justify-between gap-3 pt-6 sm:flex-row sm:items-center">
-          <p className="text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} PuNotes. Built with care by PU
-            students.
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Made by{" "}
-            <a
-              href="https://nareshrajbanshi.com.np"
-              target="_blank"
-              rel="author noopener"
-              className="rounded-sm font-medium text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
-            >
-              Naresh Rajbanshi
-            </a>{" "}
-            &middot;{" "}
-            <a
-              href="https://github.com/f0rsakeN-afk"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-sm transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
-            >
-              GitHub
-            </a>{" "}
-            &middot; Open source
-          </p>
+        <div className="frame-line-top">
+          <div
+            className={`${footerInner} flex flex-col gap-2 py-5 text-xs text-muted-foreground sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6 sm:py-6`}
+          >
+            <p>
+              &copy; {new Date().getFullYear()} PuNotes. Built with care by PU
+              students.
+            </p>
+            <p>
+              Made by{" "}
+              <a
+                href="https://nareshrajbanshi.com.np"
+                target="_blank"
+                rel="author noopener"
+                className="rounded-sm font-medium text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
+              >
+                Naresh Rajbanshi
+              </a>{" "}
+              &middot;{" "}
+              <a
+                href="https://github.com/f0rsakeN-afk"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-sm transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+              >
+                GitHub
+              </a>{" "}
+              &middot; Open source
+            </p>
+          </div>
         </div>
       </Container>
     </footer>

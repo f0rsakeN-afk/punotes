@@ -57,6 +57,22 @@ export function TopHeader() {
   const mobileMenuRequested = React.useRef(false);
   const mountedRef = React.useRef(true);
   const [scrolled, setScrolled] = React.useState(false);
+  // The shortcut hint renders in the header even while search is closed, so
+  // label it for the visitor's keyboard instead of assuming a Mac.
+  const [shortcutLabel, setShortcutLabel] = React.useState("⌘K");
+  React.useEffect(() => {
+    const platform =
+      (
+        navigator as Navigator & {
+          userAgentData?: { platform?: string };
+        }
+      ).userAgentData?.platform ||
+      navigator.platform ||
+      "";
+    if (!/mac|iphone|ipad|ipod/i.test(platform)) {
+      setShortcutLabel("Ctrl K");
+    }
+  }, []);
   React.useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -171,12 +187,12 @@ export function TopHeader() {
                   className:
                     "text-muted-foreground md:border-border md:bg-card/70 md:shadow-2xs md:hover:border-foreground/15 md:hover:bg-card",
                 })}
-                title="Search (Cmd+K)"
+                title={`Search (${shortcutLabel})`}
               >
                 <SearchIcon className="size-4" />
                 <span className="hidden text-xs font-medium xl:inline">Search</span>
-                <kbd className="hidden h-5 items-center rounded border border-border bg-muted/70 px-1.5 font-mono text-[10px] leading-none text-muted-foreground xl:inline-flex">
-                  ⌘K
+                <kbd className="hidden h-5 min-w-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/70 px-1.5 font-sans text-[10px] leading-none font-medium tracking-tight whitespace-nowrap text-muted-foreground xl:inline-flex">
+                  {shortcutLabel}
                 </kbd>
               </button>
             </SearchDialog>

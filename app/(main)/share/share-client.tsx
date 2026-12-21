@@ -35,6 +35,14 @@ interface ShareClientProps {
   branches: string[];
 }
 
+const TYPE_OPTIONS = {
+  NOTES: { label: "Notes", icon: FileText },
+  SYLLABUS: { label: "Syllabus", icon: BookOpen },
+  PYQ: { label: "Past Questions", icon: ScrollText },
+} as const;
+
+type ResourceType = keyof typeof TYPE_OPTIONS;
+
 interface Stats {
   userCount: number;
   anonymousUsers: number | null;
@@ -53,7 +61,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
     url: "",
     branch: "",
     semester: "",
-    type: "NOTES" as "NOTES" | "SYLLABUS" | "PYQ",
+    type: "NOTES" as ResourceType,
     subject: "",
     title: "",
     description: "",
@@ -147,6 +155,9 @@ export default function ShareClient({ branches }: ShareClientProps) {
     }
   };
 
+  const selectedType = TYPE_OPTIONS[form.type];
+  const SelectedTypeIcon = selectedType.icon;
+
   return (
     <>
       <PageHeader
@@ -180,7 +191,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
         </div>
       )}
 
-      <div className="grid w-full min-w-0 gap-6 lg:grid-cols-5 lg:gap-8">
+      <div className="grid w-full min-w-0 gap-6 lg:grid-cols-5 lg:items-start lg:gap-8">
         {/* Form */}
         <div className="min-w-0 lg:col-span-3">
           <Card className="min-w-0 overflow-hidden py-0">
@@ -276,27 +287,25 @@ export default function ShareClient({ branches }: ShareClientProps) {
                     onValueChange={(v) => setForm({ ...form, type: v as typeof form.type })}
                   >
                     <SelectTrigger id="share-type" className="w-full">
-                      <SelectValue />
+                      <SelectValue>
+                        <span className="flex items-center gap-2">
+                          <SelectedTypeIcon className="size-4" />
+                          {selectedType.label}
+                        </span>
+                      </SelectValue>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="NOTES">
-                        <div className="flex items-center gap-2">
-                          <FileText className="size-4" />
-                          Notes
-                        </div>
-                      </SelectItem>
-                      <SelectItem value="SYLLABUS">
-                        <div className="flex items-center gap-2">
-                          <BookOpen className="size-4" />
-                          Syllabus
-                        </div>
-                      </SelectItem>
-                      <SelectItem value="PYQ">
-                        <div className="flex items-center gap-2">
-                          <ScrollText className="size-4" />
-                          Past Questions
-                        </div>
-                      </SelectItem>
+                      {(Object.keys(TYPE_OPTIONS) as ResourceType[]).map((key) => {
+                        const option = TYPE_OPTIONS[key];
+                        return (
+                          <SelectItem key={key} value={key}>
+                            <div className="flex items-center gap-2">
+                              <option.icon className="size-4" />
+                              {option.label}
+                            </div>
+                          </SelectItem>
+                        );
+                      })}
                     </SelectContent>
                   </Select>
                 </div>
@@ -408,7 +417,7 @@ export default function ShareClient({ branches }: ShareClientProps) {
 
         {/* Guidelines */}
         <div className="min-w-0 lg:col-span-2">
-          <Card className="h-full min-w-0 overflow-hidden">
+          <Card className="min-w-0 overflow-hidden">
             <CardHeader>
               <CardTitle>Guidelines</CardTitle>
             </CardHeader>
