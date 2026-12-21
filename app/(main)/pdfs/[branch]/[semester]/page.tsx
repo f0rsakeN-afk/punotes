@@ -18,7 +18,9 @@ const branches = [
 export function generateStaticParams() {
   return branches.flatMap((branch) =>
     Array.from({ length: 8 }, (_, i) => ({
-      branch: encodeURIComponent(branch),
+      // Next.js encodes path segments for us. Passing pre-encoded values here
+      // makes the prerendered params double-encoded, which breaks the DB lookup.
+      branch,
       semester: String(i + 1),
     }))
   );
@@ -45,11 +47,11 @@ export async function generateMetadata({
       `${decodedBranch} Subject Notes`,
       `PU Exam Preparation Materials`,
     ],
-    alternates: { canonical: `/pdfs/${branch}/${semester}` },
+    alternates: { canonical: `/pdfs/${encodeURIComponent(decodedBranch)}/${semester}` },
     openGraph: {
       title: `${decodedBranch} Semester ${semester} Notes | PuNotes`,
       description: `Access all notes for ${decodedBranch} Semester ${semester}, Purbanchal University.`,
-      url: `https://punotes.vercel.app/pdfs/${branch}/${semester}`,
+      url: `https://punotes.vercel.app/pdfs/${encodeURIComponent(decodedBranch)}/${semester}`,
       siteName: "PuNotes",
       locale: "en_US",
       type: "website",

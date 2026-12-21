@@ -13,7 +13,8 @@ const branches = [
 ];
 
 export function generateStaticParams() {
-  return branches.map((branch) => ({ branch: encodeURIComponent(branch) }));
+  // Return raw values; Next.js handles URL encoding for the route path.
+  return branches.map((branch) => ({ branch }));
 }
 
 export async function generateMetadata({
@@ -89,11 +90,11 @@ export async function generateMetadata({
       "Engineering Notes Nepal",
       ...(branchKeywords[decoded] || []),
     ],
-    alternates: { canonical: `/pdfs/${branch}` },
+    alternates: { canonical: `/pdfs/${encodeURIComponent(decoded)}` },
     openGraph: {
       title: `${formatted} Notes | PuNotes`,
       description: `Browse all semesters for ${formatted}, Purbanchal University notes and resources.`,
-      url: `https://punotes.vercel.app/pdfs/${branch}`,
+      url: `https://punotes.vercel.app/pdfs/${encodeURIComponent(decoded)}`,
       siteName: "PuNotes",
       locale: "en_US",
       type: "website",
