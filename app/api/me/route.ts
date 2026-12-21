@@ -1,4 +1,4 @@
-import { getStackUser, getCurrentUser } from "@/lib/auth";
+import { ensureUserExists, getStackUser } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { ERROR_MESSAGES } from "@/lib/sanitizeError";
 
@@ -13,7 +13,7 @@ export async function GET() {
       );
     }
 
-    const data = await getCurrentUser();
+    const data = await ensureUserExists();
 
     return NextResponse.json(
       {

@@ -220,7 +220,7 @@ export default async function AboutPage() {
                   href="/share"
                   className="group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline decoration-primary/30 decoration-1 underline-offset-4 transition-colors duration-200 outline-none hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
-                  Contribute
+                  Share Resources
                   <ArrowRightIcon
                     className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                     aria-hidden="true"

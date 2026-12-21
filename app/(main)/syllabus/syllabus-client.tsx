@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { FileSearch, FileText } from "lucide-react";
+import { FileSearch, BookOpen } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { getDownloadUrl } from "@/utils/googleDrive";
@@ -19,6 +19,7 @@ import {
 } from "@/components/shared/ResourceButtons";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { formatFileSize, formatResourceDate } from "@/lib/resourceMeta";
 
 const PDFViewerDialog = dynamic(
   () => import("@/components/common/PDFViewerDialog").then((m) => m.PDFViewerDialog),
@@ -44,7 +45,7 @@ export function SearchSyllabusClient({
   const [query, setQuery] = useState("");
 
   const filtered = initialData.filter((el) =>
-    `${toOrdinalWord(Number(el.semester))} ${el.branch} ${el.fileSize}`
+    `${toOrdinalWord(Number(el.semester))} ${el.semester} ${el.branch} ${formatFileSize(el.fileSize)}`
       .toLowerCase()
       .includes(query.toLowerCase())
   );
@@ -81,16 +82,21 @@ export function SearchSyllabusClient({
           {filtered.map((el) => (
             <ResourceCard
               key={el.id}
-              icon={FileText}
-              title={`${toOrdinalWord(Number(el.semester))} Semester`}
+              icon={BookOpen}
+              title={`Semester ${el.semester}`}
               subtitle={el.branch}
-              meta={el.fileSize}
+              meta={
+                <>
+                  {formatFileSize(el.fileSize)} &middot;{" "}
+                  {formatResourceDate(el.createdAt)}
+                </>
+              }
               topRight={<FavoriteButton itemId={el.id} type="SYLLABUS" />}
               actions={
                 <>
                   <PDFViewerDialog
                     url={el.url}
-                    title={`${toOrdinalWord(Number(el.semester))} Semester · ${el.branch}`}
+                    title={`Semester ${el.semester} · ${el.branch}`}
                   />
                   <Button variant="outline" size="sm" asChild>
                     <a
@@ -105,7 +111,7 @@ export function SearchSyllabusClient({
                   <CopyLinkButton url={el.url} />
                   <ShareButton
                     url={el.url}
-                    title={`${toOrdinalWord(Number(el.semester))} Semester ${el.branch}`}
+                    title={`Semester ${el.semester} · ${el.branch}`}
                   />
                 </>
               }

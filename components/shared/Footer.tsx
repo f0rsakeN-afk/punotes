@@ -25,7 +25,7 @@ const resources = [
   { title: "Browse Notes", href: "/pdfs" },
   { title: "Syllabus", href: "/syllabus" },
   { title: "Past Questions", href: "/pyqs" },
-  { title: "Contribute", href: "/contribute" },
+  { title: "Share Resources", href: "/share" },
 ];
 
 const company = [
@@ -48,7 +48,7 @@ export default function Footer() {
     <footer className="relative">
       <Container className="border-y border-line bg-muted/25 py-12 xl:border-x xl:border-line lg:py-16">
         {/* Utility row: who runs this, and a clear way back up. */}
-        <div className="frame-line-bottom mb-10 flex flex-col gap-5 pb-6 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+        <div className="frame-line-bottom mb-10 flex flex-col gap-4 pb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <div className="flex items-start gap-3">
             <span
               aria-hidden="true"
@@ -65,10 +65,10 @@ export default function Footer() {
           </div>
           <a
             href="#top"
-            className="group inline-flex h-9 items-center gap-2.5 self-start rounded-lg border border-border bg-card pr-1.5 pl-3 text-xs font-medium text-foreground shadow-2xs transition-colors duration-200 outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40 sm:self-auto"
+            className="group inline-flex h-11 w-full items-center justify-between gap-3 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground shadow-2xs transition-colors duration-200 outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-9 sm:w-auto sm:justify-center sm:gap-2.5 sm:pr-1.5"
           >
             Back to top
-            <span className="grid size-6 place-items-center rounded-md bg-muted text-muted-foreground transition-colors duration-200 group-hover:bg-primary/10 group-hover:text-primary">
+            <span className="grid size-7 place-items-center rounded-md bg-muted text-muted-foreground transition-colors duration-200 group-hover:bg-primary/10 group-hover:text-primary sm:size-6">
               <ArrowUpIcon
                 className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5"
                 aria-hidden="true"
@@ -78,9 +78,9 @@ export default function Footer() {
         </div>
 
         {/* Main grid */}
-        <div className="mb-12 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-12">
+        <div className="mb-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 md:grid-cols-12">
           {/* Brand column */}
-          <div className="col-span-2 md:col-span-5">
+          <div className="col-span-2 sm:col-span-3 md:col-span-4">
             <Link
               href="/"
               className="mb-4 inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
@@ -115,7 +115,7 @@ export default function Footer() {
           </div>
 
           {/* Resources */}
-          <div className="md:col-span-3 md:col-start-7">
+          <div className="md:col-span-3 md:col-start-6">
             <h2 className="eyebrow mb-4 text-muted-foreground">
               Resources
             </h2>
@@ -147,11 +147,11 @@ export default function Footer() {
           </div>
 
           {/* Legal */}
-          <div className="md:col-span-1">
+          <div className="col-span-2 sm:col-span-1 md:col-span-2">
             <h2 className="eyebrow mb-4 text-muted-foreground">
               Legal
             </h2>
-            <ul className="space-y-3">
+            <ul className="flex flex-wrap gap-x-6 gap-y-3 sm:flex-col sm:gap-x-0">
               {legal.map(({ title, href }) => (
                 <li key={title}>
                   <Link href={href} className={linkClass}>

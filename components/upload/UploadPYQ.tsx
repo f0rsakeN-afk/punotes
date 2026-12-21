@@ -28,14 +28,14 @@ import FileDropZone from "./FileDropZone";
 import { toast } from "react-hot-toast";
 
 const semesterData = [
-  { name: "1st semester", value: 1 },
-  { name: "2nd semester", value: 2 },
-  { name: "3rd semester", value: 3 },
-  { name: "4th semester", value: 4 },
-  { name: "5th semester", value: 5 },
-  { name: "6th semester", value: 6 },
-  { name: "7th semester", value: 7 },
-  { name: "8th semester", value: 8 },
+  { name: "Semester 1", value: 1 },
+  { name: "Semester 2", value: 2 },
+  { name: "Semester 3", value: 3 },
+  { name: "Semester 4", value: 4 },
+  { name: "Semester 5", value: 5 },
+  { name: "Semester 6", value: 6 },
+  { name: "Semester 7", value: 7 },
+  { name: "Semester 8", value: 8 },
 ];
 
 export default function UploadPYQ() {
@@ -66,7 +66,7 @@ export default function UploadPYQ() {
   return (
     <div>
       <DialogHeader>
-        <DialogTitle>Upload PYQs</DialogTitle>
+        <DialogTitle>Upload Past Questions</DialogTitle>
         <DialogDescription>
           Provide required details carefully.
         </DialogDescription>
@@ -150,11 +150,11 @@ export default function UploadPYQ() {
             name="fileSize"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>File Size (e.g., 2MB)</FormLabel>
+                <FormLabel>File Size</FormLabel>
                 <FormControl>
                   <Input
                     type="text"
-                    placeholder="Enter file size"
+                    placeholder="e.g., 24 MB"
                     {...field}
                   />
                 </FormControl>
@@ -212,7 +212,7 @@ export default function UploadPYQ() {
               </>
             ) : (
               <>
-                Upload PYQs
+                Upload Past Questions
                 <CheckCircle2 className="size-4" />
               </>
             )}

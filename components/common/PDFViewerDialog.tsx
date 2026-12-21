@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -71,6 +72,9 @@ export function PDFViewerDialog({ url, title, buttonClassName }: PDFViewerDialog
         >
           <DialogHeader className="shrink-0 flex-row items-center justify-between border-b border-line px-5 py-3">
             <DialogTitle className="truncate text-sm font-semibold">{title}</DialogTitle>
+            <DialogDescription className="sr-only">
+              PDF preview for {title}
+            </DialogDescription>
             <a
               href={url}
               target="_blank"

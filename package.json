@@ -8,6 +8,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
+    "sync:users": "bun scripts/sync-stack-users.ts",
     "postinstall": "node scripts/fix-stack-keys.mjs && prisma generate"
   },
   "dependencies": {

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { FileSearch, FileText } from "lucide-react";
+import { FileSearch, ScrollText } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ import {
 } from "@/components/shared/ResourceButtons";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { formatFileSize, formatResourceDate } from "@/lib/resourceMeta";
 
 const PDFViewerDialog = dynamic(
   () => import("@/components/common/PDFViewerDialog").then((m) => m.PDFViewerDialog),
@@ -46,7 +47,7 @@ export function SearchPYQClient({
   const [query, setQuery] = useState("");
 
   const filtered = initialData.filter((el) =>
-    `${toOrdinalWord(Number(el.semester))} ${el.branch} ${el.fileSize} ${el.year}`
+    `${toOrdinalWord(Number(el.semester))} ${el.semester} ${el.branch} ${formatFileSize(el.fileSize)} ${el.year}`
       .toLowerCase()
       .includes(query.toLowerCase())
   );
@@ -83,10 +84,15 @@ export function SearchPYQClient({
           {filtered.map((el) => (
             <ResourceCard
               key={el.id}
-              icon={FileText}
+              icon={ScrollText}
               title={`Semester ${el.semester}`}
               subtitle={el.branch}
-              meta={el.fileSize}
+              meta={
+                <>
+                  {formatFileSize(el.fileSize)} &middot;{" "}
+                  {formatResourceDate(el.createdAt)}
+                </>
+              }
               topRight={
                 <>
                   <FavoriteButton itemId={el.id} type="PYQ" />

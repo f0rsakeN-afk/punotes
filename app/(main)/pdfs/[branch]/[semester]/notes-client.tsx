@@ -21,6 +21,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { FilterChip } from "@/components/shared/FilterChip";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { formatFileSize, formatResourceDate } from "@/lib/resourceMeta";
 import {
   ResourceCard,
   ResourceGrid,
@@ -107,7 +108,7 @@ export function SearchNotesClient({
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link href="/pdfs">PDFs</Link>
+              <Link href="/pdfs">Notes</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
@@ -209,13 +210,11 @@ export function SearchNotesClient({
               subtitle={note.subject}
               meta={
                 <>
-                  {note.fileSize} MB &middot;{" "}
-                  {new Date(note.createdAt).toLocaleDateString()}
+                  {formatFileSize(note.fileSize)} &middot;{" "}
+                  {formatResourceDate(note.createdAt)}
                 </>
               }
-              topRight={
-                <FavoriteButton itemId={note.id} type="NOTES" requireAuth />
-              }
+              topRight={<FavoriteButton itemId={note.id} type="NOTES" />}
               actions={
                 <div
                   className="flex flex-wrap items-center gap-1.5"

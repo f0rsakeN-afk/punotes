@@ -1,11 +1,37 @@
 services:
-  nextjs:
-    build: .
-    container_name: nextjs_app
-    ports:
-      - "3000:3000"
-    environment:
-      - NODE_ENV=production
+  migrate:
+    build:
+      context: .
+      target: migrate
+    image: punotes-migrate:local
     env_file:
       - .env
+    environment:
+      NODE_ENV: production
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runner
+      secrets:
+        - env
+    image: punotes:local
+    init: true
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     restart: unless-stopped
+    stop_grace_period: 30s
+
+secrets:
+  env:
+    file: .env

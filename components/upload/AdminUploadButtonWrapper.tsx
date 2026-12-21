@@ -35,7 +35,7 @@ export default function AdminUploadButtonWrapper({ isAdmin }: { isAdmin: boolean
                     <UploadReadme />
                 </DialogContent>
             ) : (
-                <DialogContent className="sr-only" aria-describedby={undefined}>
+                <DialogContent className="sr-only">
                     <DialogTitle className="sr-only">Admin required</DialogTitle>
                     <DialogDescription className="sr-only">Admin privilege required</DialogDescription>
                     <p className="sr-only">Admin only</p>

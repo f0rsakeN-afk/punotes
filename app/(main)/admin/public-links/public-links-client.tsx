@@ -9,6 +9,8 @@ import { CheckCircle, XCircle, ExternalLink, Clock, FileText, BookOpen, ScrollTe
 import { toast } from "react-hot-toast";
 import axios from "axios";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { RESOURCE_TYPE_LABEL } from "@/lib/resourceMeta";
 
 interface PublicLink {
   id: string;
@@ -87,11 +89,11 @@ export default function PublicLinksClient({
 
         <TabsContent value="pending">
           {pending.length === 0 ? (
-            <Card className="py-0">
-              <CardContent className="py-12 text-center">
-                <p className="text-sm text-muted-foreground">No pending submissions</p>
-              </CardContent>
-            </Card>
+            <EmptyState
+              icon={<Clock className="size-6" />}
+              title="No pending submissions"
+              description="New public link submissions will appear here for review."
+            />
           ) : (
             <div className="space-y-4">
               {pending.map((link) => (
@@ -108,7 +110,7 @@ export default function PublicLinksClient({
                             {link.title}
                           </h3>
                           <Badge variant="outline" className="shrink-0">
-                            {link.type}
+                            {RESOURCE_TYPE_LABEL[link.type]}
                           </Badge>
                         </div>
                         <p className="mb-2 text-sm text-muted-foreground">
@@ -166,11 +168,11 @@ export default function PublicLinksClient({
 
         <TabsContent value="reviewed">
           {reviewed.length === 0 ? (
-            <Card className="py-0">
-              <CardContent className="py-12 text-center">
-                <p className="text-sm text-muted-foreground">No reviewed links yet</p>
-              </CardContent>
-            </Card>
+            <EmptyState
+              icon={<CheckCircle className="size-6" />}
+              title="No reviewed links yet"
+              description="Approved and rejected submissions will appear here."
+            />
           ) : (
             <div className="space-y-4">
               {reviewed.map((link) => (
@@ -190,7 +192,7 @@ export default function PublicLinksClient({
                             variant={link.status === "APPROVED" ? "success" : "destructive"}
                             className="shrink-0"
                           >
-                            {link.status}
+                            {link.status === "APPROVED" ? "Approved" : "Rejected"}
                           </Badge>
                         </div>
                         <p className="mb-2 text-sm text-muted-foreground">

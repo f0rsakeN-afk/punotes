@@ -9,6 +9,7 @@ import {
   Clock,
   Eye,
   FileText,
+  Ghost,
   ScrollText,
   TrendingDown,
   TrendingUp,
@@ -100,8 +101,8 @@ export default function AnalyticsClient() {
       <div className="space-y-8">
         <PageHeader title="Analytics" description="Track site performance and engagement" />
 
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {Array.from({ length: 5 }).map((_, i) => (
             <Card key={i} className="py-0">
               <CardContent className="p-4 sm:p-5">
                 <div className="flex items-center gap-3">
@@ -161,7 +162,7 @@ export default function AnalyticsClient() {
       <PageHeader title="Analytics" description="Track site performance and engagement" />
 
       {/* Overview Stats */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         <StatCard
           title="Total Views"
           value={data.overview.totalVisits.toLocaleString()}
@@ -180,9 +181,18 @@ export default function AnalyticsClient() {
           icon={Users}
         />
         <StatCard
-          title="Total Users"
+          title="Registered Users"
           value={data.content.totalUsers.toLocaleString()}
           icon={Users}
+        />
+        <StatCard
+          title="Anonymous Users"
+          value={
+            data.content.anonymousUsers != null
+              ? data.content.anonymousUsers.toLocaleString()
+              : "—"
+          }
+          icon={Ghost}
         />
       </div>
 

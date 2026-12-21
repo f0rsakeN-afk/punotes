@@ -19,15 +19,11 @@ export default function GlobalError({
       : "An unexpected error occurred. Please try again.";
 
   return (
-    <html lang="en">
-      <body className="antialiased">
-        <ErrorState
-          message={message || "An unexpected error occurred. Please try again."}
-          digest={error.digest}
-          onRetry={reset}
-          onHome={() => router.push("/")}
-        />
-      </body>
-    </html>
+    <ErrorState
+      message={message || "An unexpected error occurred. Please try again."}
+      digest={error.digest}
+      onRetry={reset}
+      onHome={() => router.push("/")}
+    />
   );
 }

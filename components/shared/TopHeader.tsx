@@ -35,11 +35,10 @@ function loadMobileMenu() {
 }
 
 const navItems = [
-  { name: "PDFs", route: "/pdfs" },
+  { name: "Notes", route: "/pdfs" },
   { name: "Syllabus", route: "/syllabus" },
   { name: "Past Questions", route: "/pyqs" },
-  { name: "Share Drive", route: "/share" },
-  { name: "Contribute", route: "/contribute" },
+  { name: "Share", route: "/share" },
   { name: "About", route: "/about" },
 ];
 

@@ -23,15 +23,15 @@ export default async function Page() {
 
   const userData = await getCurrentUser();
 
-  if (!userData) {
-    redirect("/");
+  if (!userData || userData.role !== "ADMIN") {
+    redirect("/share");
   }
 
   return (
     <QueryProvider>
       <PageHeader
-        eyebrow="Contribute"
-        title="Share Study Materials"
+        eyebrow="Admin"
+        title="Upload Resources"
         description="Upload verified academic resources to the PuNotes library."
         className="mb-8"
       />

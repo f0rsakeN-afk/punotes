@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { cacheGet, cacheSet } from "@/lib/cache";
+import { getStackAnonymousUserCount } from "@/lib/stackStats";
 import { startOfDay, subDays, format } from "date-fns";
 
 const ANALYTICS_CACHE_KEY = "analytics:stats";
@@ -10,7 +11,7 @@ export async function GET() {
   try {
     // Try cache first
     const cached = await cacheGet<AnalyticsStats>(ANALYTICS_CACHE_KEY);
-    if (cached) {
+    if (cached && "anonymousUsers" in cached.content) {
       return NextResponse.json(cached, {
         status: 200,
         headers: {
@@ -34,6 +35,7 @@ export async function GET() {
       topPages,
       dailyVisits,
       totalUsers,
+      anonymousUsers,
       totalNotes,
       totalSyllabus,
       totalPYQ,
@@ -74,6 +76,9 @@ export async function GET() {
 
       // Total active users
       prisma.user.count({ where: { status: "ACTIVE" } }),
+
+      // Anonymous Stack Auth guest sessions (not stored in Postgres)
+      getStackAnonymousUserCount(),
 
       // Total content counts
       prisma.notes.count(),
@@ -116,6 +121,7 @@ export async function GET() {
       })),
       content: {
         totalUsers,
+        anonymousUsers,
         totalNotes,
         totalSyllabus,
         totalPYQ,
@@ -156,6 +162,7 @@ interface AnalyticsStats {
   dailyVisits: Array<{ date: string; views: number }>;
   content: {
     totalUsers: number;
+    anonymousUsers: number | null;
     totalNotes: number;
     totalSyllabus: number;
     totalPYQ: number;

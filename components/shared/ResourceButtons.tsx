@@ -23,11 +23,9 @@ type ResourceType = "NOTES" | "SYLLABUS" | "PYQ";
 export function FavoriteButton({
   itemId,
   type,
-  requireAuth = false,
 }: {
   itemId: string;
   type: ResourceType;
-  requireAuth?: boolean;
 }) {
   const user = useAuthUser();
   const { toggleFavorite, isFavorited } = useFavorites();
@@ -38,7 +36,7 @@ export function FavoriteButton({
     e.preventDefault();
     e.stopPropagation();
 
-    if (requireAuth && !user) {
+    if (!user) {
       toast.error("Sign in to save favorites");
       return;
     }

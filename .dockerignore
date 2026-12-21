@@ -1,42 +1,52 @@
-# Dependencies
-node_modules
-npm-debug.log
-yarn-debug.log
-yarn-error.log
+# syntax=docker/dockerfile:1.7
 
-# Next.js build output
+# Ignore local dependencies and build artifacts
+node_modules
 .next
 out
+coverage
+dist
+tmp
+*.tsbuildinfo
+next-env.d.ts
+lint_errors.txt
 
-# Local env files (but keep .env.production if needed)
-.env.local
-.env.development
-.env.test
+# Never send env files or secrets into the build context
+.env
 .env.*
-!.env.production
+*.pem
+*.key
+
+# Generated Prisma client (recreated during the build)
+app/generated
+
+# VCS / editor / agent metadata
+.git
+.gitignore
+.github
+.vscode
+.cursor
+.agents
+.claude
+.DS_Store
+*.swp
+*.swo
+*.tmp
+*.temp
+skills-lock.json
+.mcp.json
+CLAUDE.md
+AGENTS.md
+
+# Docker files themselves
+Dockerfile
+docker-compose.yml
+docker-compose.*.yml
 
 # Logs
 logs
 *.log
 *.log.*
 
-# OS / Editor files
-.DS_Store
-*.swp
-*.swo
-*.tmp
-*.temp
-
-# Git
-.git
-.gitignore
-
-# Docker
-Dockerfile
-docker-compose.yml
-docker-compose.*.yml
-
-# Misc
-coverage
-dist
-tmp
+# Prisma migration backups
+prisma/migrations_backup

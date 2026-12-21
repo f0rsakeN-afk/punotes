@@ -2,8 +2,10 @@
 
 import { useCallback, useMemo } from "react";
 import { useQuery, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuthUser } from "@/components/shared/AuthProvider";
+import type { ResourceType } from "@/lib/resourceMeta";
 
-type FavoriteType = "NOTES" | "SYLLABUS" | "PYQ";
+type FavoriteType = ResourceType;
 
 interface Favorite {
   id: string;
@@ -27,7 +29,13 @@ export const favoritesQueryOptions = queryOptions({
 
 export function useFavorites() {
   const queryClient = useQueryClient();
-  const { data: favorites = [], refetch } = useQuery(favoritesQueryOptions);
+  const user = useAuthUser();
+  const { data: fetchedFavorites = [], refetch } = useQuery({
+    ...favoritesQueryOptions,
+    enabled: !!user,
+  });
+  // Never leak a previous session's cached favorites into the signed-out UI.
+  const favorites = user ? fetchedFavorites : [];
 
   // O(1) lookup set for per-card checks - avoids O(N*M) every render
   const favoritesSet = useMemo(

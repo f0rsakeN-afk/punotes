@@ -19,7 +19,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { useAuthUser } from "@/components/shared/AuthProvider";
-import { Link2, FileText, BookOpen, ScrollText, CheckCircle, Loader2, Users, FileUp, BookMarked, HelpCircle, Upload, AlertTriangle } from "lucide-react";
+import { Link2, FileText, BookOpen, ScrollText, CheckCircle, Loader2, Users, Upload, AlertTriangle } from "lucide-react";
 import { toast } from "react-hot-toast";
 const FileDropZone = dynamic(
   () => import("@/components/upload/FileDropZone"),
@@ -37,6 +37,7 @@ interface ShareClientProps {
 
 interface Stats {
   userCount: number;
+  anonymousUsers: number | null;
   notesCount: number;
   syllabusCount: number;
   pyqCount: number;
@@ -79,6 +80,11 @@ export default function ShareClient({ branches }: ShareClientProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (uploadMethod === "upload" && !user) {
+      toast.error("Sign in to upload files directly");
+      return;
+    }
 
     const newErrors: Record<string, string> = {};
     if (!form.url) newErrors.url = uploadMethod === "link" ? "Google Drive link is required" : "File is required";
@@ -154,10 +160,10 @@ export default function ShareClient({ branches }: ShareClientProps) {
       {stats && (
         <div className="frame-line-bottom mb-8 grid grid-cols-2 gap-x-6 gap-y-6 pb-8 md:grid-cols-4">
           {[
-            { icon: Users, label: "Contributors", value: `${stats.userCount}+` },
-            { icon: FileUp, label: "Notes Shared", value: stats.notesCount },
-            { icon: BookMarked, label: "Syllabus Files", value: stats.syllabusCount },
-            { icon: HelpCircle, label: "PYQs Shared", value: stats.pyqCount },
+            { icon: Users, label: "Registered Users", value: stats.userCount.toLocaleString() },
+            { icon: FileText, label: "Notes", value: stats.notesCount },
+            { icon: BookOpen, label: "Syllabus", value: stats.syllabusCount },
+            { icon: ScrollText, label: "Past Questions", value: stats.pyqCount },
           ].map((stat) => (
             <div key={stat.label} className="flex items-center gap-3">
               <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-card text-primary shadow-xs">
@@ -213,16 +219,35 @@ export default function ShareClient({ branches }: ShareClientProps) {
                   </TabsContent>
 
                   <TabsContent value="upload" className="mt-4 space-y-2">
-                    <Label>
-                      File <span className="text-destructive">*</span>
-                    </Label>
-                    <FileDropZone
-                      onUploadComplete={(url) => { setForm({ ...form, url }); if (errors.url) setErrors((p) => ({ ...p, url: "" })); }}
-                    />
-                    {errors.url && <p className="text-sm text-destructive" role="alert">{errors.url}</p>}
-                    <p className="text-xs text-muted-foreground">
-                      Max file size: 25MB. Accepted formats: PDF, DOCX
-                    </p>
+                    {!user ? (
+                      <div className="rounded-xl border border-dashed border-border bg-muted/30 p-6 text-center">
+                        <div className="mx-auto mb-3 grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
+                          <Upload className="size-4" aria-hidden="true" />
+                        </div>
+                        <p className="text-sm font-medium text-foreground">
+                          Sign in to upload files directly
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Guests can still share resources with a Google Drive link.
+                        </p>
+                        <Button asChild size="sm" variant="outline" className="mt-4">
+                          <Link href="/handler/sign-in">Sign in to upload</Link>
+                        </Button>
+                      </div>
+                    ) : (
+                      <>
+                        <Label>
+                          File <span className="text-destructive">*</span>
+                        </Label>
+                        <FileDropZone
+                          onUploadComplete={(url) => { setForm({ ...form, url }); if (errors.url) setErrors((p) => ({ ...p, url: "" })); }}
+                        />
+                        {errors.url && <p className="text-sm text-destructive" role="alert">{errors.url}</p>}
+                        <p className="text-xs text-muted-foreground">
+                          Max file size: 25MB. Accepted formats: PDF, DOCX
+                        </p>
+                      </>
+                    )}
                   </TabsContent>
                 </Tabs>
 

@@ -16,7 +16,7 @@ export function AuthGateDialog({ open, onOpenChange }: AuthGateDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-sm" aria-describedby={undefined}>
+      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-sm">
         <DialogTitle className="sr-only">Sign in required</DialogTitle>
         <DialogDescription className="sr-only">You need to sign in to view and download notes</DialogDescription>
         {/* Header */}

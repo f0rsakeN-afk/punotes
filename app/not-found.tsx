@@ -23,10 +23,10 @@ export default function NotFound() {
           temporarily unavailable.
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-2 sm:flex-row">
-          <Button asChild className="h-10 w-full sm:w-auto">
+          <Button asChild size="lg" className="w-full sm:w-auto">
             <Link href="/">Go back home</Link>
           </Button>
-          <Button variant="outline" asChild className="h-10 w-full gap-2 sm:w-auto">
+          <Button variant="outline" size="lg" asChild className="w-full gap-2 sm:w-auto">
             <Link href="/pdfs">
               <BookOpenIcon className="size-4" />
               Browse notes

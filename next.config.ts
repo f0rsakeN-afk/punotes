@@ -35,6 +35,7 @@ const withPWA = withPWAInit({
 });
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   productionBrowserSourceMaps: false,
 
   // Security headers for all pages + long-lived caching for static assets

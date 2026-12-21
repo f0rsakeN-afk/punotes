@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { BookOpen, FileText, HelpCircle } from "lucide-react";
+import { BookOpen, FileText, ScrollText } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
   Dialog,
@@ -37,7 +37,7 @@ const config: Record<
 > = {
   syllabus: { label: "Upload Syllabus", icon: BookOpen },
   notes: { label: "Upload Notes", icon: FileText },
-  pyq: { label: "Upload Past Questions", icon: HelpCircle },
+  pyq: { label: "Upload Past Questions", icon: ScrollText },
 };
 
 function UploadForm({ kind }: { kind: UploadKind }) {
@@ -54,7 +54,8 @@ export function UploadDialog({ kind }: { kind: UploadKind }) {
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          className="h-10 w-full justify-start gap-3 px-4"
+          size="lg"
+          className="w-full justify-start gap-3"
         >
           <Icon className="size-4 text-primary" />
           <span className="font-medium">{label}</span>

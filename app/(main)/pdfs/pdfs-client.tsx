@@ -72,7 +72,7 @@ export default function BranchesPage() {
     <>
       <PageHeader
         title="Explore Branches"
-        description="Choose your department to access notes, syllabus, and past papers."
+        description="Choose your department to access notes, syllabus, and past questions."
         className="mb-8"
       />
 

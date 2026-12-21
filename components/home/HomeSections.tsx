@@ -3,7 +3,7 @@ import {
   ArrowUpRightIcon,
   BookMarkedIcon,
   BookOpenIcon,
-  HelpCircleIcon,
+  ScrollTextIcon,
   StarIcon,
   UploadIcon,
   UsersIcon,
@@ -105,7 +105,7 @@ function QuickAccessSection({ stats }: { stats: AboutStatsData | null }) {
       ),
     },
     {
-      icon: HelpCircleIcon,
+      icon: ScrollTextIcon,
       label: "Past Questions",
       href: "/pyqs",
       caption: "Previous year papers and their solutions.",
@@ -170,8 +170,9 @@ function ContributeSection() {
               Have notes to share?
             </h2>
             <p className="mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
-              Upload notes, syllabus, or past papers from your own Drive. Once
-              reviewed, they help every PU student studying for the same exam.
+              Share notes, syllabus, or past questions from your Drive or
+              upload directly. Once reviewed, they help every PU student
+              studying for the same exam.
             </p>
           </div>
           <Link

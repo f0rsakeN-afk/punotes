@@ -1,7 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Star, FileText, BookOpen, HelpCircle, Plus, FolderOpen, Folder, Trash2, Check, GripVertical } from "lucide-react";
+import { Star, FileText, BookOpen, ScrollText, Plus, FolderOpen, Folder, Trash2, Check, GripVertical } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import {
+  RESOURCE_TYPE_HREF,
+  RESOURCE_TYPE_LABEL,
+  type ResourceType,
+} from "@/lib/resourceMeta";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -49,6 +55,12 @@ interface Collection {
   createdAt: string;
 }
 
+const typeIcons: Record<ResourceType, LucideIcon> = {
+  NOTES: FileText,
+  SYLLABUS: BookOpen,
+  PYQ: ScrollText,
+};
+
 function DraggableFavorite({
   favorite,
   onRemove,
@@ -67,31 +79,7 @@ function DraggableFavorite({
     data: { favorite },
   });
 
-  const getIcon = (type: string) => {
-    switch (type) {
-      case "NOTES":
-        return <FileText className="size-4" />;
-      case "SYLLABUS":
-        return <BookOpen className="size-4" />;
-      case "PYQ":
-        return <HelpCircle className="size-4" />;
-      default:
-        return <FileText className="size-4" />;
-    }
-  };
-
-  const getTypeLabel = (type: string) => {
-    switch (type) {
-      case "NOTES":
-        return "Notes";
-      case "SYLLABUS":
-        return "Syllabus";
-      case "PYQ":
-        return "Past Questions";
-      default:
-        return type;
-    }
-  };
+  const TypeIcon = typeIcons[favorite.type] ?? FileText;
 
   return (
     <div
@@ -118,18 +106,18 @@ function DraggableFavorite({
               </button>
             )}
             <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-              {getIcon(favorite.type)}
+              <TypeIcon className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground">
-                {getTypeLabel(favorite.type)}
+                {RESOURCE_TYPE_LABEL[favorite.type]}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 Saved {new Date(favorite.createdAt).toLocaleDateString()}
               </p>
             </div>
             <Badge variant="secondary" className="shrink-0">
-              {favorite.type}
+              {RESOURCE_TYPE_LABEL[favorite.type]}
             </Badge>
           </div>
           <div
@@ -139,9 +127,7 @@ function DraggableFavorite({
             )}
           >
             <Button size="sm" asChild>
-              <Link href={favorite.type === "NOTES" ? "/pdfs" : favorite.type === "SYLLABUS" ? "/syllabus" : "/pyqs"}>
-                Browse
-              </Link>
+              <Link href={RESOURCE_TYPE_HREF[favorite.type]}>Browse</Link>
             </Button>
             {onAddToCollection && collections && collections.length > 0 && (
               <DropdownMenu>
@@ -419,17 +405,6 @@ export default function FavoritesClient({
     }
   };
 
-  const getTypeLabel = (type: "NOTES" | "SYLLABUS" | "PYQ") => {
-    switch (type) {
-      case "NOTES":
-        return "Notes";
-      case "SYLLABUS":
-        return "Syllabus";
-      case "PYQ":
-        return "Past Questions";
-    }
-  };
-
   const filteredFavorites = favorites.filter((f) =>
     favoriteTab === "ALL" ? true : f.type === favoriteTab
   );
@@ -445,7 +420,7 @@ export default function FavoritesClient({
         <div className="mb-6">
           <PageHeader
             eyebrow="Library"
-            title="My Library"
+            title="My Favorites"
             description="Drag items into collections to keep them organized."
             className="mb-4"
           />
@@ -476,7 +451,7 @@ export default function FavoritesClient({
                   active={favoriteTab === tab}
                   onClick={() => setFavoriteTab(tab)}
                 >
-                  {tab === "ALL" ? "All" : getTypeLabel(tab)}
+                  {tab === "ALL" ? "All" : RESOURCE_TYPE_LABEL[tab]}
                   {tab !== "ALL" && (
                     <span className="opacity-60">
                       ({favorites.filter((f) => f.type === tab).length})
@@ -545,7 +520,7 @@ export default function FavoritesClient({
                 <Folder className="size-4 text-primary" />
                 <h3 className="font-heading font-semibold tracking-tight">{selectedCollection.name}</h3>
                 <Badge variant="secondary" className="text-xs">
-                  {collectionItems.length} items
+                  {collectionItems.length} item{collectionItems.length !== 1 ? "s" : ""}
                 </Badge>
               </div>
               <div className="flex items-center gap-1">
@@ -580,7 +555,9 @@ export default function FavoritesClient({
               </p>
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {collectionItems.map((fav) => (
+                {collectionItems.map((fav) => {
+                  const TypeIcon = typeIcons[fav.type] ?? FileText;
+                  return (
                   <Card
                     key={fav.itemId}
                     className="py-0 transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm"
@@ -588,18 +565,18 @@ export default function FavoritesClient({
                     <CardContent className="p-4">
                       <div className="flex items-start gap-3">
                         <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
-                          <FileText className="size-4" />
+                          <TypeIcon className="size-4" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground">
-                            {getTypeLabel(fav.type)}
+                            {RESOURCE_TYPE_LABEL[fav.type]}
                           </p>
                           <p className="mt-0.5 text-xs text-muted-foreground">
                             Added {new Date(fav.createdAt).toLocaleDateString()}
                           </p>
                         </div>
                         <Badge variant="secondary" className="shrink-0">
-                          {fav.type}
+                          {RESOURCE_TYPE_LABEL[fav.type]}
                         </Badge>
                       </div>
                       <div className="mt-3 ml-12 flex flex-wrap items-center gap-2">
@@ -615,7 +592,8 @@ export default function FavoritesClient({
                       </div>
                     </CardContent>
                   </Card>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

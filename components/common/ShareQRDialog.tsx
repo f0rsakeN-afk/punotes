@@ -87,7 +87,7 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent aria-describedby={undefined} className="gap-0 overflow-hidden p-0 sm:max-w-sm">
+      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-sm">
         <DialogTitle className="sr-only">Share {title}</DialogTitle>
         <DialogDescription className="sr-only">Share this resource via QR code or social links</DialogDescription>
         <div className="p-6 text-center">

@@ -1,8 +1,10 @@
 import { unstable_cache } from "next/cache";
 import prisma from "@/lib/prisma";
+import { getStackAnonymousUserCount } from "@/lib/stackStats";
 
 export interface AboutStatsData {
   userCount: number;
+  anonymousUsers: number | null;
   notesCount: number;
   syllabusCount: number;
   pyqCount: number;
@@ -16,6 +18,7 @@ export interface HomeAnalyticsData {
   };
   content: {
     totalUsers: number;
+    anonymousUsers: number | null;
   };
 }
 
@@ -27,16 +30,18 @@ const HOME_ANALYTICS_TTL = 300; // 5 minutes
 
 const getCachedAboutStats = unstable_cache(
   async (): Promise<AboutStatsData> => {
-    const [userCount, notesCount, syllabusCount, pyqCount] = await Promise.all([
-      prisma.user.count({ where: { status: "ACTIVE" } }),
-      prisma.notes.count(),
-      prisma.syllabus.count(),
-      prisma.pYQ.count(),
-    ]);
+    const [userCount, anonymousUsers, notesCount, syllabusCount, pyqCount] =
+      await Promise.all([
+        prisma.user.count({ where: { status: "ACTIVE" } }),
+        getStackAnonymousUserCount(),
+        prisma.notes.count(),
+        prisma.syllabus.count(),
+        prisma.pYQ.count(),
+      ]);
 
-    return { userCount, notesCount, syllabusCount, pyqCount };
+    return { userCount, anonymousUsers, notesCount, syllabusCount, pyqCount };
   },
-  ["about-stats"],
+  ["about-stats-v2"],
   {
     revalidate: ABOUT_STATS_TTL,
     tags: [ABOUT_STATS_TAG],
@@ -46,13 +51,20 @@ const getCachedAboutStats = unstable_cache(
 const getCachedHomeAnalytics = unstable_cache(
   async (): Promise<HomeAnalyticsData> => {
     const last7Days = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-    const [totalVisits, visits7Days, uniqueRows, totalUsers] = await Promise.all([
+    const [
+      totalVisits,
+      visits7Days,
+      uniqueRows,
+      totalUsers,
+      anonymousUsers,
+    ] = await Promise.all([
       prisma.visit.count(),
       prisma.visit.count({ where: { createdAt: { gte: last7Days } } }),
       prisma.$queryRaw`
         SELECT COUNT(DISTINCT ip)::int as count FROM "Visit" WHERE "createdAt" >= ${last7Days}
       ` as Promise<Array<{ count: number }>>,
       prisma.user.count({ where: { status: "ACTIVE" } }),
+      getStackAnonymousUserCount(),
     ]);
 
     return {
@@ -61,10 +73,10 @@ const getCachedHomeAnalytics = unstable_cache(
         visits7Days,
         uniqueVisitors7Days: uniqueRows[0]?.count ?? 0,
       },
-      content: { totalUsers },
+      content: { totalUsers, anonymousUsers },
     };
   },
-  ["home-analytics"],
+  ["home-analytics-v2"],
   {
     revalidate: HOME_ANALYTICS_TTL,
     tags: [HOME_ANALYTICS_TAG],

@@ -53,7 +53,11 @@ export default function Feedback() {
   const onSubmit = (data: feedbackInput) => {
     sendFeedbackMutation.mutate(data, {
       onSuccess: () => {
-        form.reset();
+        form.reset({
+          email: user?.primaryEmail || "",
+          name: user?.displayName || "",
+          message: "",
+        });
       },
     });
   };

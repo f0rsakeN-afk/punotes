@@ -47,9 +47,8 @@ export const isAdmin = cache(async (): Promise<boolean> => {
 
 /**
  * Lazily ensure the Stack user exists in Postgres.
- * Call this only on write paths (first message, first upload, etc.),
- * NOT in layouts or read paths. Returns cached user when present
- * to avoid a DB write on every request.
+ * Safe to call from auth/session paths: it returns the cached row when
+ * present and only inserts once for accounts that have never been synced.
  */
 export async function ensureUserExists(): Promise<CachedDbUser | null> {
   const stackUser = await getStackUser();
@@ -71,16 +70,46 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
     return cached;
   }
 
-  const user = await prisma.user.upsert({
+  const existing = await prisma.user.findUnique({
     where: { stackID: stackUser.id },
-    update: { email: stackUser.primaryEmail },
-    create: {
-      stackID: stackUser.id,
-      email: stackUser.primaryEmail,
-      role: "USER",
-    },
     select: { id: true, stackID: true, email: true, role: true },
   });
+  if (existing) {
+    const { cacheSet, buildCacheKey } = await import("@/lib/cache");
+    await cacheSet(buildCacheKey("user", stackUser.id), existing, {
+      expire: 300,
+    }).catch(() => {});
+    return existing;
+  }
+
+  const user = await prisma.user
+    .create({
+      data: {
+        stackID: stackUser.id,
+        email: stackUser.primaryEmail,
+        displayName: stackUser.displayName,
+        profileImageUrl: stackUser.profileImageUrl,
+        role: "USER",
+      },
+      select: { id: true, stackID: true, email: true, role: true },
+    })
+    .catch(async (error: unknown) => {
+      // Concurrent request created the row (or email is taken); re-read by stackID.
+      if (
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        (error as { code?: string }).code === "P2002"
+      ) {
+        return prisma.user.findUnique({
+          where: { stackID: stackUser.id },
+          select: { id: true, stackID: true, email: true, role: true },
+        });
+      }
+      throw error;
+    });
+  if (!user) return null;
+
   // Populate Redis for subsequent reads (don't delete!).
   const { cacheSet, buildCacheKey } = await import("@/lib/cache");
   await cacheSet(buildCacheKey("user", stackUser.id), user, {

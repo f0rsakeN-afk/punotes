@@ -3,6 +3,7 @@ import axiosInstance from "./axios";
 
 export interface Stats {
   userCount: number;
+  anonymousUsers: number | null;
   notesCount: number;
   syllabusCount: number;
   pyqCount: number;

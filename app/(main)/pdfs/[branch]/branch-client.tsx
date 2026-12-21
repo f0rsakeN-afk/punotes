@@ -45,7 +45,7 @@ export default function BranchPage() {
           <BreadcrumbSeparator />
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link href="/pdfs">PDFs</Link>
+              <Link href="/pdfs">Notes</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
@@ -58,7 +58,7 @@ export default function BranchPage() {
       <PageHeader
         eyebrow={formatted}
         title="Select Semester"
-        description="Pick your semester to access notes, past papers, and resources."
+        description="Pick your semester to access notes, past questions, and resources."
         className="mb-8"
       />
 

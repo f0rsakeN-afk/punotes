@@ -37,6 +37,7 @@ export interface AnalyticsData {
   dailyVisits: Array<{ date: string; views: number }>;
   content: {
     totalUsers: number;
+    anonymousUsers: number | null;
     totalNotes: number;
     totalSyllabus: number;
     totalPYQ: number;
@@ -50,7 +51,7 @@ const chartConfig = {
   pages: { label: "Pages", color: "var(--chart-2)" },
   notes: { label: "Notes", color: "var(--chart-1)" },
   syllabus: { label: "Syllabus", color: "var(--chart-2)" },
-  pyqs: { label: "PYQs", color: "var(--chart-3)" },
+  pyqs: { label: "Past Questions", color: "var(--chart-3)" },
   approved: { label: "Approved", color: "var(--success)" },
   pending: { label: "Pending", color: "var(--warning)" },
   desktop: { label: "Desktop", color: "var(--chart-1)" },
@@ -155,7 +156,7 @@ function ContentDistributionChart({ data }: { data: AnalyticsData["content"] }) 
   const pieData = [
     { browser: "Notes", visitors: data.totalNotes, fill: "var(--chart-1)" },
     { browser: "Syllabus", visitors: data.totalSyllabus, fill: "var(--chart-2)" },
-    { browser: "PYQs", visitors: data.totalPYQ, fill: "var(--chart-3)" },
+    { browser: "Past Questions", visitors: data.totalPYQ, fill: "var(--chart-3)" },
   ];
 
   return (
@@ -165,7 +166,7 @@ function ContentDistributionChart({ data }: { data: AnalyticsData["content"] }) 
           <FileText className="size-4 text-primary" strokeWidth={1.75} />
           Content Distribution
         </CardTitle>
-        <CardDescription>Notes, Syllabus, PYQs</CardDescription>
+        <CardDescription>Notes, Syllabus, Past Questions</CardDescription>
       </CardHeader>
       <CardContent className="pb-0">
         <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[250px]">

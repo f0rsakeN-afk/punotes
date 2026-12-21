@@ -1,17 +1,6 @@
 "use client";
 
-const buttonBase =
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[var(--motion-ease-standard)] outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40 active:not-aria-[haspopup]:scale-[var(--motion-press-scale)] disabled:pointer-events-none aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
-
-const buttonSize =
-  "h-9 gap-2 px-3 has-data-[icon=inline-end]:pr-2.5 has-data-[icon=inline-start]:pl-2.5";
-
-const buttonVariants = {
-  default:
-    "bg-primary text-primary-foreground shadow-xs hover:bg-primary/90 hover:shadow-sm active:shadow-none disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none",
-  outline:
-    "border-border bg-background shadow-xs hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground disabled:opacity-60 dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
-} as const;
+import { Button } from "@/components/ui/button";
 
 export function ErrorState({
   title = "Something went wrong",
@@ -56,28 +45,14 @@ export function ErrorState({
         {onRetry || onHome ? (
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             {onRetry ? (
-              <button
-                type="button"
-                data-slot="button"
-                data-variant="default"
-                data-size="default"
-                className={`${buttonBase} ${buttonSize} ${buttonVariants.default}`}
-                onClick={onRetry}
-              >
+              <Button type="button" onClick={onRetry}>
                 Try again
-              </button>
+              </Button>
             ) : null}
             {onHome ? (
-              <button
-                type="button"
-                data-slot="button"
-                data-variant="outline"
-                data-size="default"
-                className={`${buttonBase} ${buttonSize} ${buttonVariants.outline}`}
-                onClick={onHome}
-              >
+              <Button type="button" variant="outline" onClick={onHome}>
                 Go home
-              </button>
+              </Button>
             ) : null}
           </div>
         ) : null}

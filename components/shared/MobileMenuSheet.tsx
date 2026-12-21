@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { LogInIcon, LogOutIcon } from "./ClientIcons";
+import { LogInIcon, LogOutIcon, ShieldIcon, UploadIcon } from "./ClientIcons";
+import type { ComponentType, SVGProps } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,11 +23,22 @@ interface NavItem {
   route: string;
 }
 
+interface AdminNavItem extends NavItem {
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+}
+
 interface MobileUser {
   displayName: string | null;
   primaryEmail: string | null;
   profileImageUrl: string | null;
+  isAdmin: boolean;
 }
+
+const adminItems: AdminNavItem[] = [
+  { name: "Upload Resources", route: "/contribute", icon: UploadIcon },
+  { name: "Review Links", route: "/admin/public-links", icon: ShieldIcon },
+  { name: "Audit Logs", route: "/admin/audit-logs", icon: ShieldIcon },
+];
 
 export function MobileMenuSheet({
   open,
@@ -52,7 +64,6 @@ export function MobileMenuSheet({
       <SheetContent
         side="right"
         className="w-[min(18rem,calc(100vw-1rem))] gap-0 p-0"
-        aria-describedby={undefined}
       >
         <SheetTitle className="sr-only">Navigation menu</SheetTitle>
         <SheetDescription className="sr-only">
@@ -69,7 +80,7 @@ export function MobileMenuSheet({
               alt=""
               loading="lazy"
               decoding="async"
-              className="size-6 object-contain"
+              className="size-7 object-contain"
             />
             <span className="font-heading text-base font-semibold tracking-tight">
               PuNotes
@@ -77,29 +88,65 @@ export function MobileMenuSheet({
           </div>
 
           {/* Nav links */}
-          <nav className="flex flex-col gap-0.5 px-1 py-3">
-            {[...navItems, ...mobileExtraItems].map((item) => {
-              const active =
-                item.route === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.route);
-              return (
-                <Link
-                  key={item.name}
-                  href={item.route}
-                  onClick={() => onOpenChange(false)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
-                    active
-                      ? "bg-card text-foreground shadow-[0_0_0_1px_var(--border),0_1px_2px_rgb(0_0_0/0.04)]"
-                      : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-                  )}
-                >
-                  {item.name}
-                </Link>
-              );
-            })}
+          <nav className="min-h-0 flex-1 overflow-y-auto px-1 py-3">
+            <div className="flex flex-col gap-0.5">
+              {[...navItems, ...mobileExtraItems].map((item) => {
+                const active =
+                  item.route === "/"
+                    ? pathname === "/"
+                    : pathname.startsWith(item.route);
+                return (
+                  <Link
+                    key={item.name}
+                    href={item.route}
+                    onClick={() => onOpenChange(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                      active
+                        ? "bg-card text-foreground shadow-[0_0_0_1px_var(--border),0_1px_2px_rgb(0_0_0/0.04)]"
+                        : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                    )}
+                  >
+                    {item.name}
+                  </Link>
+                );
+              })}
+            </div>
+
+            {displayUser?.isAdmin && (
+              <div className="mt-4 border-t border-line pt-4">
+                <p className="eyebrow mb-2 px-3 text-muted-foreground">
+                  Admin
+                </p>
+                <div className="flex flex-col gap-0.5">
+                  {adminItems.map((item) => {
+                    const active = pathname.startsWith(item.route);
+                    const Icon = item.icon;
+                    return (
+                      <Link
+                        key={item.name}
+                        href={item.route}
+                        onClick={() => onOpenChange(false)}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(
+                          "flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                          active
+                            ? "bg-card text-foreground shadow-[0_0_0_1px_var(--border),0_1px_2px_rgb(0_0_0/0.04)]"
+                            : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                        )}
+                      >
+                        <Icon
+                          data-icon="inline-start"
+                          className="size-4"
+                        />
+                        {item.name}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </nav>
 
           {/* Sheet footer */}

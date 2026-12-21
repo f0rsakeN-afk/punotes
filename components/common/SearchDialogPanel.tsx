@@ -20,6 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { RESOURCE_TYPE_SINGULAR_LABEL } from "@/lib/resourceMeta";
 
 interface SearchResult {
   type: "NOTES" | "SYLLABUS" | "PYQ";
@@ -39,9 +40,9 @@ const typeIcon = {
 };
 
 const typeLabel = {
-  NOTES: "Note",
-  SYLLABUS: "Syllabus",
-  PYQ: "PYQ",
+  NOTES: RESOURCE_TYPE_SINGULAR_LABEL.NOTES,
+  SYLLABUS: RESOURCE_TYPE_SINGULAR_LABEL.SYLLABUS,
+  PYQ: RESOURCE_TYPE_SINGULAR_LABEL.PYQ,
 };
 
 const suggestions = ["Computer", "Civil", "BCA"];
@@ -230,7 +231,7 @@ export function SearchDialogPanel({
   const resultLabel =
     query.length >= 2
       ? `${results.length} result${results.length === 1 ? "" : "s"}`
-      : "Notes · Syllabus · PYQs";
+      : "Notes · Syllabus · Past Questions";
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -271,7 +272,7 @@ export function SearchDialogPanel({
           }
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Search notes, syllabus, PYQs..."
+          placeholder="Search notes, syllabus, past questions..."
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
@@ -420,7 +421,7 @@ export function SearchDialogPanel({
                       {result.title}
                     </p>
                     <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                      {result.branch} · Sem {result.semester}
+                      {result.branch} · Semester {result.semester}
                       {result.subject ? ` · ${result.subject}` : null}
                     </p>
                   </div>
