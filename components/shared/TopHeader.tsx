@@ -48,6 +48,22 @@ const mobileExtraItems = [
   { name: "Feedback", route: "/feedback" },
 ];
 
+const subscribeNoop = () => () => {};
+
+function getShortcutLabel() {
+  const platform =
+    (
+      navigator as Navigator & {
+        userAgentData?: { platform?: string };
+      }
+    ).userAgentData?.platform ||
+    navigator.platform ||
+    "";
+  return /mac|iphone|ipad|ipod/i.test(platform) ? "⌘K" : "Ctrl K";
+}
+
+const getServerShortcutLabel = () => "⌘K";
+
 export function TopHeader() {
   const pathname = usePathname();
   const { user, isLoading, signOut } = useAuth();
@@ -58,21 +74,13 @@ export function TopHeader() {
   const mountedRef = React.useRef(true);
   const [scrolled, setScrolled] = React.useState(false);
   // The shortcut hint renders in the header even while search is closed, so
-  // label it for the visitor's keyboard instead of assuming a Mac.
-  const [shortcutLabel, setShortcutLabel] = React.useState("⌘K");
-  React.useEffect(() => {
-    const platform =
-      (
-        navigator as Navigator & {
-          userAgentData?: { platform?: string };
-        }
-      ).userAgentData?.platform ||
-      navigator.platform ||
-      "";
-    if (!/mac|iphone|ipad|ipod/i.test(platform)) {
-      setShortcutLabel("Ctrl K");
-    }
-  }, []);
+  // label it for the visitor's keyboard instead of assuming a Mac. Server and
+  // hydration render the Mac label, then the client snapshot swaps it in.
+  const shortcutLabel = React.useSyncExternalStore(
+    subscribeNoop,
+    getShortcutLabel,
+    getServerShortcutLabel
+  );
   React.useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -98,27 +106,33 @@ export function TopHeader() {
     setMobileOpen(true);
   }, [prefetchMobileMenu]);
 
+  const sentinelRef = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
-    let ticking = false;
-    const onScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          setScrolled(window.scrollY > 8);
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const sentinel = sentinelRef.current;
+    if (!sentinel) return;
+
+    // A sentinel that scrolls out of the viewport after the first 8px replaces
+    // a scroll listener + rAF loop. The observer fires only on threshold
+    // crossings, so scrolling never runs header JS.
+    const observer = new IntersectionObserver(([entry]) => {
+      setScrolled(!entry.isIntersecting);
+    });
+    observer.observe(sentinel);
+    return () => observer.disconnect();
   }, []);
   const initials = user?.displayName
     ? user.displayName.slice(0, 2).toUpperCase()
     : user?.primaryEmail?.slice(0, 2).toUpperCase() ?? "??";
 
   return (
-    <header className="sticky top-0 z-50 w-full">
+    <>
+      {/* Positioned against #top (document top), not the sticky header itself. */}
+      <div
+        ref={sentinelRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 h-2 w-px"
+      />
+      <header className="sticky top-0 z-50 w-full">
       <Container
         className={joinClasses(
           "border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200 xl:border-x xl:border-line",
@@ -191,7 +205,7 @@ export function TopHeader() {
               >
                 <SearchIcon className="size-4" />
                 <span className="hidden text-xs font-medium xl:inline">Search</span>
-                <kbd className="hidden h-5 min-w-8 shrink-0 items-center justify-center rounded-md border border-border bg-muted/70 px-1.5 font-sans text-[10px] leading-none font-medium tracking-tight whitespace-nowrap text-muted-foreground xl:inline-flex">
+                <kbd className="hidden h-5 w-[3.5rem] shrink-0 items-center justify-center rounded-md border border-border bg-muted/70 px-1.5 font-sans text-[10px] leading-none font-medium tracking-tight whitespace-nowrap text-muted-foreground xl:inline-flex">
                   {shortcutLabel}
                 </kbd>
               </button>
@@ -275,6 +289,7 @@ export function TopHeader() {
           </div>
         </div>
       </Container>
-    </header>
+      </header>
+    </>
   );
 }

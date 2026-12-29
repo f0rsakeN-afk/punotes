@@ -81,6 +81,7 @@
     "@types/qrcode.react": "^3.0.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "baseline-browser-mapping": "^2.11.45",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.3",
@@ -88,6 +89,6 @@
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "tw-animate-css": "^1.5.0",
-    "typescript": "^7.1.2"
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

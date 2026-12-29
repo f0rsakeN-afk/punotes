@@ -61,7 +61,7 @@ interface ReportData {
 export default function ReportsPage() {
   const [period, setPeriod] = useState<Period>("daily");
   const [report, setReport] = useState<ReportData | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [startDate, setStartDate] = useState(
     format(subDays(new Date(), 30), "yyyy-MM-dd")
   );
@@ -124,7 +124,7 @@ export default function ReportsPage() {
       {/* Header */}
       <PageHeader
         title="Usage Reports"
-        description="Track platform activity and engagement metrics"
+        description="Track platform activity and engagement metrics."
       />
 
       {/* Report Configuration */}
@@ -185,43 +185,45 @@ export default function ReportsPage() {
       </Card>
 
       {/* Summary Cards */}
-      {report && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          <SummaryStat label="Messages" value={report.summary.totalMessages} />
-          <SummaryStat label="Reactions" value={report.summary.totalReactions} />
-          <SummaryStat label="Visits" value={report.summary.totalVisits} />
-          <SummaryStat label="Active Users" value={report.summary.activeUsers} />
-          <SummaryStat label="New Users" value={report.summary.newUsers} />
-        </div>
-      )}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        {report ? (
+          <>
+            <SummaryStat label="Messages" value={report.summary.totalMessages} />
+            <SummaryStat label="Reactions" value={report.summary.totalReactions} />
+            <SummaryStat label="Visits" value={report.summary.totalVisits} />
+            <SummaryStat label="Active Users" value={report.summary.activeUsers} />
+            <SummaryStat label="New Users" value={report.summary.newUsers} />
+          </>
+        ) : (
+          Array.from({ length: 5 }).map((_, i) => (
+            <Card key={i} className="py-0">
+              <CardContent className="p-5">
+                <div className="h-4 w-20 animate-pulse rounded bg-muted" />
+                <div className="mt-2 h-7 w-16 animate-pulse rounded bg-muted" />
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
 
       {/* Charts */}
-      {report && report.data.length > 0 ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Activity Overview</CardTitle>
-            <CardDescription>Trends over time</CardDescription>
-          </CardHeader>
-          <CardContent>
+      <Card>
+        <CardHeader>
+          <CardTitle>Activity Overview</CardTitle>
+          <CardDescription>Trends over time</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {report && report.data.length > 0 ? (
             <ChartsWrapper data={report.data} />
-          </CardContent>
-        </Card>
-      ) : loading ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Activity Overview</CardTitle>
-          </CardHeader>
-          <CardContent>
+          ) : loading ? (
             <ChartLoading />
-          </CardContent>
-        </Card>
-      ) : (
-        <Card className="py-0">
-          <CardContent className="py-12 text-center">
-            <p className="text-muted-foreground">No data available for this period</p>
-          </CardContent>
-        </Card>
-      )}
+          ) : (
+            <p className="py-12 text-center text-muted-foreground">
+              No data available for this period
+            </p>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

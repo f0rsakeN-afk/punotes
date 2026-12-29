@@ -3,7 +3,12 @@ import "server-only";
 import { cache } from "react";
 import { stackServerApp } from "@/stack/server";
 import prisma from "@/lib/prisma";
-import { cacheDelete, getCachedUser } from "@/lib/cache";
+import {
+  buildCacheKey,
+  cacheDelete,
+  cacheSet,
+  getCachedUser,
+} from "@/lib/cache";
 
 export type CachedDbUser = {
   id: string;
@@ -75,7 +80,6 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
     select: { id: true, stackID: true, email: true, role: true },
   });
   if (existing) {
-    const { cacheSet, buildCacheKey } = await import("@/lib/cache");
     await cacheSet(buildCacheKey("user", stackUser.id), existing, {
       expire: 300,
     }).catch(() => {});
@@ -111,7 +115,6 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
   if (!user) return null;
 
   // Populate Redis for subsequent reads (don't delete!).
-  const { cacheSet, buildCacheKey } = await import("@/lib/cache");
   await cacheSet(buildCacheKey("user", stackUser.id), user, {
     expire: 300,
   }).catch(() => {});

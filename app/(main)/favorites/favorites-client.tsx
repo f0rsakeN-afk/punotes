@@ -20,7 +20,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "react-hot-toast";
-import axios from "axios";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -53,6 +52,17 @@ interface Collection {
   description: string | null;
   itemCount: number;
   createdAt: string;
+}
+
+async function request(input: string, init?: RequestInit) {
+  const res = await fetch(input, init);
+  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  return res;
+}
+
+async function requestJson<T>(input: string, init?: RequestInit): Promise<T> {
+  const res = await request(input, init);
+  return (await res.json()) as T;
 }
 
 const typeIcons: Record<ResourceType, LucideIcon> = {
@@ -267,12 +277,12 @@ export default function FavoritesClient({
 
   const fetchData = async () => {
     try {
-      const [favRes, colRes] = await Promise.all([
-        axios.get<Favorite[]>("/api/favorites"),
-        axios.get<{ data: Collection[] }>("/api/collections"),
+      const [favoriteData, collectionData] = await Promise.all([
+        requestJson<Favorite[]>("/api/favorites"),
+        requestJson<{ data: Collection[] }>("/api/collections"),
       ]);
-      setFavorites(favRes.data);
-      setCollections(colRes.data.data);
+      setFavorites(favoriteData);
+      setCollections(collectionData.data);
     } catch {
       toast.error("Failed to load favorites");
     } finally {
@@ -292,8 +302,15 @@ export default function FavoritesClient({
     if (!newCollectionName.trim()) return;
     setCreating(true);
     try {
-      const res = await axios.post("/api/collections", { name: newCollectionName });
-      setCollections((prev) => [{ ...res.data, description: null, createdAt: new Date().toISOString() }, ...prev]);
+      const created = await requestJson<Pick<Collection, "id" | "name" | "itemCount">>(
+        "/api/collections",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: newCollectionName }),
+        }
+      );
+      setCollections((prev) => [{ ...created, description: null, createdAt: new Date().toISOString() }, ...prev]);
       setNewCollectionName("");
       setShowCreateCollection(false);
       toast.success("Collection created");
@@ -306,7 +323,9 @@ export default function FavoritesClient({
 
   const deleteCollection = async (id: string) => {
     try {
-      await axios.delete(`/api/collections/${id}`);
+      await request(`/api/collections/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
       setCollections((prev) => prev.filter((c) => c.id !== id));
       if (selectedCollection?.id === id) setSelectedCollection(null);
       toast.success("Collection deleted");
@@ -319,8 +338,12 @@ export default function FavoritesClient({
     setSelectedCollection(collection);
     setLoadingCollection(true);
     try {
-      const res = await axios.get(`/api/collections/${collection.id}`);
-      const items = res.data.data.items.map((item: { type: string; itemId: string; addedAt: string }) => ({
+      const detail = await requestJson<{
+        data: {
+          items: { type: string; itemId: string; addedAt: string }[];
+        };
+      }>(`/api/collections/${encodeURIComponent(collection.id)}`);
+      const items = detail.data.items.map((item) => ({
         id: item.itemId,
         userId: "",
         type: item.type as "NOTES" | "SYLLABUS" | "PYQ",
@@ -349,9 +372,14 @@ export default function FavoritesClient({
 
       if (favorite) {
         try {
-          await axios.post(`/api/collections/${collectionId}/items`, {
-            favoriteId: favorite.id,
-          });
+          await requestJson<unknown>(
+            `/api/collections/${encodeURIComponent(collectionId)}/items`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ favoriteId: favorite.id }),
+            }
+          );
           setCollections((prev) =>
             prev.map((c) =>
               c.id === collectionId ? { ...c, itemCount: c.itemCount + 1 } : c
@@ -368,7 +396,10 @@ export default function FavoritesClient({
   const removeFromCollection = async (favoriteId: string) => {
     if (!selectedCollection) return;
     try {
-      await axios.delete(`/api/collections/${selectedCollection.id}/items?itemId=${favoriteId}`);
+      await request(
+        `/api/collections/${encodeURIComponent(selectedCollection.id)}/items?itemId=${encodeURIComponent(favoriteId)}`,
+        { method: "DELETE" }
+      );
       setCollectionItems((prev) => prev.filter((f) => f.itemId !== favoriteId));
       setCollections((prev) =>
         prev.map((c) =>
@@ -383,7 +414,14 @@ export default function FavoritesClient({
 
   const addToCollection = async (favoriteId: string, collectionId: string) => {
     try {
-      await axios.post(`/api/collections/${collectionId}/items`, { favoriteId });
+      await requestJson<unknown>(
+        `/api/collections/${encodeURIComponent(collectionId)}/items`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ favoriteId }),
+        }
+      );
       setCollections((prev) =>
         prev.map((c) =>
           c.id === collectionId ? { ...c, itemCount: c.itemCount + 1 } : c
@@ -397,7 +435,10 @@ export default function FavoritesClient({
 
   const removeFavorite = async (type: "NOTES" | "SYLLABUS" | "PYQ", itemId: string) => {
     try {
-      await axios.delete(`/api/favorites?type=${type}&itemId=${itemId}`);
+      await request(
+        `/api/favorites?type=${encodeURIComponent(type)}&itemId=${encodeURIComponent(itemId)}`,
+        { method: "DELETE" }
+      );
       setFavorites((prev) => prev.filter((f) => !(f.type === type && f.itemId === itemId)));
       toast.success("Removed from favorites");
     } catch {

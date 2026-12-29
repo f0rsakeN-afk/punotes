@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     "Share your suggestions, report issues, or send us your thoughts. Help us improve PuNotes for the entire Purbanchal University student community.",
   alternates: { canonical: "/feedback" },
   openGraph: {
-    title: "Share Feedback | PuNotes",
+    title: "Share Feedback",
     description:
       "Your feedback helps us improve. Tell us what you think about PuNotes.",
     url: "https://punotes.vercel.app/feedback",

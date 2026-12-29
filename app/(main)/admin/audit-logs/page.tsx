@@ -63,7 +63,7 @@ export default async function AuditLogsPage() {
       <div className="mb-8">
         <PageHeader
           title="Audit Logs"
-          description="Track all administrative actions and system changes"
+          description="Track all administrative actions and system changes."
         />
       </div>
 

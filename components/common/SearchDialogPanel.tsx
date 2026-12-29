@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+  type RefObject,
+} from "react";
 import {
   ArrowRightIcon,
   BookOpenIcon,
@@ -91,37 +97,46 @@ export function SearchDialogPanel({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        showCloseButton={false}
+        disableAnimation
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          inputRef.current?.focus();
+        }}
+        className="top-[10vh] flex h-[min(72dvh,30rem)] w-[calc(100%-1.5rem)] translate-y-0 flex-col gap-0 overflow-hidden rounded-xl border border-border bg-popover p-0 shadow-xl sm:top-[12vh] sm:max-w-xl"
+      >
+        <SearchDialogBody inputRef={inputRef} onOpenChange={onOpenChange} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/**
+ * Dialog content unmounts when closed, so search state resets naturally on
+ * every open without an effect that clears state after a stale render.
+ */
+function SearchDialogBody({
+  inputRef,
+  onOpenChange,
+}: {
+  inputRef: RefObject<HTMLInputElement | null>;
+  onOpenChange: (open: boolean) => void;
+}) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [resultsQuery, setResultsQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-
-  // Reset state whenever the dialog opens.
-  useEffect(() => {
-    if (open) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setQuery("");
-      setResults([]);
-      setResultsQuery("");
-      setLoading(false);
-      setSelectedIndex(0);
-    }
-  }, [open]);
 
   // Search when query changes (public endpoint - works signed out).
   useEffect(() => {
-    if (!open) return;
-
-    if (!query || query.length < 2) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setResults([]);
-      setResultsQuery("");
-      setLoading(false);
-      return;
-    }
+    if (query.length < 2) return;
 
     const cacheKey = query.trim().toLowerCase();
     const cached = readCachedResults(cacheKey);
@@ -163,15 +178,14 @@ export function SearchDialogPanel({
       clearTimeout(debounce);
       controller.abort();
     };
-  }, [query, open]);
+  }, [query]);
 
   // Keep the active option in view while navigating with the keyboard.
   useEffect(() => {
-    if (!open) return;
     document
       .getElementById(`search-option-${selectedIndex}`)
       ?.scrollIntoView({ block: "nearest" });
-  }, [open, selectedIndex]);
+  }, [selectedIndex]);
 
   const openResult = useCallback(
     (result: SearchResult) => {
@@ -215,6 +229,16 @@ export function SearchDialogPanel({
     ]
   );
 
+  const handleQueryChange = (value: string) => {
+    setQuery(value);
+    if (value.length < 2) {
+      setResults([]);
+      setResultsQuery("");
+      setLoading(false);
+      setSelectedIndex(0);
+    }
+  };
+
   const applySuggestion = (value: string) => {
     setQuery(value);
     inputRef.current?.focus();
@@ -234,16 +258,7 @@ export function SearchDialogPanel({
       : "Notes · Syllabus · Past Questions";
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-      showCloseButton={false}
-      disableAnimation
-      onOpenAutoFocus={(event) => {
-        event.preventDefault();
-        inputRef.current?.focus();
-      }}
-      className="top-[10vh] flex h-[min(72dvh,30rem)] w-[calc(100%-1.5rem)] translate-y-0 flex-col gap-0 overflow-hidden rounded-xl border border-border bg-popover p-0 shadow-xl sm:top-[12vh] sm:max-w-xl"
-    >
+    <>
       <DialogTitle className="sr-only">Search</DialogTitle>
       <DialogDescription className="sr-only">
         Search notes, syllabus and past questions
@@ -270,7 +285,7 @@ export function SearchDialogPanel({
               ? `search-option-${selectedIndex}`
               : undefined
           }
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => handleQueryChange(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Search notes, syllabus, past questions..."
           autoComplete="off"
@@ -465,7 +480,6 @@ export function SearchDialogPanel({
         </div>
         <span className="ml-auto shrink-0 tabular-nums">{resultLabel}</span>
       </div>
-      </DialogContent>
-    </Dialog>
+    </>
   );
 }

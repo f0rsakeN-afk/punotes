@@ -413,6 +413,22 @@
   }
 }
 
+/* A dismissed maintenance banner is hidden before first paint by the inline
+   script in app/layout.tsx, so returning visitors never see a jump. */
+html[data-banner-dismissed] [data-maintenance-banner] {
+  display: none;
+}
+
+/* Theme swaps flip every surface on one frame. Disabling transitions while
+   the root class changes prevents components from animating between palettes
+   at different speeds. lib/theme.ts removes the attribute after the paint. */
+html[data-theme-switching],
+html[data-theme-switching] *,
+html[data-theme-switching] *::before,
+html[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

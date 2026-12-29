@@ -5,10 +5,14 @@ import { MonitorIcon, MoonIcon, SunIcon } from "./ClientIcons";
 import { useTheme } from "next-themes";
 
 import { shellButtonClass } from "@/components/shared/shellStyles";
-
-const STORAGE_KEY = "punotes_theme_mode";
-
-type ThemeMode = "auto" | "light" | "dark";
+import {
+  applyThemePreference,
+  persistThemeMode,
+  readThemeMode,
+  THEME_MODE_EVENT,
+  THEME_STORAGE_KEY,
+  type ThemeMode,
+} from "@/lib/theme";
 
 const LABELS: Record<ThemeMode, string> = {
   auto: "Auto (System)",
@@ -22,32 +26,59 @@ const NEXT_MODE: Record<ThemeMode, ThemeMode> = {
   dark: "auto",
 };
 
+const subscribeMounted = () => () => {};
+const getMountedSnapshot = () => true;
+const getServerMountedSnapshot = () => false;
+
+function subscribeMode(onChange: () => void) {
+  const onModeChange = (event: Event) => {
+    const next = (event as CustomEvent<ThemeMode>).detail;
+    if (next === "light" || next === "dark" || next === "auto") {
+      onChange();
+    }
+  };
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === THEME_STORAGE_KEY) onChange();
+  };
+
+  window.addEventListener(THEME_MODE_EVENT, onModeChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(THEME_MODE_EVENT, onModeChange);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+const getModeSnapshot = () => readThemeMode();
+const getServerModeSnapshot = (): ThemeMode => "auto";
+
 export default function ThemeToggle() {
   const { setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-  const [mode, setMode] = React.useState<ThemeMode>("auto");
-
-  React.useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "light" || saved === "dark" || saved === "auto") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setMode(saved);
-    }
-    setMounted(true);
-  }, []);
+  const mounted = React.useSyncExternalStore(
+    subscribeMounted,
+    getMountedSnapshot,
+    getServerMountedSnapshot
+  );
+  const mode = React.useSyncExternalStore(
+    subscribeMode,
+    getModeSnapshot,
+    getServerModeSnapshot
+  );
 
   React.useEffect(() => {
     if (!mounted) return;
 
-    localStorage.setItem(STORAGE_KEY, mode);
+    const applyTheme = (next: "light" | "dark") => {
+      applyThemePreference(setTheme, next);
+    };
 
     if (mode !== "auto") {
-      setTheme(mode);
+      applyTheme(mode);
       return;
     }
 
     const mql = window.matchMedia("(prefers-color-scheme: dark)");
-    const applySystemTheme = () => setTheme(mql.matches ? "dark" : "light");
+    const applySystemTheme = () => applyTheme(mql.matches ? "dark" : "light");
     applySystemTheme();
     mql.addEventListener("change", applySystemTheme);
     return () => mql.removeEventListener("change", applySystemTheme);
@@ -79,7 +110,7 @@ export default function ThemeToggle() {
       type="button"
       aria-label={label}
       title={label}
-      onClick={() => setMode(nextMode)}
+      onClick={() => persistThemeMode(nextMode)}
       className={shellButtonClass({ variant: "ghost", size: "icon" })}
     >
       <Icon className="size-4" />

@@ -149,6 +149,13 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
     >
       <head>
+        {/* Hide a previously dismissed announcement before the first paint so
+            the banner never appears and then collapses the page. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("punotes_maintenance_banner_dismissed"))document.documentElement.setAttribute("data-banner-dismissed","")}catch(e){}`,
+          }}
+        />
         <link rel="apple-touch-icon" href="/icons/icon-512x512.png" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -164,12 +171,7 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {children}
           <LazyToaster />
         </ThemeProvider>

@@ -11,7 +11,12 @@ import {
 import { shellButtonClass } from "@/components/shared/shellStyles";
 import { HomeQuickCount } from "@/components/home/HomeQuickCount";
 import { HomeAnalyticsSection } from "@/components/home/HomeAnalyticsSection";
-import { getAboutStats, getHomeAnalytics, type AboutStatsData } from "@/lib/stats";
+import {
+  getAboutStats,
+  getHomeVisitStats,
+  type AboutStatsData,
+  type HomeAnalyticsData,
+} from "@/lib/stats";
 
 const eyebrow = "eyebrow text-primary";
 
@@ -29,7 +34,7 @@ function HeroSection() {
           Free · Community maintained
         </p>
 
-        <h1 className="mb-6 font-display text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.025em] text-foreground sm:text-6xl md:text-[4.5rem]">
+        <h1 className="mb-6 font-display text-4xl leading-[0.98] font-semibold tracking-[-0.025em] text-foreground min-[400px]:text-[2.75rem] sm:text-6xl md:text-[4.5rem]">
           Study smarter at
           <br />
           <span className="text-primary">Purbanchal University.</span>
@@ -248,10 +253,27 @@ function FeaturesSection() {
 }
 
 export async function HomeSections() {
-  // Sequential keeps the shared Redis client initialization race-free; both
-  // helpers use short-lived caches so pages stay cheap to revalidate.
-  const stats = await getAboutStats();
-  const analytics = await getHomeAnalytics();
+  // Content counts and visit totals are cached independently (1h vs 5min) and
+  // fetched together. Content counts are reused for the analytics strip so the
+  // user and anonymous-session queries only run once per request.
+  const [stats, visits] = await Promise.all([
+    getAboutStats(),
+    getHomeVisitStats(),
+  ]);
+
+  const analytics: HomeAnalyticsData | null = visits
+    ? {
+        overview: {
+          totalVisits: visits.totalVisits,
+          visits7Days: visits.visits7Days,
+          uniqueVisitors7Days: visits.uniqueVisitors7Days,
+        },
+        content: {
+          totalUsers: stats?.userCount ?? null,
+          anonymousUsers: stats?.anonymousUsers ?? null,
+        },
+      }
+    : null;
 
   return (
     <div>

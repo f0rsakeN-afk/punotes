@@ -93,23 +93,25 @@ export function ResourceSkeleton({ withFavorite = false }: { withFavorite?: bool
   return (
     <div
       aria-hidden="true"
-      className="flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-xs"
+      className="rounded-xl border border-border bg-card p-5 shadow-xs"
     >
-      <div className="flex items-start gap-3">
-        <div className="size-9 shrink-0 rounded-lg bg-muted" />
-        <div className="flex-1 space-y-2 pt-1">
-          <div className="h-3.5 w-2/3 rounded bg-muted" />
-          <div className="h-3 w-1/2 rounded bg-muted" />
+      <div className="flex animate-pulse flex-col gap-3">
+        <div className="flex items-start gap-3">
+          <div className="size-9 shrink-0 rounded-lg bg-muted" />
+          <div className="flex-1 space-y-2 pt-1">
+            <div className="h-3.5 w-2/3 rounded bg-muted" />
+            <div className="h-3 w-1/2 rounded bg-muted" />
+          </div>
+          {withFavorite ? <div className="h-8 w-8 rounded-lg bg-muted" /> : null}
         </div>
-        {withFavorite ? <div className="h-8 w-8 rounded-lg bg-muted" /> : null}
-      </div>
-      <div className="h-3 w-1/4 pl-12">
-        <div className="h-3 w-16 rounded bg-muted" />
-      </div>
-      <div className="flex items-center gap-1.5 pl-12">
-        <div className="h-8 w-16 rounded-lg bg-muted" />
-        <div className="h-8 w-20 rounded-lg bg-muted" />
-        <div className="h-8 w-8 rounded-lg bg-muted" />
+        <div className="h-3 w-1/4 pl-12">
+          <div className="h-3 w-16 rounded bg-muted" />
+        </div>
+        <div className="flex items-center gap-1.5 pl-12">
+          <div className="h-8 w-16 rounded-lg bg-muted" />
+          <div className="h-8 w-20 rounded-lg bg-muted" />
+          <div className="h-8 w-8 rounded-lg bg-muted" />
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -35,7 +35,19 @@ import {
 
 const PDFViewerDialog = dynamic(
   () => import("@/components/common/PDFViewerDialog").then((m) => m.PDFViewerDialog),
-  { loading: () => <Button size="sm" disabled>Loading…</Button> }
+  {
+    loading: () => (
+      <Button
+        size="sm"
+        className="pointer-events-none"
+        aria-hidden="true"
+        tabIndex={-1}
+      >
+        <Eye data-icon="inline-start" className="size-3.5" />
+        View
+      </Button>
+    ),
+  }
 );
 
 const AuthGateDialog = dynamic(
@@ -54,6 +66,10 @@ interface NotesData {
   branch: string;
 }
 
+const subjectOf = (note: NotesData) => note.subject?.trim() ?? "";
+const subjectKeyOf = (note: NotesData) =>
+  subjectOf(note).toLowerCase().replace(/\s+/g, " ");
+
 export function SearchNotesClient({
   initialData,
   isLoading,
@@ -68,23 +84,50 @@ export function SearchNotesClient({
     .replace(/\b\w/g, (c) => c.toUpperCase());
 
   const [query, setQuery] = useState("");
+  // Keep typing responsive while filtering a long semester list in the
+  // background; the input value itself updates immediately.
+  const deferredQuery = useDeferredValue(query);
   const [activeSubject, setActiveSubject] = useState<string | null>(null);
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const user = useAuthUser();
 
-  const subjects = useMemo(
-    () => Array.from(new Set(initialData.map((n) => n.subject))).sort(),
-    [initialData]
-  );
+  // Merge case and whitespace variants ("ai" and "AI") into one filter chip.
+  // Keep the variant used most often as its label.
+  const { subjects, subjectLabels } = useMemo(() => {
+    const groups = new Map<string, Map<string, number>>();
+    for (const note of initialData) {
+      const raw = subjectOf(note);
+      if (!raw) continue;
+      const key = raw.toLowerCase().replace(/\s+/g, " ");
+      const variants = groups.get(key) ?? new Map<string, number>();
+      variants.set(raw, (variants.get(raw) ?? 0) + 1);
+      groups.set(key, variants);
+    }
+    const labels = new Map<string, string>();
+    const list: { key: string; label: string }[] = [];
+    for (const [key, variants] of groups) {
+      const [label] = Array.from(variants.entries()).sort(
+        (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+      )[0];
+      labels.set(key, label);
+      list.push({ key, label });
+    }
+    list.sort((a, b) => a.label.localeCompare(b.label));
+    return { subjects: list, subjectLabels: labels };
+  }, [initialData]);
 
   const filtered = useMemo(() => {
+    const normalizedQuery = deferredQuery.trim().toLowerCase();
     return initialData.filter((n) => {
+      const key = subjectKeyOf(n);
+      const subject = subjectLabels.get(key) ?? subjectOf(n);
       const matchesQuery =
-        !query || `${n.name} ${n.subject}`.toLowerCase().includes(query.toLowerCase());
-      const matchesSubject = !activeSubject || n.subject === activeSubject;
+        !normalizedQuery ||
+        `${n.name} ${subject}`.toLowerCase().includes(normalizedQuery);
+      const matchesSubject = !activeSubject || key === activeSubject;
       return matchesQuery && matchesSubject;
     });
-  }, [initialData, query, activeSubject]);
+  }, [initialData, deferredQuery, activeSubject, subjectLabels]);
 
   const handleGatedAction = (e: React.MouseEvent) => {
     if (!user) {
@@ -151,13 +194,15 @@ export function SearchNotesClient({
             </FilterChip>
             {subjects.map((subject) => (
               <FilterChip
-                key={subject}
-                active={activeSubject === subject}
+                key={subject.key}
+                active={activeSubject === subject.key}
                 onClick={() =>
-                  setActiveSubject(activeSubject === subject ? null : subject)
+                  setActiveSubject(
+                    activeSubject === subject.key ? null : subject.key
+                  )
                 }
               >
-                {subject}
+                {subject.label}
               </FilterChip>
             ))}
           </div>
@@ -168,7 +213,7 @@ export function SearchNotesClient({
         <div className="mb-6 flex flex-wrap items-center gap-2" role="status" aria-live="polite">
           <span className="text-xs text-muted-foreground">Filtered by:</span>
           <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pr-1 pl-2 text-xs font-medium text-primary">
-            {activeSubject}
+            {subjectLabels.get(activeSubject) ?? activeSubject}
             <button
               type="button"
               onClick={() => setActiveSubject(null)}
@@ -207,7 +252,11 @@ export function SearchNotesClient({
               key={note.id}
               icon={FileText}
               title={note.name}
-              subtitle={note.subject}
+              subtitle={
+                subjectLabels.get(subjectKeyOf(note)) ||
+                subjectOf(note) ||
+                undefined
+              }
               meta={
                 <>
                   {formatFileSize(note.fileSize)} &middot;{" "}

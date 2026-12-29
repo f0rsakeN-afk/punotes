@@ -4,7 +4,7 @@ import BranchesPage from "./pdfs-client";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Notes & PDFs | PuNotes – Purbanchal University Study Materials",
+  title: "Notes & PDFs – Purbanchal University Study Materials",
   description:
     "Browse and download free study materials for Purbanchal University, Computer, Civil, Electrical, Electronics Engineering, BCA, BIT. Semester-wise notes and PDF resources.",
   keywords: [

@@ -174,8 +174,8 @@ export default function FileDropZone({ onUploadComplete, className }: FileDropZo
             <div className="space-y-1">
               <div className="h-1.5 overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full bg-primary transition-[width] duration-200 ease-[var(--motion-ease-standard)]"
-                  style={{ width: `${progress}%` }}
+                  className="h-full w-full origin-left bg-primary transition-transform duration-200 ease-[var(--motion-ease-standard)]"
+                  style={{ transform: `scaleX(${progress / 100})` }}
                 />
               </div>
               <p className="flex items-center gap-1 text-xs text-muted-foreground">

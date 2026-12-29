@@ -3,10 +3,11 @@ import prisma from "@/lib/prisma";
 import { cacheGet, cacheSet } from "@/lib/cache";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { QueryProvider } from "@/components/shared/QueryProvider";
+import { FavoritesProvider } from "@/hooks/useFavorites";
 import { SearchSyllabusClient as SyllabusClient } from "./syllabus-client";
 
 export const metadata: Metadata = {
-  title: "Syllabus | PuNotes – Purbanchal University Complete Syllabus",
+  title: "Syllabus – Purbanchal University Complete Syllabus",
   description:
     "Browse and download the official Purbanchal University syllabus for all engineering branches, Computer, Civil, Electrical, Electronics, BCA, and BIT. Updated semester-wise curriculum.",
   keywords: [
@@ -79,12 +80,14 @@ export default async function SyllabusPage() {
       <div className="mb-8">
         <PageHeader
           title="Syllabus"
-          description="Official syllabus for all branches and semesters"
+          description="Official syllabus for all branches and semesters."
         />
       </div>
 
       <QueryProvider>
-        <SyllabusClient initialData={syllabusData} />
+        <FavoritesProvider>
+          <SyllabusClient initialData={syllabusData} />
+        </FavoritesProvider>
       </QueryProvider>
     </>
   );

@@ -7,9 +7,12 @@ export async function GET() {
     const user = await getStackUser();
 
     if (!user) {
+      // Signed-out is a normal state for a public site. Return 200 so the
+      // browser console stays clean instead of logging an expected 401 on
+      // every page load.
       return NextResponse.json(
-        { message: "You are not authorized. Please signin to get access." },
-        { status: 401, headers: { "Cache-Control": "no-store" } },
+        { user: null, data: null },
+        { status: 200, headers: { "Cache-Control": "no-store" } },
       );
     }
 

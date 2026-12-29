@@ -3,7 +3,6 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
-import axios from "axios";
 import {
   BookOpen,
   Clock,
@@ -22,17 +21,25 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 import type { AnalyticsData } from "./analytics-charts";
 
+// Reserve the same 2-column chart grid as the loaded charts so swapping in
+// Recharts never shifts the cards below.
+function AnalyticsChartsSkeleton() {
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Skeleton className="col-span-full h-[360px] rounded-xl lg:col-span-2" />
+      {Array.from({ length: 3 }).map((_, i) => (
+        <Skeleton key={i} className="h-[360px] rounded-xl" />
+      ))}
+    </div>
+  );
+}
+
 // Recharts is heavy (~100KB+) - load it only when charts scroll into view.
 const AnalyticsCharts = dynamic(
   () => import("./analytics-charts").then((mod) => mod.AnalyticsCharts),
   {
     ssr: false,
-    loading: () => (
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Skeleton className="h-[380px] rounded-xl" />
-        <Skeleton className="h-[380px] rounded-xl" />
-      </div>
-    ),
+    loading: () => <AnalyticsChartsSkeleton />,
   }
 );
 
@@ -50,23 +57,21 @@ function StatCard({
   trendValue?: string;
 }) {
   return (
-    <Card className="py-0">
-      <CardContent className="p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary sm:size-9">
-              <Icon className="size-4" strokeWidth={1.75} />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">{title}</p>
-              <p className="mt-0.5 font-heading text-lg leading-tight font-semibold tracking-tight tabular-nums text-foreground sm:text-xl">
-                {value}
-              </p>
-            </div>
-          </div>
+    <Card className="h-full py-0 max-[339px]:min-h-[122px]">
+      <CardContent className="flex h-full flex-col gap-3 p-4 sm:p-5">
+        <div className="flex min-h-8 items-center gap-2 sm:gap-2.5 lg:min-h-0">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary sm:size-9">
+            <Icon className="size-4" strokeWidth={1.75} />
+          </span>
+          <p className="text-xs leading-4 text-muted-foreground">{title}</p>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <p className="font-heading text-2xl leading-none font-semibold tracking-tight tabular-nums text-foreground sm:text-[1.75rem]">
+            {value}
+          </p>
           {trend && trendValue ? (
             <div
-              className={`flex shrink-0 items-center gap-1 text-[11px] font-medium sm:text-xs ${
+              className={`flex shrink-0 items-center gap-1 text-xs font-medium whitespace-nowrap ${
                 trend === "up"
                   ? "text-success"
                   : "text-destructive"
@@ -86,12 +91,27 @@ function StatCard({
   );
 }
 
+function StatCardSkeleton() {
+  return (
+    <Card className="h-full py-0 max-[339px]:min-h-[122px]">
+      <CardContent className="flex h-full flex-col gap-3 p-4 sm:p-5">
+        <div className="flex min-h-8 items-center gap-2 sm:gap-2.5 lg:min-h-0">
+          <Skeleton className="size-8 shrink-0 rounded-lg sm:size-9" />
+          <Skeleton className="h-4 w-20" />
+        </div>
+        <Skeleton className="h-6 w-16 sm:h-7" />
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function AnalyticsClient() {
   const { data, isLoading, error } = useQuery({
     queryKey: ["analytics"],
     queryFn: async () => {
-      const res = await axios.get<AnalyticsData>("/api/analytics/stats");
-      return res.data;
+      const res = await fetch("/api/analytics/stats");
+      if (!res.ok) throw new Error("Failed to load analytics");
+      return (await res.json()) as AnalyticsData;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
@@ -99,28 +119,21 @@ export default function AnalyticsClient() {
   if (isLoading) {
     return (
       <div className="space-y-8">
-        <PageHeader title="Analytics" description="Track site performance and engagement" />
+        <PageHeader title="Analytics" description="Track site performance and engagement." />
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Card key={i} className="py-0">
-              <CardContent className="p-4 sm:p-5">
-                <div className="flex items-center gap-3">
-                  <Skeleton className="size-9 rounded-lg" />
-                  <div className="space-y-2">
-                    <Skeleton className="h-3 w-20" />
-                    <Skeleton className="h-5 w-14" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            <StatCardSkeleton key={i} />
           ))}
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-3">
-          <Skeleton className="h-[380px] rounded-xl lg:col-span-2" />
-          <Skeleton className="h-[380px] rounded-xl" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <StatCardSkeleton key={i} />
+          ))}
         </div>
+
+        <AnalyticsChartsSkeleton />
       </div>
     );
   }
@@ -128,7 +141,7 @@ export default function AnalyticsClient() {
   if (error || !data) {
     return (
       <div className="space-y-8">
-        <PageHeader title="Analytics" description="Track site performance and engagement" />
+        <PageHeader title="Analytics" description="Track site performance and engagement." />
         <EmptyState
           icon={<Eye className="size-6" />}
           title="Analytics unavailable"
@@ -147,7 +160,7 @@ export default function AnalyticsClient() {
   if (isEmpty) {
     return (
       <div className="space-y-8">
-        <PageHeader title="Analytics" description="Track site performance and engagement" />
+        <PageHeader title="Analytics" description="Track site performance and engagement." />
         <EmptyState
           icon={<Eye className="size-6" />}
           title="No analytics data yet"
@@ -159,7 +172,7 @@ export default function AnalyticsClient() {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Analytics" description="Track site performance and engagement" />
+      <PageHeader title="Analytics" description="Track site performance and engagement." />
 
       {/* Overview Stats */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">

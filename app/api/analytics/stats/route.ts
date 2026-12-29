@@ -24,12 +24,17 @@ export async function GET() {
     const today = startOfDay(new Date());
     const last7Days = subDays(today, 7);
     const last30Days = subDays(today, 30);
+    const prev7Days = subDays(last7Days, 7);
+    const prev30Days = subDays(last30Days, 30);
 
-    // Fetch all data in parallel
+    // Every query is independent, including the two previous-window counts
+    // used for growth, so issue all of them in a single parallel batch.
     const [
       totalVisits,
       last7DaysVisits,
       last30DaysVisits,
+      prev7DaysVisits,
+      prev30DaysVisits,
       uniqueVisitors7Days,
       uniqueVisitors30Days,
       topPages,
@@ -49,6 +54,14 @@ export async function GET() {
 
       // Visits in last 30 days
       prisma.visit.count({ where: { createdAt: { gte: last30Days } } }),
+
+      // Visits in the previous 7 and 30 day windows (growth comparison)
+      prisma.visit.count({
+        where: { createdAt: { gte: prev7Days, lt: last7Days } },
+      }),
+      prisma.visit.count({
+        where: { createdAt: { gte: prev30Days, lt: last30Days } },
+      }),
 
       // Unique visitors (by hashed IP) via COUNT DISTINCT - avoids OOM loading all IPs
       (prisma.$queryRaw`SELECT COUNT(DISTINCT ip)::int as count FROM "Visit" WHERE "createdAt" >= ${last7Days}` as Promise<Array<{ count: number }>>).then((res) => res[0]?.count ?? 0) as Promise<number>,
@@ -89,13 +102,6 @@ export async function GET() {
       prisma.publicLink.count({ where: { status: "PENDING" } }),
     ]);
 
-    // Calculate growth in parallel (avoid sequential waterfall)
-    const prev7Days = subDays(last7Days, 7);
-    const prev30Days = subDays(last30Days, 30);
-    const [prev7DaysVisits, prev30DaysVisits] = await Promise.all([
-      prisma.visit.count({ where: { createdAt: { gte: prev7Days, lt: last7Days } } }),
-      prisma.visit.count({ where: { createdAt: { gte: prev30Days, lt: last30Days } } }),
-    ]);
     const growth7Days = prev7DaysVisits > 0
       ? ((last7DaysVisits - prev7DaysVisits) / prev7DaysVisits) * 100
       : 0;

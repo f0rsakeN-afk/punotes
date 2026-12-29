@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
-import { FileSearch, ScrollText } from "lucide-react";
+import { FileSearch, ScrollText, Eye } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,19 @@ import { formatFileSize, formatResourceDate } from "@/lib/resourceMeta";
 
 const PDFViewerDialog = dynamic(
   () => import("@/components/common/PDFViewerDialog").then((m) => m.PDFViewerDialog),
-  { loading: () => <Button size="sm" disabled>Loading…</Button> }
+  {
+    loading: () => (
+      <Button
+        size="sm"
+        className="pointer-events-none"
+        aria-hidden="true"
+        tabIndex={-1}
+      >
+        <Eye data-icon="inline-start" className="size-3.5" />
+        View
+      </Button>
+    ),
+  }
 );
 
 interface PYQData {

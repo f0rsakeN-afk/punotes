@@ -17,9 +17,15 @@ export interface HomeAnalyticsData {
     uniqueVisitors7Days: number;
   };
   content: {
-    totalUsers: number;
+    totalUsers: number | null;
     anonymousUsers: number | null;
   };
+}
+
+export interface HomeVisitStatsData {
+  totalVisits: number;
+  visits7Days: number;
+  uniqueVisitors7Days: number;
 }
 
 export const ABOUT_STATS_TAG = "about-stats";
@@ -48,35 +54,24 @@ const getCachedAboutStats = unstable_cache(
   }
 );
 
-const getCachedHomeAnalytics = unstable_cache(
-  async (): Promise<HomeAnalyticsData> => {
+const getCachedHomeVisitStats = unstable_cache(
+  async (): Promise<HomeVisitStatsData> => {
     const last7Days = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-    const [
-      totalVisits,
-      visits7Days,
-      uniqueRows,
-      totalUsers,
-      anonymousUsers,
-    ] = await Promise.all([
+    const [totalVisits, visits7Days, uniqueRows] = await Promise.all([
       prisma.visit.count(),
       prisma.visit.count({ where: { createdAt: { gte: last7Days } } }),
       prisma.$queryRaw`
         SELECT COUNT(DISTINCT ip)::int as count FROM "Visit" WHERE "createdAt" >= ${last7Days}
       ` as Promise<Array<{ count: number }>>,
-      prisma.user.count({ where: { status: "ACTIVE" } }),
-      getStackAnonymousUserCount(),
     ]);
 
     return {
-      overview: {
-        totalVisits,
-        visits7Days,
-        uniqueVisitors7Days: uniqueRows[0]?.count ?? 0,
-      },
-      content: { totalUsers, anonymousUsers },
+      totalVisits,
+      visits7Days,
+      uniqueVisitors7Days: uniqueRows[0]?.count ?? 0,
     };
   },
-  ["home-analytics-v2"],
+  ["home-visit-stats-v1"],
   {
     revalidate: HOME_ANALYTICS_TTL,
     tags: [HOME_ANALYTICS_TAG],
@@ -99,14 +94,15 @@ export async function getAboutStats(): Promise<AboutStatsData | null> {
 }
 
 /**
- * Minimal analytics slice rendered on Home. Uses the same 5 minute cadence as
- * `/api/analytics/stats`.
+ * Visit-only slice rendered on Home. User/content counts come from
+ * `getAboutStats()` so the home page never counts users or pages through
+ * Stack Auth twice in the same render.
  */
-export async function getHomeAnalytics(): Promise<HomeAnalyticsData | null> {
+export async function getHomeVisitStats(): Promise<HomeVisitStatsData | null> {
   try {
-    return await getCachedHomeAnalytics();
+    return await getCachedHomeVisitStats();
   } catch (error) {
-    console.error("Error loading home analytics:", error);
+    console.error("Error loading home visit stats:", error);
     return null;
   }
 }

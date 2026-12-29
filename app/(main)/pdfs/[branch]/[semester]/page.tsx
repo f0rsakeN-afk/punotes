@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { cacheGet, cacheSet, buildCacheKey } from "@/lib/cache";
 import { QueryProvider } from "@/components/shared/QueryProvider";
+import { FavoritesProvider } from "@/hooks/useFavorites";
 import { SearchNotesClient as NotesClient } from "./notes-client";
 
 export const revalidate = 3600;
@@ -35,7 +36,7 @@ export async function generateMetadata({
   const decodedBranch = decodeURIComponent(branch).replace(/-/g, " ");
 
   return {
-    title: `${decodedBranch} Semester ${semester} Notes | PuNotes`,
+    title: `${decodedBranch} Semester ${semester} Notes`,
     description: `Download free study notes for ${decodedBranch}, Semester ${semester} at Purbanchal University. Access PDF resources for all subjects, completely free.`,
     keywords: [
       `${decodedBranch} Semester ${semester} Notes`,
@@ -49,7 +50,7 @@ export async function generateMetadata({
     ],
     alternates: { canonical: `/pdfs/${encodeURIComponent(decodedBranch)}/${semester}` },
     openGraph: {
-      title: `${decodedBranch} Semester ${semester} Notes | PuNotes`,
+      title: `${decodedBranch} Semester ${semester} Notes`,
       description: `Access all notes for ${decodedBranch} Semester ${semester}, Purbanchal University.`,
       url: `https://punotes.vercel.app/pdfs/${encodeURIComponent(decodedBranch)}/${semester}`,
       siteName: "PuNotes",
@@ -58,7 +59,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${decodedBranch} S${semester} Notes | PuNotes`,
+      title: `${decodedBranch} S${semester} Notes`,
       description: `Free ${decodedBranch} Semester ${semester} study notes, Purbanchal University.`,
     },
     robots: { index: true, follow: true },
@@ -103,7 +104,9 @@ export default async function NotesPage({
 
   return (
     <QueryProvider>
-      <NotesClient initialData={notesData} />
+      <FavoritesProvider>
+        <NotesClient initialData={notesData} />
+      </FavoritesProvider>
     </QueryProvider>
   );
 }

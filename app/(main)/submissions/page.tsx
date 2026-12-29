@@ -5,7 +5,7 @@ import prisma from "@/lib/prisma";
 import SubmissionsClient from "./submissions-client";
 
 export const metadata: Metadata = {
-  title: "My Submissions | PuNotes",
+  title: "My Submissions",
   description: "Track your submitted Google Drive links and their status",
 };
 

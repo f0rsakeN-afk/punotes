@@ -5,7 +5,7 @@ import { HomeSections } from "@/components/home/HomeSections";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "PuNotes | Purbanchal University Notes, Syllabus & PYQs",
+  title: "Purbanchal University Notes, Syllabus & PYQs",
   description:
     "Your one-stop destination for Purbanchal University (PU) notes, syllabus, previous year questions (PYQs), and academic resources for all engineering branches and semesters. Download PDFs for free.",
   keywords: [

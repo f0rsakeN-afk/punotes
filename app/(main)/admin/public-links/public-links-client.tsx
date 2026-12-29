@@ -66,7 +66,7 @@ export default function PublicLinksClient({
     <>
       <PageHeader
         title="Public Link Submissions"
-        description="Review and approve links submitted by users"
+        description="Review and approve links submitted by users."
         className="mb-8"
       />
 

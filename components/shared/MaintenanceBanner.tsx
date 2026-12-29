@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AlertTriangleIcon, XIcon } from "./ClientIcons";
 
 import { Container } from "./Container";
@@ -9,33 +9,30 @@ import { Container } from "./Container";
 const STORAGE_KEY = "punotes_maintenance_banner_dismissed";
 
 export function MaintenanceBanner() {
-  const [bannerOpen, setBannerOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  // Render on the server so the page height is correct on first paint. The
+  // inline script in app/layout.tsx sets data-banner-dismissed before paint for
+  // visitors who already dismissed it, and globals.css hides it from there.
+  const [bannerOpen, setBannerOpen] = useState(true);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-    const dismissed = localStorage.getItem(STORAGE_KEY);
-    if (!dismissed) {
-      setBannerOpen(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-    if (bannerOpen) {
-      localStorage.removeItem(STORAGE_KEY);
-    } else {
+  const dismiss = () => {
+    setBannerOpen(false);
+    document.documentElement.setAttribute("data-banner-dismissed", "");
+    try {
       localStorage.setItem(STORAGE_KEY, new Date().toISOString());
+    } catch {
+      // Nothing to persist; the banner stays dismissed for this page view.
     }
-  }, [bannerOpen, mounted]);
+  };
 
-  if (!mounted || !bannerOpen) return null;
+  if (!bannerOpen) return null;
 
   return (
-    <div className="relative bg-warning/10">
+    <div
+      data-maintenance-banner=""
+      className="relative bg-warning/10"
+    >
       <Container className="relative flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 border-b border-warning/25 py-2 pr-12 text-center text-xs xl:border-x xl:border-line sm:text-sm">
-        <span className="inline-flex items-center gap-1.5 font-medium text-warning">
+        <span className="inline-flex min-w-[15.16rem] items-center gap-1.5 font-medium text-warning sm:min-w-[17.5rem]">
           <AlertTriangleIcon className="size-4 shrink-0" aria-hidden="true" />
           This site is no longer actively maintained.
         </span>
@@ -52,7 +49,7 @@ export function MaintenanceBanner() {
         <button
           type="button"
           aria-label="Dismiss announcement"
-          onClick={() => setBannerOpen(false)}
+          onClick={dismiss}
           className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <XIcon className="size-4" />

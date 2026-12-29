@@ -5,7 +5,7 @@ import prisma from "@/lib/prisma";
 import FavoritesClient from "./favorites-client";
 
 export const metadata: Metadata = {
-  title: "My Favorites | PuNotes",
+  title: "My Favorites",
   description: "View your saved notes, syllabus, and past questions",
   robots: { index: false, follow: false },
 };

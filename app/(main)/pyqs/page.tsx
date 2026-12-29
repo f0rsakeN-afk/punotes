@@ -3,12 +3,13 @@ import prisma from "@/lib/prisma";
 import { cacheGet, cacheSet } from "@/lib/cache";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { QueryProvider } from "@/components/shared/QueryProvider";
+import { FavoritesProvider } from "@/hooks/useFavorites";
 import { SearchPYQClient as PyqsClient } from "./pyqs-client";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Past Year Questions | PuNotes – Purbanchal University PYQs",
+  title: "Past Year Questions – Purbanchal University PYQs",
   description:
     "Download previous year question papers (PYQs) for Purbanchal University, all branches and semesters covered. Computer Engineering, Civil, Electrical, BCA, BIT and more.",
   keywords: [
@@ -77,12 +78,14 @@ export default async function PyqsPage() {
       <div className="mb-8">
         <PageHeader
           title="Past Questions"
-          description="Previous year question papers for all branches and semesters"
+          description="Previous year question papers for all branches and semesters."
         />
       </div>
 
       <QueryProvider>
-        <PyqsClient initialData={pyqsData} />
+        <FavoritesProvider>
+          <PyqsClient initialData={pyqsData} />
+        </FavoritesProvider>
       </QueryProvider>
     </>
   );

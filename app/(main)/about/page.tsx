@@ -4,7 +4,7 @@ import AboutPage from "./about-client";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "About | PuNotes – Free Academic Platform for PU Students",
+  title: "About – Free Academic Platform for PU Students",
   description:
     "Learn about PuNotes, the open-source academic platform built by Purbanchal University students. Meet the team, explore the tech stack, and understand our mission of free education.",
   keywords: [

@@ -21,18 +21,24 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { useAuthUser } from "@/components/shared/AuthProvider";
 import { Link2, FileText, BookOpen, ScrollText, CheckCircle, Loader2, Users, Upload, AlertTriangle } from "lucide-react";
 import { toast } from "react-hot-toast";
+import type { AboutStatsData } from "@/lib/stats";
+
 const FileDropZone = dynamic(
   () => import("@/components/upload/FileDropZone"),
   {
     ssr: false,
     loading: () => (
-      <div className="h-28 animate-pulse rounded-lg bg-muted" aria-hidden="true" />
+      <div
+        className="h-[154px] animate-pulse rounded-xl border border-dashed border-border bg-muted/40"
+        aria-hidden="true"
+      />
     ),
   }
 );
 
 interface ShareClientProps {
   branches: string[];
+  stats: AboutStatsData | null;
 }
 
 const TYPE_OPTIONS = {
@@ -43,18 +49,9 @@ const TYPE_OPTIONS = {
 
 type ResourceType = keyof typeof TYPE_OPTIONS;
 
-interface Stats {
-  userCount: number;
-  anonymousUsers: number | null;
-  notesCount: number;
-  syllabusCount: number;
-  pyqCount: number;
-}
-
-export default function ShareClient({ branches }: ShareClientProps) {
+export default function ShareClient({ branches, stats }: ShareClientProps) {
   const user = useAuthUser();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [stats, setStats] = useState<Stats | null>(null);
   const [uploadMethod, setUploadMethod] = useState<"link" | "upload">("link");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
@@ -66,19 +63,6 @@ export default function ShareClient({ branches }: ShareClientProps) {
     title: "",
     description: "",
   });
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/stats/about")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && data) setStats(data);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   // Clear URL when switching upload methods
   useEffect(() => {
@@ -169,26 +153,28 @@ export default function ShareClient({ branches }: ShareClientProps) {
 
       {/* Stats Section */}
       {stats && (
-        <div className="frame-line-bottom mb-8 grid grid-cols-2 gap-x-6 gap-y-6 pb-8 md:grid-cols-4">
+        <dl className="frame-line-bottom mb-8 grid grid-cols-2 gap-x-6 gap-y-6 pb-8 md:grid-cols-4">
           {[
             { icon: Users, label: "Registered Users", value: stats.userCount.toLocaleString() },
-            { icon: FileText, label: "Notes", value: stats.notesCount },
-            { icon: BookOpen, label: "Syllabus", value: stats.syllabusCount },
-            { icon: ScrollText, label: "Past Questions", value: stats.pyqCount },
+            { icon: FileText, label: "Notes", value: stats.notesCount.toLocaleString() },
+            { icon: BookOpen, label: "Syllabus", value: stats.syllabusCount.toLocaleString() },
+            { icon: ScrollText, label: "Past Questions", value: stats.pyqCount.toLocaleString() },
           ].map((stat) => (
-            <div key={stat.label} className="flex items-center gap-3">
-              <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-card text-primary shadow-xs">
-                <stat.icon className="size-4" strokeWidth={1.75} />
-              </div>
-              <div className="min-w-0">
-                <p className="font-heading text-xl leading-tight font-semibold tracking-tight tabular-nums text-foreground">
-                  {stat.value}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">{stat.label}</p>
-              </div>
+            <div key={stat.label} className="min-w-0">
+              <dt className="flex items-center gap-2 text-[0.8125rem] leading-5 font-medium text-muted-foreground">
+                <stat.icon
+                  className="size-4 shrink-0 text-primary"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <span>{stat.label}</span>
+              </dt>
+              <dd className="mt-2 font-heading text-3xl leading-none font-semibold tracking-tight text-foreground tabular-nums sm:text-[2rem]">
+                {stat.value}
+              </dd>
             </div>
           ))}
-        </div>
+        </dl>
       )}
 
       <div className="grid w-full min-w-0 gap-6 lg:grid-cols-5 lg:items-start lg:gap-8">

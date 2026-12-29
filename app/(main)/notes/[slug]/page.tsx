@@ -1,13 +1,7 @@
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
+import { getReadme } from "@/lib/readme";
 import ReadmeClient from "./readme-client";
-import { QueryClient, dehydrate, HydrationBoundary } from "@tanstack/react-query";
-import { QueryProvider } from "@/components/shared/QueryProvider";
-import axios from "axios";
-
-const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-const GITHUB_OWNER = process.env.GITHUB_OWNER || "f0rsaken-afk";
-const GITHUB_REPO = process.env.GITHUB_REPO || "punotes-content";
 
 export async function generateMetadata({
   params,
@@ -23,34 +17,49 @@ export async function generateMetadata({
 
   if (!readme) {
     return {
-      title: "Note Not Found | PuNotes",
+      title: "Note Not Found",
       description: "The requested study note could not be found.",
     };
   }
 
+  const branch = readme.branch?.trim();
+  const semester = readme.semester?.trim();
+  const descriptor = [
+    branch,
+    semester ? `Semester ${semester}` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+
   return {
-    title: `${readme.title} | PuNotes`,
-    description: `Study notes for ${readme.title}, ${readme.branch}, Semester ${readme.semester}. Free Purbanchal University academic resources.`,
+    title: readme.title,
+    description: descriptor
+      ? `Study notes for ${readme.title}, ${descriptor}. Free Purbanchal University academic resources.`
+      : `Study notes for ${readme.title}. Free Purbanchal University academic resources.`,
     keywords: [
       readme.title,
-      `${readme.branch} Notes`,
-      `Semester ${readme.semester}`,
+      ...(branch ? [`${branch} Notes`] : []),
+      ...(semester ? [`Semester ${semester}`] : []),
       "Purbanchal University",
       "PU Notes",
       "Engineering Notes Nepal",
     ],
     alternates: { canonical: `/notes/${slug}` },
     openGraph: {
-      title: `${readme.title} | PuNotes`,
-      description: `${readme.branch} Semester ${readme.semester}, ${readme.title}. Free study notes.`,
+      title: readme.title,
+      description: descriptor
+        ? `${descriptor}, ${readme.title}. Free study notes.`
+        : `${readme.title}. Free study notes.`,
       url: `https://punotes.vercel.app/notes/${slug}`,
       type: "article",
       siteName: "PuNotes",
     },
     twitter: {
       card: "summary",
-      title: `${readme.title} | PuNotes`,
-      description: `Free study notes for ${readme.branch} Semester ${readme.semester}.`,
+      title: readme.title,
+      description: descriptor
+        ? `Free study notes for ${descriptor}.`
+        : `Free study notes for ${readme.title}.`,
     },
     robots: { index: true, follow: true },
   };
@@ -62,31 +71,7 @@ export default async function ReadmePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const { readme, error } = await getReadme(slug);
 
-  const queryClient = new QueryClient();
-  await queryClient.prefetchQuery({
-    queryKey: ["readme", slug],
-    queryFn: async () => {
-      const readme = await prisma.readme.findUnique({ where: { slug } });
-      if (!readme) return null;
-
-      const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${readme.githubPath}`;
-      const resp = await axios.get(url, {
-        headers: {
-          Authorization: `Bearer ${GITHUB_TOKEN}`,
-          Accept: "application/vnd.github.v3.raw",
-        },
-      });
-
-      return { ...readme, content: resp.data };
-    },
-  });
-
-  return (
-    <QueryProvider>
-      <HydrationBoundary state={dehydrate(queryClient)}>
-        <ReadmeClient />
-      </HydrationBoundary>
-    </QueryProvider>
-  );
+  return <ReadmeClient readme={readme} loadError={error} />;
 }

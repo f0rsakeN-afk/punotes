@@ -57,7 +57,7 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
     <>
       <PageHeader
         title="My Submissions"
-        description="Track the status of your shared Google Drive links"
+        description="Track the status of your shared Google Drive links."
         className="mb-8"
       />
 

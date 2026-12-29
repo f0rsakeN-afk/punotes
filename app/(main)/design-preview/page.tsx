@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import DesignPreviewClient from "./design-preview-client";
 
 export const metadata: Metadata = {
-  title: "Design Preview | PuNotes",
+  title: "Design Preview",
   robots: { index: false, follow: false },
 };
 

@@ -3,6 +3,7 @@
 import { useEffect, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
+import { applyThemePreference, persistThemeMode } from "@/lib/theme";
 
 function notifySuccess(
   message: ReactElement | string,
@@ -61,7 +62,8 @@ export function KeyboardShortcuts() {
       if (isThemeToggle) {
         e.preventDefault();
         const newTheme = theme === "dark" ? "light" : "dark";
-        setTheme(newTheme);
+        applyThemePreference(setTheme, newTheme);
+        persistThemeMode(newTheme);
         notifySuccess(`${newTheme.charAt(0).toUpperCase() + newTheme.slice(1)} mode`);
       }
 
