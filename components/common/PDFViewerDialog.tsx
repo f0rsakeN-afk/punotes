@@ -11,7 +11,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Eye, ExternalLink, Loader } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { getPreviewUrl, getFileId } from "@/utils/googleDrive";
+
+const IFRAME_LOAD_TIMEOUT_MS = 12000;
 
 interface PDFViewerDialogProps {
   url: string;
@@ -19,9 +22,92 @@ interface PDFViewerDialogProps {
   buttonClassName?: string;
 }
 
-export function PDFViewerDialog({ url, title, buttonClassName }: PDFViewerDialogProps) {
-  const [open, setOpen] = useState(false);
+function PreviewFrame({
+  previewUrl,
+  title,
+}: {
+  previewUrl: string;
+  title: string;
+}) {
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (loaded || failed) return;
+    const timer = setTimeout(() => setFailed(true), IFRAME_LOAD_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [loaded, failed, attempt]);
+
+  const retry = () => {
+    setLoaded(false);
+    setFailed(false);
+    setAttempt((count) => count + 1);
+  };
+
+  return (
+    <div className="relative min-h-0 flex-1 bg-background">
+      {!loaded && !failed && (
+        <div
+          className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background"
+          role="status"
+          aria-live="polite"
+        >
+          <Loader
+            className="size-5 animate-spin text-muted-foreground"
+            aria-hidden="true"
+          />
+          <span className="text-xs text-muted-foreground">
+            Loading preview...
+          </span>
+        </div>
+      )}
+
+      {failed ? (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background p-6 text-center">
+          <p className="text-sm font-medium text-foreground">
+            Preview is taking too long to load
+          </p>
+          <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
+            The file may be large or your connection may be slow. Try again or
+            open it in a new tab.
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button type="button" size="sm" onClick={retry}>
+              Try again
+            </Button>
+            <Button type="button" size="sm" variant="outline" asChild>
+              <a href={previewUrl} target="_blank" rel="noopener noreferrer">
+                Open preview
+              </a>
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <iframe
+          key={attempt}
+          src={previewUrl}
+          title={`${title} preview`}
+          aria-label={`PDF preview: ${title}`}
+          className="h-full w-full border-0"
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          allow="autoplay"
+        />
+      )}
+    </div>
+  );
+}
+
+export function PDFViewerDialog({
+  url,
+  title,
+  buttonClassName,
+}: PDFViewerDialogProps) {
+  // Drive files mirror the open state into `?preview=<fileId>` so the preview
+  // can be linked to and closed with the browser back button. Other URLs keep
+  // a local open flag.
+  const [localOpen, setLocalOpen] = useState(false);
 
   const router = useRouter();
   const pathname = usePathname();
@@ -29,49 +115,65 @@ export function PDFViewerDialog({ url, title, buttonClassName }: PDFViewerDialog
 
   const fileId = getFileId(url);
   const previewUrl = getPreviewUrl(url);
-
-  // Auto-open if URL already has this file's preview param
-  useEffect(() => {
-    if (fileId && searchParams.get("preview") === fileId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setOpen(true);
-    }
-  }, [fileId, searchParams]);
+  const queryOpen = fileId !== null && searchParams.get("preview") === fileId;
+  const open = fileId !== null ? queryOpen : localOpen;
 
   const handleOpen = () => {
-    setLoaded(false);
-    setOpen(true);
     if (fileId) {
       const params = new URLSearchParams(searchParams.toString());
       params.set("preview", fileId);
-      router.push(`${pathname}?${params.toString()}`);
+      router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    } else {
+      setLocalOpen(true);
     }
   };
 
   const handleOpenChange = (isOpen: boolean) => {
-    setOpen(isOpen);
-    if (!isOpen && fileId) {
+    if (isOpen) return;
+    if (fileId) {
       const params = new URLSearchParams(searchParams.toString());
       params.delete("preview");
       const query = params.toString();
-      router.push(query ? `${pathname}?${query}` : pathname);
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
+    } else {
+      setLocalOpen(false);
     }
   };
 
   return (
     <>
-      <Button size="sm" className={buttonClassName} onClick={handleOpen}>
-        <Eye data-icon="inline-start" className="size-3.5" />
+      <Button
+        type="button"
+        size="sm"
+        className={cn("h-9 sm:h-8", buttonClassName)}
+        onClick={handleOpen}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+      >
+        <Eye
+          data-icon="inline-start"
+          className="size-3.5"
+          aria-hidden="true"
+        />
         View
       </Button>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent
           className="flex flex-col gap-0 overflow-hidden p-0"
-          style={{ width: "95vw", height: "92vh", maxWidth: "none" }}
+          style={{
+            width: "95vw",
+            height: "92dvh",
+            maxWidth: "none",
+            maxHeight: "92dvh",
+          }}
         >
           <DialogHeader className="shrink-0 flex-row items-center justify-between border-b border-line px-5 py-3">
-            <DialogTitle className="truncate text-sm font-semibold">{title}</DialogTitle>
+            <DialogTitle className="truncate text-sm font-semibold">
+              {title}
+            </DialogTitle>
             <DialogDescription className="sr-only">
               PDF preview for {title}
             </DialogDescription>
@@ -79,28 +181,14 @@ export function PDFViewerDialog({ url, title, buttonClassName }: PDFViewerDialog
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mr-8 flex shrink-0 items-center gap-1.5 rounded-sm text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="mr-8 flex min-h-9 shrink-0 items-center gap-1.5 rounded-sm text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-0"
             >
-              <ExternalLink className="size-3.5" />
+              <ExternalLink className="size-3.5" aria-hidden="true" />
               Open in Drive
             </a>
           </DialogHeader>
 
-          <div className="relative min-h-0 flex-1">
-            {!loaded && (
-              <div className="absolute inset-0 flex items-center justify-center bg-background">
-                <Loader className="size-5 animate-spin text-muted-foreground" />
-              </div>
-            )}
-            <iframe
-              src={previewUrl}
-              title={`${title} preview`}
-              aria-label={`PDF preview: ${title}`}
-              className="h-full w-full border-0"
-              onLoad={() => setLoaded(true)}
-              allow="autoplay"
-            />
-          </div>
+          <PreviewFrame previewUrl={previewUrl} title={title} />
         </DialogContent>
       </Dialog>
     </>

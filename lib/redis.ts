@@ -6,12 +6,15 @@ const globalForRedis = global as unknown as {
 };
 
 function createRedisClient() {
-  // validate env lazily to avoid build-time crash; use process.env directly with fallback
+  // Validate env lazily to avoid build-time crash; use process.env directly with fallback.
   const redisUrl = process.env.REDIS_URL;
   if (!redisUrl && process.env.NODE_ENV === "production") {
     console.warn("[Redis] REDIS_URL missing in production");
   }
+
   const client = createClient({
+    // The node-redis client connects to localhost by default when url is
+    // undefined, which is fine for local development.
     url: redisUrl,
     socket: {
       connectTimeout: 5000,
@@ -25,12 +28,22 @@ function createRedisClient() {
     }
   });
 
+  // Without an error listener the client can crash the process during
+  // startup disconnects. Keep one attached permanently.
+  client.on('reconnecting', () => {
+    if (process.env.NODE_ENV !== 'production') {
+      console.log('[Redis] Reconnecting');
+    }
+  });
+
   return client;
 }
 
+// A single client per process is required in every environment. Hot-reload
+// in dev used to keep extra sockets alive; production restarts re-create the
+// client per module instance without this singleton.
 export const redis = globalForRedis.redis ?? createRedisClient();
-
-if (process.env.NODE_ENV !== 'production') globalForRedis.redis = redis;
+globalForRedis.redis = redis;
 
 export async function getRedis() {
   if (redis.isReady) return redis;
@@ -39,7 +52,24 @@ export async function getRedis() {
   // should open one socket, not race several connect() calls against the
   // client's "Socket already opened" error.
   if (!globalForRedis.redisConnectPromise) {
-    if (redis.isOpen) return redis;
+    if (redis.isOpen) {
+      // Socket already open but handshake still in progress; wait for ready.
+      await new Promise<void>((resolve) => {
+        if (redis.isReady) return resolve();
+        const onReady = () => {
+          redis.off('error', onError);
+          resolve();
+        };
+        const onError = () => {
+          redis.off('ready', onReady);
+          resolve();
+        };
+        redis.once('ready', onReady);
+        redis.once('error', onError);
+      });
+      return redis;
+    }
+
     globalForRedis.redisConnectPromise = redis
       .connect()
       .then(() => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ import {
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { PageHeader } from "@/components/shared/PageHeader";
-import { useAuthUser } from "@/components/shared/AuthProvider";
+import { useAuth } from "@/components/shared/AuthProvider";
 import { Link2, FileText, BookOpen, ScrollText, CheckCircle, Loader2, Users, Upload, AlertTriangle } from "lucide-react";
 import { toast } from "react-hot-toast";
 import type { AboutStatsData } from "@/lib/stats";
@@ -50,7 +50,7 @@ const TYPE_OPTIONS = {
 type ResourceType = keyof typeof TYPE_OPTIONS;
 
 export default function ShareClient({ branches, stats }: ShareClientProps) {
-  const user = useAuthUser();
+  const { user, isLoading: authLoading } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [uploadMethod, setUploadMethod] = useState<"link" | "upload">("link");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -60,18 +60,24 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
     semester: "",
     type: "NOTES" as ResourceType,
     subject: "",
+    year: "",
     title: "",
     description: "",
   });
 
-  // Clear URL when switching upload methods
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+  const handleUploadMethodChange = (value: string) => {
+    const next = value as "link" | "upload";
+    setUploadMethod(next);
     setForm((prev) => ({ ...prev, url: "" }));
-  }, [uploadMethod]);
+    setErrors((prev) => ({ ...prev, url: "" }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (uploadMethod === "upload" && authLoading) {
+      return;
+    }
 
     if (uploadMethod === "upload" && !user) {
       toast.error("Sign in to upload files directly");
@@ -83,6 +89,9 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
     else if (uploadMethod === "link" && !form.url.includes("drive.google.com")) newErrors.url = "Only Google Drive links are accepted";
     if (!form.branch) newErrors.branch = "Branch is required";
     if (!form.semester) newErrors.semester = "Semester is required";
+    if (form.type === "PYQ" && !/^\d{4}$/.test(form.year.trim())) {
+      newErrors.year = "Enter a valid 4-digit year";
+    }
     if (!form.title.trim()) newErrors.title = "Title is required";
     if (form.title.trim().length > 0 && form.title.trim().length < 3) newErrors.title = "Title must be at least 3 characters";
     setErrors(newErrors);
@@ -102,6 +111,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
           semester: form.semester,
           type: form.type,
           subject: form.subject || undefined,
+          year: form.type === "PYQ" ? form.year.trim() : undefined,
           title: form.title,
           description: form.description || undefined,
         }),
@@ -113,20 +123,28 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
         throw new Error(data?.error || "Failed to submit link");
       }
       toast.success("Link submitted! It will be reviewed by an admin.");
-      // Loaded on demand - keeps canvas-confetti out of the initial page bundle.
-      const { default: confetti } = await import("canvas-confetti");
-      confetti({
-        particleCount: 80,
-        spread: 65,
-        origin: { y: 0.65 },
-        colors: ["#b4532a", "#d97706", "#a8a29e", "#e7e5e4"],
-      });
+      // Confetti is decoration only; skip the dynamic import and animation for
+      // visitors who ask for reduced motion.
+      const prefersReducedMotion =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!prefersReducedMotion) {
+        // Loaded on demand - keeps canvas-confetti out of the initial page bundle.
+        const { default: confetti } = await import("canvas-confetti");
+        confetti({
+          particleCount: 80,
+          spread: 65,
+          origin: { y: 0.65 },
+          colors: ["#b4532a", "#d97706", "#a8a29e", "#e7e5e4"],
+        });
+      }
       setForm({
         url: "",
         branch: "",
         semester: "",
         type: "NOTES",
         subject: "",
+        year: "",
         title: "",
         description: "",
       });
@@ -184,14 +202,14 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
             <CardContent className="min-w-0 p-6 sm:p-8">
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Upload Method Toggle */}
-                <Tabs value={uploadMethod} onValueChange={(v) => setUploadMethod(v as "link" | "upload")}>
+                <Tabs value={uploadMethod} onValueChange={handleUploadMethodChange}>
                   <TabsList className="w-full">
                     <TabsTrigger value="link" className="flex-1 gap-1.5 px-2 text-xs sm:gap-2 sm:text-sm">
-                      <Link2 className="hidden size-4 sm:block" />
+                      <Link2 className="hidden size-4 sm:block" aria-hidden="true" />
                       Google Drive Link
                     </TabsTrigger>
                     <TabsTrigger value="upload" className="flex-1 gap-1.5 px-2 text-xs sm:gap-2 sm:text-sm">
-                      <Upload className="hidden size-4 sm:block" />
+                      <Upload className="hidden size-4 sm:block" aria-hidden="true" />
                       Upload File
                     </TabsTrigger>
                   </TabsList>
@@ -216,7 +234,12 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                   </TabsContent>
 
                   <TabsContent value="upload" className="mt-4 space-y-2">
-                    {!user ? (
+                    {authLoading ? (
+                      <div
+                        className="h-[154px] animate-pulse rounded-xl border border-dashed border-border bg-muted/40"
+                        aria-hidden="true"
+                      />
+                    ) : !user ? (
                       <div className="rounded-xl border border-dashed border-border bg-muted/30 p-6 text-center">
                         <div className="mx-auto mb-3 grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
                           <Upload className="size-4" aria-hidden="true" />
@@ -227,19 +250,25 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                         <p className="mt-1 text-xs text-muted-foreground">
                           Guests can still share resources with a Google Drive link.
                         </p>
-                        <Button asChild size="sm" variant="outline" className="mt-4">
+                        <Button asChild size="sm" variant="outline" className="mt-4 h-9 sm:h-8">
                           <Link href="/handler/sign-in">Sign in to upload</Link>
                         </Button>
                       </div>
                     ) : (
                       <>
-                        <Label>
+                        <Label htmlFor="share-file">
                           File <span className="text-destructive">*</span>
                         </Label>
                         <FileDropZone
-                          onUploadComplete={(url) => { setForm({ ...form, url }); if (errors.url) setErrors((p) => ({ ...p, url: "" })); }}
+                          id="share-file"
+                          aria-invalid={!!errors.url}
+                          aria-describedby={errors.url ? "share-file-error" : undefined}
+                          onUploadComplete={(url) => {
+                            setForm((prev) => ({ ...prev, url }));
+                            if (errors.url) setErrors((p) => ({ ...p, url: "" }));
+                          }}
                         />
-                        {errors.url && <p className="text-sm text-destructive" role="alert">{errors.url}</p>}
+                        {errors.url && <p id="share-file-error" className="text-sm text-destructive" role="alert">{errors.url}</p>}
                         <p className="text-xs text-muted-foreground">
                           Max file size: 25MB. Accepted formats: PDF, DOCX
                         </p>
@@ -275,7 +304,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                     <SelectTrigger id="share-type" className="w-full">
                       <SelectValue>
                         <span className="flex items-center gap-2">
-                          <SelectedTypeIcon className="size-4" />
+                          <SelectedTypeIcon className="size-4" aria-hidden="true" />
                           {selectedType.label}
                         </span>
                       </SelectValue>
@@ -286,7 +315,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                         return (
                           <SelectItem key={key} value={key}>
                             <div className="flex items-center gap-2">
-                              <option.icon className="size-4" />
+                              <option.icon className="size-4" aria-hidden="true" />
                               {option.label}
                             </div>
                           </SelectItem>
@@ -306,6 +335,34 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                   />
                 </div>
+
+                {/* Year for past questions */}
+                {form.type === "PYQ" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="year">
+                      Exam Year <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="year"
+                      inputMode="numeric"
+                      maxLength={4}
+                      placeholder="e.g., 2025"
+                      value={form.year}
+                      onChange={(e) => {
+                        setForm({ ...form, year: e.target.value.replace(/\D/g, "").slice(0, 4) });
+                        if (errors.year) setErrors((p) => ({ ...p, year: "" }));
+                      }}
+                      required
+                      aria-invalid={!!errors.year}
+                      aria-describedby={errors.year ? "year-error" : undefined}
+                    />
+                    {errors.year && (
+                      <p id="year-error" className="text-sm text-destructive" role="alert">
+                        {errors.year}
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* Branch and Semester */}
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -369,17 +426,19 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                   type="submit"
                   size="lg"
                   className="w-full"
-                  disabled={isSubmitting}
+                  disabled={
+                    isSubmitting || (uploadMethod === "upload" && authLoading)
+                  }
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="size-4 animate-spin" />
+                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                       Submitting...
                     </>
                   ) : (
                     <>
                       Submit
-                      <CheckCircle className="size-4" />
+                      <CheckCircle className="size-4" aria-hidden="true" />
                     </>
                   )}
                 </Button>
@@ -409,7 +468,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
             </CardHeader>
             <CardContent className="space-y-5 text-sm">
               <Alert variant="warning">
-                <AlertTriangle className="size-4" />
+                <AlertTriangle className="size-4" aria-hidden="true" />
                 <AlertTitle>Limited Storage</AlertTitle>
                 <AlertDescription>
                   We have limited storage space. Please only upload necessary files. Avoid duplicates or low-quality scans. Compress images before uploading.

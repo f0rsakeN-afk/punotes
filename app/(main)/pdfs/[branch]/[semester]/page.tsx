@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
-import { cacheGet, cacheSet, buildCacheKey } from "@/lib/cache";
+import { getCachedOrSet, buildCacheKey } from "@/lib/cache";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { FavoritesProvider } from "@/hooks/useFavorites";
 import { SearchNotesClient as NotesClient } from "./notes-client";
@@ -70,27 +70,21 @@ async function getNotes(branch: string, semester: string) {
   const decodedBranch = decodeURIComponent(branch).replace(/-/g, " ");
   const cacheKey = buildCacheKey("pdfs", decodedBranch, semester);
 
-  // Try cache first
-  const cached = await cacheGet<unknown>(cacheKey);
-  if (cached) {
-    return cached;
-  }
-
-  const data = await prisma.notes.findMany({
-    where: {
-      branch: {
-        contains: decodedBranch,
-        mode: "insensitive",
-      },
-      semester: semester,
-    },
-    orderBy: { createdAt: "asc" },
-  });
-
-  // Store in cache for 24 hours
-  await cacheSet(cacheKey, data, { expire: 86400 });
-
-  return data;
+  return getCachedOrSet(
+    cacheKey,
+    () =>
+      prisma.notes.findMany({
+        where: {
+          branch: {
+            contains: decodedBranch,
+            mode: "insensitive",
+          },
+          semester: semester,
+        },
+        orderBy: { createdAt: "asc" },
+      }),
+    { expire: 86400 }
+  );
 }
 
 export default async function NotesPage({

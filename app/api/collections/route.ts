@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { stackServerApp } from "@/stack/server";
+import { getSessionIdentity } from "@/lib/auth";
 import { cacheGet, cacheSet, cacheDelete, buildCacheKey } from "@/lib/cache";
 import { z } from "zod";
 import { rateLimiters } from "@/lib/rateLimit";
 import { validateCsrf } from "@/lib/csrf";
-import { validateBodySize } from "@/lib/requestLimits";
+import { readLimitedJson } from "@/lib/requestLimits";
 import { sanitizeError, ERROR_MESSAGES } from "@/lib/sanitizeError";
 
 const collectionSchema = z.object({
@@ -13,27 +13,30 @@ const collectionSchema = z.object({
   description: z.string().max(200).optional().refine((v) => !v || !/[<>]/.test(v), "Description must not contain < or >"),
 });
 
-const COLLECTION_CACHE_TTL = 3600; // 1 hour
+const COLLECTION_CACHE_TTL = 300; // 5 minutes
 
 export async function GET() {
   try {
-    const user = await stackServerApp.getUser();
-    if (!user) {
+    const session = await getSessionIdentity();
+    if (!session) {
       return NextResponse.json({ error: "Authentication required" }, { status: 401 });
     }
+    if (session.blocked) {
+      return NextResponse.json({ error: ERROR_MESSAGES.FORBIDDEN }, { status: 403 });
+    }
+    const userId = session.stackUser.id;
 
-    // Try cache first
-    const cacheKey = buildCacheKey("collections", user.id);
+    const cacheKey = buildCacheKey("collections", userId);
     const cached = await cacheGet<unknown[]>(cacheKey);
     if (cached) {
       return NextResponse.json(
         { data: cached, cached: true },
-        { headers: { "Cache-Control": "private, max-age=60, stale-while-revalidate=300" } }
+        { headers: { "Cache-Control": "private, no-store" } }
       );
     }
 
     const collections = await prisma.collection.findMany({
-      where: { userId: user.id },
+      where: { userId },
       include: {
         _count: {
           select: { items: true },
@@ -50,30 +53,23 @@ export async function GET() {
       createdAt: c.createdAt,
     }));
 
-    // Cache for 5 minutes
     await cacheSet(cacheKey, data, { expire: COLLECTION_CACHE_TTL });
 
     return NextResponse.json(
       { data, cached: false },
-      { headers: { "Cache-Control": "private, max-age=60, stale-while-revalidate=300" } }
+      { headers: { "Cache-Control": "private, no-store" } }
     );
   } catch (error) {
-    console.error("Error fetching collections:", error);
-    return NextResponse.json({ error: "Failed to fetch collections" }, { status: 500 });
+    console.error("Error fetching collections:", sanitizeError(error));
+    return NextResponse.json({ error: ERROR_MESSAGES.SERVER_ERROR }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   try {
-    // CSRF validation
     const csrfError = validateCsrf(req);
     if (csrfError) return csrfError;
 
-    // Body size validation
-    const sizeError = validateBodySize(req);
-    if (sizeError) return sizeError;
-
-    // Rate limit: 20 requests per minute
     const rateLimit = await rateLimiters.strict(req);
     if (!rateLimit.success) {
       return NextResponse.json(
@@ -82,21 +78,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const user = await stackServerApp.getUser();
-    if (!user) {
+    const session = await getSessionIdentity();
+    if (!session) {
       return NextResponse.json({ error: ERROR_MESSAGES.AUTH_REQUIRED }, { status: 401 });
     }
+    if (session.blocked) {
+      return NextResponse.json({ error: ERROR_MESSAGES.FORBIDDEN }, { status: 403 });
+    }
+    const userId = session.stackUser.id;
 
-    const body = await req.json();
-    const parsed = collectionSchema.safeParse(body);
+    const bodyResult = await readLimitedJson(req);
+    if (!bodyResult.ok) return bodyResult.response;
 
+    const parsed = collectionSchema.safeParse(bodyResult.data);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
     }
 
-    // Check for duplicate name
     const existing = await prisma.collection.findUnique({
-      where: { userId_name: { userId: user.id, name: parsed.data.name } },
+      where: { userId_name: { userId, name: parsed.data.name } },
       select: { id: true },
     });
 
@@ -106,14 +106,13 @@ export async function POST(req: NextRequest) {
 
     const collection = await prisma.collection.create({
       data: {
-        userId: user.id,
+        userId,
         name: parsed.data.name,
         description: parsed.data.description,
       },
     });
 
-    // Invalidate cache
-    await cacheDelete(buildCacheKey("collections", user.id));
+    await cacheDelete(buildCacheKey("collections", userId));
 
     return NextResponse.json({ id: collection.id, name: collection.name, itemCount: 0 }, { status: 201 });
   } catch (error) {

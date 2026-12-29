@@ -42,14 +42,14 @@ export function ResourceCard({
           <Icon className="size-4" strokeWidth={1.75} />
         </span>
         <div className="min-w-0 flex-1">
-          <p
+          <h3
             className={cn(
               "truncate font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground",
               titleClassName
             )}
           >
             {title}
-          </p>
+          </h3>
           {subtitle ? (
             <p className="mt-0.5 truncate text-xs text-muted-foreground">{subtitle}</p>
           ) : null}

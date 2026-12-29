@@ -1,12 +1,18 @@
 import toast from "react-hot-toast";
 import { feedbackInput } from "@/schema/feedbackSchema";
-import axiosInstance from "./axios";
+import { apiFetch } from "@/lib/apiClient";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getFeedbackResponse } from "@/types/feedback";
 
+interface FeedbackSubmitResponse {
+  message?: string;
+}
+
 async function sendFeedback(data: feedbackInput) {
-  const response = await axiosInstance.post(`/api/feedback/`, data);
-  return response.data;
+  return apiFetch<FeedbackSubmitResponse>("/api/feedback", {
+    method: "POST",
+    json: data,
+  });
 }
 
 export function useSendFeedback() {
@@ -15,7 +21,7 @@ export function useSendFeedback() {
     mutationFn: sendFeedback,
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["getFeedbackData"] });
-      toast.success(data.message || "Feedback submitted successfully.");
+      toast.success(data?.message || "Feedback submitted successfully.");
     },
     onError: (error) => {
       toast.error(
@@ -25,9 +31,14 @@ export function useSendFeedback() {
   });
 }
 
+interface FeedbackListResponse {
+  data?: getFeedbackResponse[];
+  error?: string;
+}
+
 async function getFeedbackData(): Promise<getFeedbackResponse[]> {
-  const response = await axiosInstance.get("/api/feedback/");
-  return response.data.data;
+  const response = await apiFetch<FeedbackListResponse>("/api/feedback");
+  return response.data ?? [];
 }
 
 export function useGetFeedbackData() {

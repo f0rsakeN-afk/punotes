@@ -9,12 +9,14 @@ import {
   Eye,
   FileText,
   Ghost,
+  RefreshCw,
   ScrollText,
   TrendingDown,
   TrendingUp,
   Users,
 } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -60,7 +62,10 @@ function StatCard({
     <Card className="h-full py-0 max-[339px]:min-h-[122px]">
       <CardContent className="flex h-full flex-col gap-3 p-4 sm:p-5">
         <div className="flex min-h-8 items-center gap-2 sm:gap-2.5 lg:min-h-0">
-          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary sm:size-9">
+          <span
+            aria-hidden="true"
+            className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary sm:size-9"
+          >
             <Icon className="size-4" strokeWidth={1.75} />
           </span>
           <p className="text-xs leading-4 text-muted-foreground">{title}</p>
@@ -78,9 +83,9 @@ function StatCard({
               }`}
             >
               {trend === "up" ? (
-                <TrendingUp className="size-3" />
+                <TrendingUp className="size-3" aria-hidden="true" />
               ) : (
-                <TrendingDown className="size-3" />
+                <TrendingDown className="size-3" aria-hidden="true" />
               )}
               {trendValue}
             </div>
@@ -106,10 +111,10 @@ function StatCardSkeleton() {
 }
 
 export default function AnalyticsClient() {
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error, isFetching, refetch } = useQuery({
     queryKey: ["analytics"],
-    queryFn: async () => {
-      const res = await fetch("/api/analytics/stats");
+    queryFn: async ({ signal }) => {
+      const res = await fetch("/api/analytics/stats", { signal });
       if (!res.ok) throw new Error("Failed to load analytics");
       return (await res.json()) as AnalyticsData;
     },
@@ -143,9 +148,25 @@ export default function AnalyticsClient() {
       <div className="space-y-8">
         <PageHeader title="Analytics" description="Track site performance and engagement." />
         <EmptyState
-          icon={<Eye className="size-6" />}
+          icon={<Eye className="size-6" aria-hidden="true" />}
           title="Analytics unavailable"
-          description="No data available yet, analytics will appear once visits are tracked."
+          description="We couldn't load the analytics data. Check your connection and try again."
+          action={
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => void refetch()}
+              disabled={isFetching}
+            >
+              <RefreshCw
+                data-icon="inline-start"
+                className="size-3.5"
+                aria-hidden="true"
+              />
+              {isFetching ? "Retrying..." : "Try again"}
+            </Button>
+          }
         />
       </div>
     );
@@ -162,7 +183,7 @@ export default function AnalyticsClient() {
       <div className="space-y-8">
         <PageHeader title="Analytics" description="Track site performance and engagement." />
         <EmptyState
-          icon={<Eye className="size-6" />}
+          icon={<Eye className="size-6" aria-hidden="true" />}
           title="No analytics data yet"
           description="Once students start visiting and interacting, your engagement metrics will appear here."
         />

@@ -1,6 +1,6 @@
 import prisma from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { cacheGet, cacheSet, buildCacheKey } from "@/lib/cache";
+import { getCachedOrSet, buildCacheKey } from "@/lib/cache";
 import { rateLimiters } from "@/lib/rateLimit";
 
 const CACHE_TTL = 86400; // 1 day
@@ -16,38 +16,39 @@ export async function GET(
   }
   try {
     const { branch: rawBranch, semester } = await params;
-    const branch = decodeURIComponent(rawBranch).replace(/-/g, " ");
-
-    // Build cache key based on branch and semester
-    const cacheKey = buildCacheKey("pdfs", branch, semester);
-
-    // Try cache first
-    const cached = await cacheGet<unknown>(cacheKey);
-    if (cached) {
-      return NextResponse.json(cached, {
-        status: 200,
-        headers: { "X-Cache": "HIT", "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600" },
-      });
+    let decodedBranch: string;
+    try {
+      decodedBranch = decodeURIComponent(rawBranch);
+    } catch {
+      return NextResponse.json({ error: "Invalid branch" }, { status: 400 });
     }
+    const branch = decodedBranch.replace(/-/g, " ");
+    const safeSemester = semester.trim().slice(0, 20);
 
-    const data = await prisma.notes.findMany({
-      where: {
-        branch: {
-          contains: branch,
-          mode: "insensitive",
-        },
-        semester: semester,
+    const cacheKey = buildCacheKey("pdfs", branch, safeSemester);
+
+    let cacheStatus = "HIT";
+    const data = await getCachedOrSet(
+      cacheKey,
+      async () => {
+        cacheStatus = "MISS";
+        return prisma.notes.findMany({
+          where: {
+            branch: {
+              contains: branch,
+              mode: "insensitive",
+            },
+            semester: safeSemester,
+          },
+          orderBy: { createdAt: "asc" },
+        });
       },
-      orderBy: { createdAt: "asc" },
-    });
-    // console.log(data,"naresh");
-
-    // Store in cache
-    await cacheSet(cacheKey, data, { expire: CACHE_TTL });
+      { expire: CACHE_TTL }
+    );
 
     return NextResponse.json(data, {
       status: 200,
-      headers: { "X-Cache": "MISS", "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600" },
+      headers: { "X-Cache": cacheStatus, "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=3600" },
     });
   } catch (error) {
     console.error("Error in /api/pdfs:", error);

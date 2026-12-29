@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getStackUser } from "@/lib/auth";
+import { getSessionIdentity } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import FavoritesClient from "./favorites-client";
 
@@ -11,23 +11,27 @@ export const metadata: Metadata = {
 };
 
 export default async function FavoritesPage() {
-  const user = await getStackUser();
+  const session = await getSessionIdentity();
 
-  if (!user) {
+  if (!session) {
     redirect("/handler/sign-in");
   }
+  if (session.blocked) {
+    redirect("/");
+  }
+  const userId = session.stackUser.id;
 
   // Server-render initial data alongside auth: eliminates the
   // auth -> skeleton -> client-fetch waterfall (and a 2nd Stack
   // verification inside /api/favorites + /api/collections).
   const [favorites, collections] = await Promise.all([
     prisma.favorite.findMany({
-      where: { userId: user.id },
+      where: { userId },
       select: { id: true, userId: true, type: true, itemId: true, createdAt: true },
       orderBy: { createdAt: "desc" },
     }),
     prisma.collection.findMany({
-      where: { userId: user.id },
+      where: { userId },
       include: { _count: { select: { items: true } } },
       orderBy: { createdAt: "desc" },
     }),

@@ -8,6 +8,14 @@ export type ThemeMode = "auto" | "light" | "dark";
 let themeSwitchGeneration = 0;
 let themeSwitchObserver: MutationObserver | null = null;
 let themeSwitchFallback: number | null = null;
+let themeSwitchFrame: number | null = null;
+
+function cancelThemeSwitchFrame() {
+  if (themeSwitchFrame !== null && typeof window !== "undefined") {
+    window.cancelAnimationFrame(themeSwitchFrame);
+    themeSwitchFrame = null;
+  }
+}
 
 function finishThemeSwitch(root: HTMLElement, generation: number) {
   if (generation !== themeSwitchGeneration) return;
@@ -21,8 +29,10 @@ function finishThemeSwitch(root: HTMLElement, generation: number) {
 
   // Keep transitions suppressed through the next two paints so every surface
   // renders its new tokens in the same frame.
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
+  cancelThemeSwitchFrame();
+  themeSwitchFrame = requestAnimationFrame(() => {
+    themeSwitchFrame = requestAnimationFrame(() => {
+      themeSwitchFrame = null;
       if (generation === themeSwitchGeneration) {
         root.removeAttribute("data-theme-switching");
       }
@@ -51,6 +61,10 @@ export function applyThemeChange(apply: () => void) {
   if (themeSwitchFallback !== null) {
     window.clearTimeout(themeSwitchFallback);
     themeSwitchFallback = null;
+  }
+  if (themeSwitchFrame !== null) {
+    window.cancelAnimationFrame(themeSwitchFrame);
+    themeSwitchFrame = null;
   }
 
   root.setAttribute("data-theme-switching", "");

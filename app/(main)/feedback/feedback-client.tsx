@@ -30,7 +30,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import FeedbackContent from "@/components/me/FeedbackContent";
 
 export default function Feedback() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const isAdmin = user?.isAdmin;
 
   const form = useForm({
@@ -68,7 +68,7 @@ export default function Feedback() {
         <Dialog>
           <DialogTrigger asChild>
             <Button aria-label="View submitted feedback" size="icon" className="fixed right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-50 size-12 rounded-full shadow-lg sm:right-5">
-              <ScrollText className="size-5" />
+              <ScrollText className="size-5" aria-hidden="true" />
             </Button>
           </DialogTrigger>
           <DialogContent>
@@ -99,12 +99,12 @@ export default function Feedback() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                  <Mail className="size-4 text-primary" /> Email Address
+                  <Mail className="size-4 text-primary" aria-hidden="true" /> Email Address
                 </FormLabel>
                 <FormControl>
                   <Input
-                    disabled={!!user?.primaryEmail}
-                    placeholder="you@example.com"
+                    disabled={isLoading || !!user?.primaryEmail}
+                    placeholder={isLoading ? "Checking your account..." : "you@example.com"}
                     autoComplete="email"
                     {...field}
                     type="email"
@@ -124,15 +124,15 @@ export default function Feedback() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                  <User className="size-4 text-primary" /> Full Name
+                  <User className="size-4 text-primary" aria-hidden="true" /> Full Name
                 </FormLabel>
                 <FormControl>
                   <Input
-                    disabled={!!user?.displayName}
+                    disabled={isLoading || !!user?.displayName}
                     type="text"
                     autoComplete="name"
                     {...field}
-                    placeholder="Your name"
+                    placeholder={isLoading ? "Checking your account..." : "Your name"}
                   />
                 </FormControl>
                 <FormMessage />
@@ -146,7 +146,7 @@ export default function Feedback() {
             render={({ field }) => (
               <FormItem>
                 <FormLabel className="flex items-center gap-2 text-sm font-medium">
-                  <MessageCircle className="size-4 text-primary" /> Your Message
+                  <MessageCircle className="size-4 text-primary" aria-hidden="true" /> Your Message
                 </FormLabel>
                 <FormControl>
                   <Textarea
@@ -172,13 +172,13 @@ export default function Feedback() {
           >
             {sendFeedbackMutation.isPending ? (
               <span className="flex items-center gap-2">
-                <Loader className="size-4 animate-spin" />
+                <Loader className="size-4 animate-spin" aria-hidden="true" />
                 Submitting...
               </span>
             ) : (
               <span className="flex items-center gap-2">
                 Submit Feedback
-                <CheckCircle2 className="size-4" />
+                <CheckCircle2 className="size-4" aria-hidden="true" />
               </span>
             )}
           </Button>

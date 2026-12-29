@@ -1,22 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { stackServerApp } from "@/stack/server";
-import { z } from "zod";
+import { getSessionIdentity } from "@/lib/auth";
 import { rateLimiters } from "@/lib/rateLimit";
 import { validateCsrf } from "@/lib/csrf";
-import { validateBodySize } from "@/lib/requestLimits";
+import { readLimitedJson } from "@/lib/requestLimits";
 import { sanitizeError, ERROR_MESSAGES } from "@/lib/sanitizeError";
-
-const publicLinkSchema = z.object({
-  url: z.string().url("Invalid URL").refine((u) => u.startsWith("https://drive.google.com/") || u.startsWith("https://ik.imagekit.io/"), "Invalid host"),
-  branch: z.string().min(1, "Branch is required").max(100).refine((v) => !/[<>]/.test(v), "Invalid branch"),
-  semester: z.string().min(1, "Semester is required").max(20).refine((v) => !/[<>]/.test(v), "Invalid semester"),
-  type: z.enum(["NOTES", "SYLLABUS", "PYQ"]),
-  subject: z.string().max(100).optional().refine((v) => !v || !/[<>]/.test(v), "Invalid subject"),
-  title: z.string().min(1, "Title is required").max(200).refine((v) => !/[<>]/.test(v), "Title must not contain < or >"),
-  description: z.string().max(500).optional().refine((v) => !v || !/[<>]/.test(v), "Description must not contain < or >"),
-  adminNotes: z.string().max(500).optional().refine((v) => !v || !/[<>]/.test(v), "Admin notes must not contain < or >"),
-});
+import { pageQuerySchema, publicLinkSchema } from "@/schema/publicLink";
 
 export async function GET(req: NextRequest) {
   try {
@@ -28,26 +17,73 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const user = await stackServerApp.getUser();
-
-    if (!user) {
+    const session = await getSessionIdentity();
+    if (!session) {
       return NextResponse.json(
         { error: ERROR_MESSAGES.AUTH_REQUIRED },
         { status: 401 }
       );
     }
+    if (session.blocked) {
+      return NextResponse.json(
+        { error: ERROR_MESSAGES.FORBIDDEN },
+        { status: 403 }
+      );
+    }
 
-    // Get user's own submissions
-    const links = await prisma.publicLink.findMany({
-      where: {
-        submittedBy: user.id,
+    const { searchParams } = new URL(req.url);
+    const parsedQuery = pageQuerySchema.safeParse({
+      page: searchParams.get("page") ?? undefined,
+      limit: searchParams.get("limit") ?? undefined,
+    });
+    if (!parsedQuery.success) {
+      return NextResponse.json({ error: "Invalid pagination parameters" }, { status: 400 });
+    }
+    const { page, limit } = parsedQuery.data;
+    const skip = (page - 1) * limit;
+
+    const where = { submittedBy: session.stackUser.id };
+    const [links, total] = await Promise.all([
+      prisma.publicLink.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: limit,
+        select: {
+          id: true,
+          url: true,
+          branch: true,
+          semester: true,
+          type: true,
+          subject: true,
+          year: true,
+          fileSize: true,
+          status: true,
+          title: true,
+          description: true,
+          adminNotes: true,
+          publishedId: true,
+          publishedAt: true,
+          reviewedAt: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      }),
+      prisma.publicLink.count({ where }),
+    ]);
+
+    return NextResponse.json(
+      {
+        data: links,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit),
+        },
       },
-      orderBy: { createdAt: "desc" },
-    });
-
-    return NextResponse.json(links, {
-      headers: { "Cache-Control": "private, max-age=30, stale-while-revalidate=60" },
-    });
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch (error) {
     console.error("Error fetching public links:", sanitizeError(error));
     return NextResponse.json(
@@ -59,15 +95,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    // CSRF validation
     const csrfError = validateCsrf(req);
     if (csrfError) return csrfError;
 
-    // Body size validation
-    const sizeError = validateBodySize(req);
-    if (sizeError) return sizeError;
-
-    // Rate limit: 10 submissions per minute
     const rateLimit = await rateLimiters.strict(req);
     if (!rateLimit.success) {
       return NextResponse.json(
@@ -76,11 +106,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const user = await stackServerApp.getUser();
+    const session = await getSessionIdentity();
+    if (session?.blocked) {
+      return NextResponse.json({ error: ERROR_MESSAGES.FORBIDDEN }, { status: 403 });
+    }
 
-    const body = await req.json();
-    const result = publicLinkSchema.safeParse(body);
+    const bodyResult = await readLimitedJson(req);
+    if (!bodyResult.ok) return bodyResult.response;
 
+    const result = publicLinkSchema.safeParse(bodyResult.data);
     if (!result.success) {
       return NextResponse.json(
         { error: result.error.issues[0].message },
@@ -88,7 +122,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { url, branch, semester, type, subject, title, description } = result.data;
+    const { url, branch, semester, type, subject, year, fileSize, title, description } = result.data;
 
     const link = await prisma.publicLink.create({
       data: {
@@ -96,11 +130,13 @@ export async function POST(req: NextRequest) {
         branch,
         semester,
         type,
-        subject,
+        subject: subject || null,
+        year: year || null,
+        fileSize: fileSize || null,
         title,
-        description,
-        submittedBy: user?.id || null,
-        submitterEmail: user?.primaryEmail || null,
+        description: description || null,
+        submittedBy: session?.stackUser.id || null,
+        submitterEmail: session?.stackUser.primaryEmail || null,
         status: "PENDING",
       },
     });

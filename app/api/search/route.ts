@@ -3,22 +3,27 @@ import prisma from "@/lib/prisma";
 import { cacheGet, cacheSet, buildCacheKey } from "@/lib/cache";
 import { rateLimiters } from "@/lib/rateLimit";
 import { sanitizeError, ERROR_MESSAGES } from "@/lib/sanitizeError";
+import {
+  compareSearchResults,
+  escapeLike,
+  mapSearchRows,
+  type RawSearchRow as RawRow,
+  type SearchResult,
+} from "@/lib/searchHelpers";
 import { z } from "zod";
 
-interface SearchResult {
-  type: "NOTES" | "SYLLABUS" | "PYQ";
-  id: string;
-  title: string;
-  branch: string;
-  semester: string;
-  url: string;
-  createdAt: string;
-  subject?: string;
+export type { SearchResult };
+
+interface SearchResponse {
+  results: SearchResult[];
+  total: number;
 }
+
+const RESULTS_LIMIT = 20;
+const SEARCH_CACHE_TTL = 600;
 
 export async function GET(req: NextRequest) {
   try {
-    // Rate limit: 60 requests per minute (abuse protection for a public endpoint)
     const rateLimit = await rateLimiters.lenient(req);
     if (!rateLimit.success) {
       return NextResponse.json(
@@ -27,84 +32,186 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Public endpoint - results contain only public listing data.
-    // No auth check: every keystroke used to pay a Stack verification roundtrip.
-
     const { searchParams } = new URL(req.url);
     const rawQ = searchParams.get("q") || "";
-    // Zod validation for search query
-    const querySchema = z.string().min(2).max(100).regex(/^[^<>]*$/, "Invalid query");
+    const querySchema = z
+      .string()
+      .min(2)
+      .max(100)
+      .regex(/^[^<>]*$/, "Invalid query");
     const queryResult = querySchema.safeParse(rawQ.trim());
     if (!queryResult.success) {
-      return NextResponse.json({ results: [], message: "Query too short or invalid" });
+      return NextResponse.json({ results: [], total: 0, message: "Query too short or invalid" });
     }
     const query = queryResult.data.toLowerCase().trim();
-
-    if (!query || query.length < 2) {
-      return NextResponse.json({ results: [], message: "Query too short" });
+    if (query.length < 2) {
+      return NextResponse.json({ results: [], total: 0, message: "Query too short" });
     }
 
-    // Normalized cache key (lowercase)
-    const normalizedQuery = query.toLowerCase();
-    const queryCacheKey = buildCacheKey("search:query", normalizedQuery);
-
-    // Try query-specific cache first
-    const queryCached = await cacheGet<SearchResult[]>(queryCacheKey);
-    if (queryCached) {
+    const queryCacheKey = buildCacheKey("search:query", query);
+    const queryCached = await cacheGet<SearchResponse>(queryCacheKey);
+    if (queryCached && Array.isArray(queryCached.results)) {
       return NextResponse.json(
-        { results: queryCached, total: queryCached.length, cached: true },
+        { ...queryCached, cached: true },
         { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
       );
     }
 
-    // Push filter to DB with index-aware contains (insensitive) and limit 20
-    const [notes, syllabus, pyqs] = await Promise.all([
-      prisma.notes.findMany({
-        where: {
-          OR: [
-            { name: { contains: normalizedQuery, mode: "insensitive" } },
-            { subject: { contains: normalizedQuery, mode: "insensitive" } },
-            { branch: { contains: normalizedQuery, mode: "insensitive" } },
-          ],
-        },
-        select: { id: true, name: true, subject: true, branch: true, semester: true, url: true, createdAt: true },
-        take: 20,
-      }),
-      prisma.syllabus.findMany({
-        where: {
-          OR: [
-            { branch: { contains: normalizedQuery, mode: "insensitive" } },
-            { semester: { contains: normalizedQuery, mode: "insensitive" } },
-          ],
-        },
-        select: { id: true, branch: true, semester: true, url: true, createdAt: true, fileSize: true },
-        take: 20,
-      }),
-      prisma.pYQ.findMany({
-        where: {
-          OR: [
-            { branch: { contains: normalizedQuery, mode: "insensitive" } },
-            { year: { contains: normalizedQuery, mode: "insensitive" } },
-            { semester: { contains: normalizedQuery, mode: "insensitive" } },
-          ],
-        },
-        select: { id: true, branch: true, semester: true, url: true, createdAt: true, year: true },
-        take: 20,
-      }),
+    const escaped = escapeLike(query);
+    const containsPattern = `%${escaped}%`;
+    const prefixPattern = `${escaped}%`;
+
+    const [notesRows, syllabusRows, pyqRows] = await Promise.all([
+      prisma.$queryRaw<RawRow[]>`
+        WITH ranked AS (
+          SELECT
+            'NOTES'::text AS type,
+            id,
+            name,
+            subject,
+            branch,
+            semester,
+            url,
+            "createdAt",
+            (
+              GREATEST(
+                similarity(LOWER(name), ${query}),
+                similarity(LOWER(subject), ${query}),
+                similarity(LOWER(branch), ${query}),
+                similarity(LOWER(semester), ${query})
+              )
+              + CASE
+                  WHEN LOWER(name) = ${query} OR LOWER(subject) = ${query} THEN 1.0
+                  WHEN LOWER(name) LIKE ${prefixPattern} OR LOWER(subject) LIKE ${prefixPattern} THEN 0.5
+                  ELSE 0
+                END
+              + CASE
+                  WHEN name ILIKE ${containsPattern}
+                    OR subject ILIKE ${containsPattern}
+                    OR branch ILIKE ${containsPattern}
+                    OR semester ILIKE ${containsPattern}
+                  THEN 0.2
+                  ELSE 0
+                END
+            ) AS score,
+            COUNT(*) OVER()::int AS total_count
+          FROM "Notes"
+          WHERE
+            name ILIKE ${containsPattern}
+            OR subject ILIKE ${containsPattern}
+            OR branch ILIKE ${containsPattern}
+            OR semester ILIKE ${containsPattern}
+            OR similarity(LOWER(name), ${query}) > 0.2
+            OR similarity(LOWER(subject), ${query}) > 0.2
+            OR similarity(LOWER(branch), ${query}) > 0.2
+        )
+        SELECT * FROM ranked
+        ORDER BY score DESC, "createdAt" DESC, id ASC
+        LIMIT ${RESULTS_LIMIT}
+      `,
+      prisma.$queryRaw<RawRow[]>`
+        WITH ranked AS (
+          SELECT
+            'SYLLABUS'::text AS type,
+            id,
+            branch,
+            semester,
+            url,
+            "createdAt",
+            (
+              GREATEST(
+                similarity(LOWER(branch), ${query}),
+                similarity(LOWER(semester), ${query}),
+                similarity(LOWER(branch || ' semester ' || semester), ${query})
+              )
+              + CASE
+                  WHEN LOWER(branch) = ${query} THEN 1.0
+                  WHEN LOWER(branch) LIKE ${prefixPattern} THEN 0.5
+                  ELSE 0
+                END
+              + CASE
+                  WHEN branch ILIKE ${containsPattern}
+                    OR semester ILIKE ${containsPattern}
+                    OR (branch || ' ' || semester) ILIKE ${containsPattern}
+                  THEN 0.2
+                  ELSE 0
+                END
+            ) AS score,
+            COUNT(*) OVER()::int AS total_count
+          FROM "Syllabus"
+          WHERE
+            branch ILIKE ${containsPattern}
+            OR semester ILIKE ${containsPattern}
+            OR (branch || ' ' || semester) ILIKE ${containsPattern}
+            OR similarity(LOWER(branch), ${query}) > 0.2
+        )
+        SELECT * FROM ranked
+        ORDER BY score DESC, "createdAt" DESC, id ASC
+        LIMIT ${RESULTS_LIMIT}
+      `,
+      prisma.$queryRaw<RawRow[]>`
+        WITH ranked AS (
+          SELECT
+            'PYQ'::text AS type,
+            id,
+            branch,
+            semester,
+            year,
+            url,
+            "createdAt",
+            (
+              GREATEST(
+                similarity(LOWER(branch), ${query}),
+                similarity(LOWER(year), ${query}),
+                similarity(LOWER(semester), ${query}),
+                similarity(LOWER(branch || ' ' || year), ${query})
+              )
+              + CASE
+                  WHEN LOWER(branch) = ${query} OR LOWER(year) = ${query} THEN 1.0
+                  WHEN LOWER(branch) LIKE ${prefixPattern} THEN 0.5
+                  ELSE 0
+                END
+              + CASE
+                  WHEN branch ILIKE ${containsPattern}
+                    OR year ILIKE ${containsPattern}
+                    OR semester ILIKE ${containsPattern}
+                  THEN 0.2
+                  ELSE 0
+                END
+            ) AS score,
+            COUNT(*) OVER()::int AS total_count
+          FROM "PYQ"
+          WHERE
+            branch ILIKE ${containsPattern}
+            OR year ILIKE ${containsPattern}
+            OR semester ILIKE ${containsPattern}
+            OR similarity(LOWER(branch), ${query}) > 0.2
+            OR similarity(LOWER(year), ${query}) > 0.2
+        )
+        SELECT * FROM ranked
+        ORDER BY score DESC, "createdAt" DESC, id ASC
+        LIMIT ${RESULTS_LIMIT}
+      `,
     ]);
 
-    const results: SearchResult[] = [
-      ...notes.map((n) => ({ type: "NOTES" as const, id: n.id, title: n.name, subject: n.subject, branch: n.branch, semester: n.semester, url: n.url, createdAt: n.createdAt.toISOString() })),
-      ...syllabus.map((s) => ({ type: "SYLLABUS" as const, id: s.id, title: `Syllabus - ${s.branch} - Sem ${s.semester}`, branch: s.branch, semester: s.semester, url: s.url, createdAt: s.createdAt.toISOString() })),
-      ...pyqs.map((p) => ({ type: "PYQ" as const, id: p.id, title: `PYQ - ${p.branch} - ${p.year}`, branch: p.branch, semester: p.semester, url: p.url, createdAt: p.createdAt.toISOString() })),
-    ].slice(0, 20);
-    const limitedResults = results;
+    const total =
+      (notesRows[0]?.total_count ?? 0) +
+      (syllabusRows[0]?.total_count ?? 0) +
+      (pyqRows[0]?.total_count ?? 0);
 
-    // Cache this specific query result for 10 minutes
-    await cacheSet(queryCacheKey, limitedResults, { expire: 600 });
+    const results = [
+      ...mapSearchRows(notesRows),
+      ...mapSearchRows(syllabusRows),
+      ...mapSearchRows(pyqRows),
+    ]
+      .sort(compareSearchResults)
+      .slice(0, RESULTS_LIMIT);
+
+    const payload: SearchResponse = { results, total };
+    await cacheSet(queryCacheKey, payload, { expire: SEARCH_CACHE_TTL });
 
     return NextResponse.json(
-      { results: limitedResults, total: results.length, cached: false },
+      { ...payload, cached: false },
       { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
     );
   } catch (error) {

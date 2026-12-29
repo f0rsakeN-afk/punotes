@@ -1,7 +1,23 @@
 import prisma from "./prisma";
 
+export const AUDIT_ACTIONS = [
+  "ROLE_CHANGE",
+  "USER_SUSPEND",
+  "USER_UNSUSPEND",
+  "USER_BAN",
+  "USER_UNBAN",
+  "PUBLIC_LINK_APPROVE",
+  "PUBLIC_LINK_REJECT",
+] as const;
+
+export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+
+export function isAuditAction(value: string): value is AuditAction {
+  return (AUDIT_ACTIONS as readonly string[]).includes(value);
+}
+
 interface CreateAuditLogParams {
-  action: "ROLE_CHANGE" | "USER_SUSPEND" | "USER_UNSUSPEND" | "USER_BAN" | "USER_UNBAN";
+  action: AuditAction;
   performedBy: string; // Admin user ID
   targetUser?: string | null; // User being affected
   details?: Record<string, unknown> | null;
@@ -18,15 +34,12 @@ export async function createAuditLog({
   details = null,
 }: CreateAuditLogParams) {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const data: any = {
+    const data = {
       action,
       performedBy,
       targetUser,
+      ...(details !== null ? { details: details as object } : {}),
     };
-    if (details !== null) {
-      data.details = details;
-    }
     const auditLog = await prisma.auditLog.create({
       data,
       include: {
@@ -70,10 +83,16 @@ export async function getAuditLogs({
   userId?: string;
   performedBy?: string;
 } = {}) {
-  const skip = (page - 1) * limit;
+  const safePage = Math.max(1, Math.floor(page));
+  const safeLimit = Math.min(100, Math.max(1, Math.floor(limit)));
+  const skip = (safePage - 1) * safeLimit;
 
-  const where: Record<string, unknown> = {};
-  if (action) where.action = action;
+  const where: {
+    action?: AuditAction;
+    targetUser?: string;
+    performedBy?: string;
+  } = {};
+  if (action && isAuditAction(action)) where.action = action;
   if (userId) where.targetUser = userId;
   if (performedBy) where.performedBy = performedBy;
 
@@ -100,7 +119,7 @@ export async function getAuditLogs({
       },
       orderBy: { createdAt: "desc" },
       skip,
-      take: limit,
+      take: safeLimit,
     }),
     prisma.auditLog.count({ where }),
   ]);
@@ -108,10 +127,10 @@ export async function getAuditLogs({
   return {
     logs,
     pagination: {
-      page,
-      limit,
+      page: safePage,
+      limit: safeLimit,
       total,
-      totalPages: Math.ceil(total / limit),
+      totalPages: Math.ceil(total / safeLimit),
     },
   };
 }

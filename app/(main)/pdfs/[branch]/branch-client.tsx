@@ -73,7 +73,7 @@ export default function BranchPage() {
               <span className="font-heading text-2xl leading-none font-semibold tracking-tight text-muted-foreground/30 tabular-nums transition-colors group-hover:text-primary/40">
                 {String(sem).padStart(2, "0")}
               </span>
-              <ArrowRight className="mt-0.5 size-4 text-muted-foreground/50 transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-primary" />
+              <ArrowRight className="mt-0.5 size-4 text-muted-foreground/50 transition-[color,transform] duration-200 group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
             </div>
             <div>
               <p className="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted-foreground">

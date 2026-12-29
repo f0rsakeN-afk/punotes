@@ -1,3 +1,5 @@
+import "server-only";
+
 import { unstable_cache } from "next/cache";
 import prisma from "@/lib/prisma";
 import { getStackAnonymousUserCount } from "@/lib/stackStats";
@@ -34,24 +36,31 @@ export const HOME_ANALYTICS_TAG = "home-analytics";
 const ABOUT_STATS_TTL = 3600; // 1 hour
 const HOME_ANALYTICS_TTL = 300; // 5 minutes
 
-const getCachedAboutStats = unstable_cache(
-  async (): Promise<AboutStatsData> => {
-    const [userCount, anonymousUsers, notesCount, syllabusCount, pyqCount] =
-      await Promise.all([
-        prisma.user.count({ where: { status: "ACTIVE" } }),
-        getStackAnonymousUserCount(),
-        prisma.notes.count(),
-        prisma.syllabus.count(),
-        prisma.pYQ.count(),
-      ]);
+/**
+ * Single source for the platform content/user counters shared by the
+ * prerendered pages and the `/api/stats/about` + `/api/analytics/stats`
+ * endpoints. Keeping one query set avoids drift between surfaces.
+ */
+export async function fetchAboutStatsData(): Promise<AboutStatsData> {
+  const [userCount, anonymousUsers, notesCount, syllabusCount, pyqCount] =
+    await Promise.all([
+      prisma.user.count({ where: { status: "ACTIVE" } }),
+      getStackAnonymousUserCount(),
+      prisma.notes.count(),
+      prisma.syllabus.count(),
+      prisma.pYQ.count(),
+    ]);
 
-    return { userCount, anonymousUsers, notesCount, syllabusCount, pyqCount };
-  },
+  return { userCount, anonymousUsers, notesCount, syllabusCount, pyqCount };
+}
+
+const getCachedAboutStats = unstable_cache(
+  fetchAboutStatsData,
   ["about-stats-v2"],
   {
     revalidate: ABOUT_STATS_TTL,
     tags: [ABOUT_STATS_TAG],
-  }
+  },
 );
 
 const getCachedHomeVisitStats = unstable_cache(
@@ -75,7 +84,7 @@ const getCachedHomeVisitStats = unstable_cache(
   {
     revalidate: HOME_ANALYTICS_TTL,
     tags: [HOME_ANALYTICS_TAG],
-  }
+  },
 );
 
 /**

@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
-import { cacheGet, cacheSet } from "@/lib/cache";
+import { getCachedOrSet } from "@/lib/cache";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { FavoritesProvider } from "@/hooks/useFavorites";
@@ -52,23 +52,17 @@ export const revalidate = 3600;
 
 async function getSyllabus(page = 0, limit = 48) {
   const cacheKey = `${CACHE_KEY}:${page}:${limit}`;
-  // Try cache first
-  const cached = await cacheGet<unknown>(cacheKey);
-  if (cached) {
-    return cached;
-  }
-
-  const data = await prisma.syllabus.findMany({
-    select: { id: true, branch: true, semester: true, url: true, fileSize: true, createdAt: true },
-    orderBy: { createdAt: "asc" },
-    take: limit,
-    skip: page * limit,
-  });
-
-  // Store in cache for 1 hour (revalidate at page level too)
-  await cacheSet(cacheKey, data, { expire: 3600 });
-
-  return data;
+  return getCachedOrSet(
+    cacheKey,
+    () =>
+      prisma.syllabus.findMany({
+        select: { id: true, branch: true, semester: true, url: true, fileSize: true, createdAt: true },
+        orderBy: { createdAt: "asc" },
+        take: limit,
+        skip: page * limit,
+      }),
+    { expire: 3600 }
+  );
 }
 
 export default async function SyllabusPage() {

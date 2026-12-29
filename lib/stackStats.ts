@@ -5,10 +5,20 @@ interface StackUsersPage {
   pagination?: { next_cursor?: string | null };
 }
 
+const MAX_PAGES = 10;
+const PAGE_SIZE = 100;
+const REQUEST_TIMEOUT_MS = 4000;
+const TOTAL_BUDGET_MS = 8000;
+
 /**
  * Counts Stack Auth anonymous/guest sessions.
  * These are temporary auth sessions with no email and are not stored in
  * Postgres, so they are reported separately from registered users.
+ *
+ * The Stack users endpoint is cursor-paginated. Counting is bounded to avoid a
+ * slow serial crawl holding up page/API rendering; when the bound or time
+ * budget is exceeded we return null so the UI can show "unavailable" instead
+ * of a silently truncated total.
  */
 export async function getStackAnonymousUserCount(): Promise<number | null> {
   const projectId = process.env.NEXT_PUBLIC_STACK_PROJECT_ID;
@@ -20,12 +30,21 @@ export async function getStackAnonymousUserCount(): Promise<number | null> {
   ).replace(/\/$/, "");
 
   try {
+    const startedAt = Date.now();
     let cursor: string | null = null;
     let count = 0;
 
-    for (let page = 0; page < 100; page++) {
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const remaining = TOTAL_BUDGET_MS - (Date.now() - startedAt);
+      if (remaining <= 0) {
+        console.warn(
+          "[stackStats] Timed out counting anonymous users; returning unavailable",
+        );
+        return null;
+      }
+
       const params = new URLSearchParams({
-        limit: "100",
+        limit: String(PAGE_SIZE),
         include_anonymous: "true",
         only_anonymous: "true",
       });
@@ -41,7 +60,9 @@ export async function getStackAnonymousUserCount(): Promise<number | null> {
             "X-Hexclave-Client-Version": "punotes-stats",
           },
           cache: "no-store",
-          signal: AbortSignal.timeout(5000),
+          signal: AbortSignal.timeout(
+            Math.max(1, Math.min(REQUEST_TIMEOUT_MS, remaining)),
+          ),
         },
       );
 
@@ -58,7 +79,10 @@ export async function getStackAnonymousUserCount(): Promise<number | null> {
       if (!cursor) return count;
     }
 
-    return count;
+    console.warn(
+      `[stackStats] Anonymous user count exceeded ${MAX_PAGES} pages; returning unavailable`,
+    );
+    return null;
   } catch (error) {
     console.error(
       "[stackStats] Failed to count anonymous users:",

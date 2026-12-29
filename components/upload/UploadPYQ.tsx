@@ -170,13 +170,15 @@ export default function UploadPYQ() {
               <FormItem>
                 <FormLabel>File</FormLabel>
                 {!uploadedUrl ? (
-                  <FileDropZone
-                    onUploadComplete={(url) => {
-                      setUploadedUrl(url);
-                      field.onChange(url);
-                      toast.success("File uploaded! You can now submit.");
-                    }}
-                  />
+                  <FormControl>
+                    <FileDropZone
+                      onUploadComplete={(url) => {
+                        setUploadedUrl(url);
+                        field.onChange(url);
+                        toast.success("File uploaded! You can now submit.");
+                      }}
+                    />
+                  </FormControl>
                 ) : (
                   <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 p-3">
                     <CheckCircle2 className="size-4 shrink-0 text-success" />

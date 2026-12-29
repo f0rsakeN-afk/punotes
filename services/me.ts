@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import axiosInstance from "./axios";
+import { apiFetch } from "@/lib/apiClient";
 
 async function getMe() {
-  const response = await axiosInstance.get(`/api/me/`);
-  return response.data;
+  return apiFetch("/api/me");
 }
 
 export function useGetMe() {

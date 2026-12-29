@@ -1,9 +1,16 @@
 "use client";
 
-import { useEffect, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { applyThemePreference, persistThemeMode } from "@/lib/theme";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 function notifySuccess(
   message: ReactElement | string,
@@ -14,108 +21,148 @@ function notifySuccess(
     .catch(() => {});
 }
 
+const shortcuts: Array<{ keys: string; label: string }> = [
+  { keys: "/", label: "Focus search" },
+  { keys: "d", label: "Toggle dark mode" },
+  { keys: "f", label: "Go to favorites" },
+  { keys: "s", label: "Go to share" },
+  { keys: "g h", label: "Go home" },
+  { keys: "?", label: "Show shortcuts" },
+];
+
+function isEditableTarget(target: EventTarget | null) {
+  if (target instanceof HTMLInputElement) return true;
+  if (target instanceof HTMLTextAreaElement) return true;
+  if (target instanceof HTMLSelectElement) return true;
+  if (target instanceof HTMLElement && target.isContentEditable) return true;
+  return false;
+}
+
+function isInsideDialog(target: EventTarget | null) {
+  return (
+    target instanceof Element &&
+    target.closest('[role="dialog"], [role="alertdialog"]') !== null
+  );
+}
+
 export function KeyboardShortcuts() {
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
+  const [helpOpen, setHelpOpen] = useState(false);
+  const pendingGRef = useRef(false);
+  const gTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    let lastPressed: string | null = null;
-    let lastTime = 0;
-
-    const isEditableTarget = (target: EventTarget | null) => {
-      if (target instanceof HTMLInputElement) return true;
-      if (target instanceof HTMLTextAreaElement) return true;
-      if (target instanceof HTMLSelectElement) return true;
-      if (target instanceof HTMLElement && target.isContentEditable) return true;
-      return false;
+    const clearPendingG = () => {
+      pendingGRef.current = false;
+      if (gTimerRef.current !== null) {
+        clearTimeout(gTimerRef.current);
+        gTimerRef.current = null;
+      }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if typing in input/textarea/select/contenteditable
-      if (isEditableTarget(e.target)) {
+      if (e.defaultPrevented || e.repeat || e.isComposing) return;
+      if (isEditableTarget(e.target) || isInsideDialog(e.target)) return;
+
+      const key = e.key.toLowerCase();
+      const plain = !e.ctrlKey && !e.metaKey && !e.altKey;
+      const isThemeShortcut =
+        (plain && key === "d") ||
+        ((e.metaKey || e.ctrlKey) && e.shiftKey && key === "d");
+
+      if (pendingGRef.current && plain) {
+        clearPendingG();
+        if (key === "h") {
+          e.preventDefault();
+          router.push("/");
+          return;
+        }
+      }
+
+      if (isThemeShortcut) {
+        e.preventDefault();
+        const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
+        applyThemePreference(setTheme, nextTheme);
+        persistThemeMode(nextTheme);
+        notifySuccess(
+          `${nextTheme.charAt(0).toUpperCase() + nextTheme.slice(1)} mode`
+        );
         return;
       }
 
-      const now = Date.now();
-      const key = e.key.toLowerCase();
+      if (!plain) return;
 
-      // Prevent repeated triggers from key repeat
-      if (key === lastPressed && now - lastTime < 300) return;
-      lastPressed = key;
-      lastTime = now;
-
-      // '/' - Focus search
       if (key === "/") {
         e.preventDefault();
-        const searchInput = document.querySelector<HTMLInputElement>('input[placeholder*="Search"]');
+        const searchInput = document.querySelector<HTMLInputElement>(
+          'input[placeholder*="Search"]'
+        );
         if (searchInput) {
           searchInput.focus();
         } else {
           router.push("/pdfs");
         }
+        return;
       }
 
-      // 'd' or Cmd/Ctrl+Shift+D - Toggle dark mode (ignores form fields via guard above)
-      const isThemeToggle =
-        (key === "d" && !e.ctrlKey && !e.metaKey && !e.altKey) ||
-        (key.toLowerCase() === "d" && (e.metaKey || e.ctrlKey) && e.shiftKey);
-      if (isThemeToggle) {
-        e.preventDefault();
-        const newTheme = theme === "dark" ? "light" : "dark";
-        applyThemePreference(setTheme, newTheme);
-        persistThemeMode(newTheme);
-        notifySuccess(`${newTheme.charAt(0).toUpperCase() + newTheme.slice(1)} mode`);
-      }
-
-      // 'f' - Go to favorites
-      if (key === "f" && !e.ctrlKey && !e.metaKey) {
+      if (key === "f") {
         e.preventDefault();
         router.push("/favorites");
+        return;
       }
 
-      // 's' - Go to share
-      if (key === "s" && !e.ctrlKey && !e.metaKey) {
+      if (key === "s") {
         e.preventDefault();
         router.push("/share");
+        return;
       }
 
-      // 'g h' - Go home
       if (key === "g") {
-        const handleNext = (e2: KeyboardEvent) => {
-          if (isEditableTarget(e2.target)) return;
-          if (e2.key.toLowerCase() === "h") {
-            e2.preventDefault();
-            router.push("/");
-            document.removeEventListener("keydown", handleNext);
-          }
-        };
-        document.addEventListener("keydown", handleNext);
-        setTimeout(() => document.removeEventListener("keydown", handleNext), 1000);
+        clearPendingG();
+        pendingGRef.current = true;
+        gTimerRef.current = setTimeout(() => {
+          pendingGRef.current = false;
+          gTimerRef.current = null;
+        }, 1000);
+        return;
       }
 
-      // '?' - Show shortcuts help
-      if (key === "?") {
+      if (e.key === "?") {
         e.preventDefault();
-        notifySuccess(
-          <div className="text-sm">
-            <p className="font-medium mb-2">Keyboard Shortcuts</p>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground">
-              <span>/</span><span>Focus search</span>
-              <span>d</span><span>Toggle dark mode</span>
-              <span>f</span><span>Go to favorites</span>
-              <span>s</span><span>Go to share</span>
-              <span>g h</span><span>Go home</span>
-              <span>?</span><span>Show shortcuts</span>
-            </div>
-          </div>,
-          { duration: 5000 }
-        );
+        setHelpOpen(true);
       }
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [router, theme, setTheme]);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      clearPendingG();
+    };
+  }, [router, resolvedTheme, setTheme]);
 
-  return null;
+  return (
+    <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Keyboard shortcuts</DialogTitle>
+          <DialogDescription>
+            Move around PuNotes without leaving the keyboard.
+          </DialogDescription>
+        </DialogHeader>
+        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2.5 text-sm">
+          {shortcuts.map((shortcut) => (
+            <div key={shortcut.keys} className="contents">
+              <dt>
+                <kbd className="inline-flex h-6 min-w-7 items-center justify-center rounded-md border border-border bg-muted/70 px-2 font-mono text-[11px] leading-none text-foreground">
+                  {shortcut.keys}
+                </kbd>
+              </dt>
+              <dd className="text-muted-foreground">{shortcut.label}</dd>
+            </div>
+          ))}
+        </dl>
+      </DialogContent>
+    </Dialog>
+  );
 }

@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
-import { getStackUser, getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/shared/PageHeader";
 import AuditLogsClient from "./audit-logs-client";
@@ -8,18 +8,13 @@ import AuditLogsClient from "./audit-logs-client";
 export const metadata: Metadata = {
   title: "Audit Logs",
   description: "View administrative actions and audit trail",
+  robots: { index: false, follow: false },
 };
 
 export const revalidate = 30; // ISR - revalidate every 30 seconds
 
 export default async function AuditLogsPage() {
-  const stackUser = await getStackUser();
-
-  if (!stackUser) {
-    redirect("/");
-  }
-
-  // Get current user and check if admin (Redis-cached, no extra Stack call)
+  // getCurrentUser rejects signed-out, banned, and suspended accounts.
   const currentUser = await getCurrentUser();
 
   if (!currentUser || currentUser.role !== "ADMIN") {
@@ -29,7 +24,7 @@ export default async function AuditLogsPage() {
   // Fetch initial audit logs
   const [logsData, total] = await Promise.all([
     prisma.auditLog.findMany({
-      take: 50,
+      take: 20,
       orderBy: { createdAt: "desc" },
       include: {
         admin: {

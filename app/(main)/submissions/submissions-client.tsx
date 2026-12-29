@@ -63,7 +63,7 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
 
       {submissions.length === 0 ? (
         <EmptyState
-          icon={<FileText className="size-6" />}
+          icon={<FileText className="size-6" aria-hidden="true" />}
           title="No submissions yet"
           description="Share your study materials by submitting a Google Drive link."
           actionLabel="Share Resources"
@@ -80,7 +80,10 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
               <Card key={submission.id} className="py-0 transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm">
                 <CardContent className="p-4 sm:p-5">
                   <div className="flex items-start gap-3 sm:gap-4">
-                    <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                    <div
+                      aria-hidden="true"
+                      className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+                    >
                       <Icon className="size-4" strokeWidth={1.75} />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -94,7 +97,7 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
                           </p>
                         </div>
                         <Badge variant={status.variant} className="shrink-0 gap-1 self-start">
-                          <StatusIcon className="size-3" />
+                          <StatusIcon className="size-3" aria-hidden="true" />
                           {status.label}
                         </Badge>
                       </div>
@@ -121,10 +124,10 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
                           href={submission.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-sm text-sm text-primary outline-none transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
+                          className="inline-flex min-h-9 items-center gap-1 rounded-sm text-sm text-primary outline-none transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-0"
                         >
                           View Link
-                          <ExternalLink className="size-3.5" />
+                          <ExternalLink className="size-3.5" aria-hidden="true" />
                         </a>
                       </div>
                     </div>

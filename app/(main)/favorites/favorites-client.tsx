@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Star, FileText, BookOpen, ScrollText, Plus, FolderOpen, Folder, Trash2, Check, GripVertical } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -13,6 +13,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { showUndoToast } from "@/components/shared/UndoToast";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -110,18 +121,21 @@ function DraggableFavorite({
                 {...attributes}
                 {...listeners}
                 aria-label="Drag to a collection"
-                className="mt-1 grid size-7 shrink-0 touch-none place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 cursor-grab active:cursor-grabbing"
+                className="mt-0.5 grid size-9 shrink-0 cursor-grab touch-none place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 active:cursor-grabbing sm:size-8"
               >
-                <GripVertical className="size-4" />
+                <GripVertical className="size-4" aria-hidden="true" />
               </button>
             )}
-            <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+            <div
+              aria-hidden="true"
+              className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+            >
               <TypeIcon className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground">
+              <h3 className="font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground">
                 {RESOURCE_TYPE_LABEL[favorite.type]}
-              </p>
+              </h3>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 Saved {new Date(favorite.createdAt).toLocaleDateString()}
               </p>
@@ -142,8 +156,8 @@ function DraggableFavorite({
             {onAddToCollection && collections && collections.length > 0 && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button size="sm" variant="outline" className="gap-1.5">
-                    <Folder className="size-3.5" />
+                  <Button size="sm" variant="outline" className="h-9 gap-1.5 sm:h-8">
+                    <Folder className="size-3.5" aria-hidden="true" />
                     Add to
                   </Button>
                 </DropdownMenuTrigger>
@@ -154,7 +168,7 @@ function DraggableFavorite({
                       onSelect={() => onAddToCollection(favorite.id, col.id)}
                       className="gap-2"
                     >
-                      <Folder className="size-3.5" />
+                      <Folder className="size-3.5" aria-hidden="true" />
                       {col.name}
                     </DropdownMenuItem>
                   ))}
@@ -164,7 +178,7 @@ function DraggableFavorite({
             <Button
               size="sm"
               variant="ghost"
-              className="text-muted-foreground hover:text-destructive"
+              className="h-9 text-muted-foreground hover:text-destructive sm:h-8"
               onClick={onRemove}
             >
               Remove
@@ -218,16 +232,19 @@ function DroppableCollection({
       <Card className="border-0 bg-transparent py-0 shadow-none">
         <CardContent className="p-4">
           <div className="flex items-start gap-3">
-            <div className={cn(
-              "mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg transition-colors",
-              isOver ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
-            )}>
+            <div
+              aria-hidden="true"
+              className={cn(
+                "mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg transition-colors",
+                isOver ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
+              )}
+            >
               <Folder className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-heading text-[0.9rem] leading-snug font-semibold tracking-tight text-foreground">
+              <h3 className="truncate font-heading text-[0.9rem] leading-snug font-semibold tracking-tight text-foreground">
                 {collection.name}
-              </p>
+              </h3>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 {collection.itemCount} item{collection.itemCount !== 1 ? "s" : ""}
               </p>
@@ -266,6 +283,10 @@ export default function FavoritesClient({
   const [collectionItems, setCollectionItems] = useState<Favorite[]>([]);
   const [loadingCollection, setLoadingCollection] = useState(false);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [deleteTarget, setDeleteTarget] = useState<Collection | null>(null);
+  const selectedCollectionRef = useRef<Collection | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -275,28 +296,57 @@ export default function FavoritesClient({
     })
   );
 
-  const fetchData = async () => {
-    try {
-      const [favoriteData, collectionData] = await Promise.all([
-        requestJson<Favorite[]>("/api/favorites"),
-        requestJson<{ data: Collection[] }>("/api/collections"),
-      ]);
-      setFavorites(favoriteData);
-      setCollections(collectionData.data);
-    } catch {
-      toast.error("Failed to load favorites");
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => {
+    selectedCollectionRef.current = selectedCollection;
+  }, [selectedCollection]);
 
   useEffect(() => {
     // Server already provided initial data - skip the client fetch.
     if (hasInitialData) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+
+    const controller = new AbortController();
+    let active = true;
+
+    const load = async () => {
+      try {
+        const [favoriteData, collectionData] = await Promise.all([
+          requestJson<Favorite[]>("/api/favorites", {
+            signal: controller.signal,
+          }),
+          requestJson<{ data: Collection[] }>("/api/collections", {
+            signal: controller.signal,
+          }),
+        ]);
+        if (!active) return;
+        setFavorites(favoriteData);
+        setCollections(collectionData.data);
+        setLoadError(false);
+      } catch (error) {
+        if (
+          !active ||
+          (error instanceof DOMException && error.name === "AbortError")
+        ) {
+          return;
+        }
+        setLoadError(true);
+        toast.error("Failed to load favorites");
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void load();
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [hasInitialData, refreshKey]);
+
+  const retryLoad = () => {
+    setLoading(true);
+    setLoadError(false);
+    setRefreshKey((key) => key + 1);
+  };
 
   const createCollection = async () => {
     if (!newCollectionName.trim()) return;
@@ -327,7 +377,10 @@ export default function FavoritesClient({
         method: "DELETE",
       });
       setCollections((prev) => prev.filter((c) => c.id !== id));
-      if (selectedCollection?.id === id) setSelectedCollection(null);
+      if (selectedCollectionRef.current?.id === id) {
+        setSelectedCollection(null);
+        setCollectionItems([]);
+      }
       toast.success("Collection deleted");
     } catch {
       toast.error("Failed to delete");
@@ -340,11 +393,23 @@ export default function FavoritesClient({
     try {
       const detail = await requestJson<{
         data: {
-          items: { type: string; itemId: string; addedAt: string }[];
+          items: {
+            id: string;
+            favoriteId?: string;
+            type: string;
+            itemId: string;
+            addedAt: string;
+          }[];
         };
       }>(`/api/collections/${encodeURIComponent(collection.id)}`);
       const items = detail.data.items.map((item) => ({
-        id: item.itemId,
+        // Collection items are addressed by their Favorite row id.
+        id:
+          item.favoriteId ??
+          favorites.find(
+            (f) => f.type === item.type && f.itemId === item.itemId
+          )?.id ??
+          item.id,
         userId: "",
         type: item.type as "NOTES" | "SYLLABUS" | "PYQ",
         itemId: item.itemId,
@@ -395,18 +460,46 @@ export default function FavoritesClient({
 
   const removeFromCollection = async (favoriteId: string) => {
     if (!selectedCollection) return;
+    const collection = selectedCollection;
+    const removed = collectionItems.find((f) => f.id === favoriteId);
     try {
       await request(
-        `/api/collections/${encodeURIComponent(selectedCollection.id)}/items?itemId=${encodeURIComponent(favoriteId)}`,
+        `/api/collections/${encodeURIComponent(collection.id)}/items?favoriteId=${encodeURIComponent(favoriteId)}`,
         { method: "DELETE" }
       );
-      setCollectionItems((prev) => prev.filter((f) => f.itemId !== favoriteId));
+      setCollectionItems((prev) => prev.filter((f) => f.id !== favoriteId));
       setCollections((prev) =>
         prev.map((c) =>
-          c.id === selectedCollection.id ? { ...c, itemCount: c.itemCount - 1 } : c
+          c.id === collection.id
+            ? { ...c, itemCount: Math.max(0, c.itemCount - 1) }
+            : c
         )
       );
-      toast.success("Removed from collection");
+      showUndoToast("Removed from collection", async () => {
+        await requestJson<unknown>(
+          `/api/collections/${encodeURIComponent(collection.id)}/items`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ favoriteId }),
+          }
+        );
+        if (
+          removed &&
+          selectedCollectionRef.current?.id === collection.id
+        ) {
+          setCollectionItems((prev) =>
+            prev.some((f) => f.id === removed.id) ? prev : [...prev, removed]
+          );
+        }
+        setCollections((prev) =>
+          prev.map((c) =>
+            c.id === collection.id
+              ? { ...c, itemCount: c.itemCount + 1 }
+              : c
+          )
+        );
+      });
     } catch {
       toast.error("Failed to remove");
     }
@@ -440,7 +533,28 @@ export default function FavoritesClient({
         { method: "DELETE" }
       );
       setFavorites((prev) => prev.filter((f) => !(f.type === type && f.itemId === itemId)));
-      toast.success("Removed from favorites");
+      showUndoToast("Removed from favorites", async () => {
+        const created = await requestJson<{ data?: Favorite }>("/api/favorites", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type, itemId }),
+        });
+        if (created.data) {
+          const restored = created.data;
+          setFavorites((prev) =>
+            prev.some(
+              (f) =>
+                f.id === restored.id ||
+                (f.type === restored.type && f.itemId === restored.itemId)
+            )
+              ? prev
+              : [restored, ...prev]
+          );
+        } else {
+          const fresh = await requestJson<Favorite[]>("/api/favorites");
+          setFavorites(fresh);
+        }
+      });
     } catch {
       toast.error("Failed to remove");
     }
@@ -472,14 +586,14 @@ export default function FavoritesClient({
               active={activeTab === "FAVORITES"}
               onClick={() => setActiveTab("FAVORITES")}
             >
-              <Star className="size-3.5" />
+              <Star className="size-3.5" aria-hidden="true" />
               Favorites
             </FilterChip>
             <FilterChip
               active={activeTab === "COLLECTIONS"}
               onClick={() => setActiveTab("COLLECTIONS")}
             >
-              <FolderOpen className="size-3.5" />
+              <FolderOpen className="size-3.5" aria-hidden="true" />
               Collections
             </FilterChip>
           </div>
@@ -511,10 +625,10 @@ export default function FavoritesClient({
               <Button
                 size="sm"
                 variant="outline"
-                className="gap-1.5"
+                className="h-9 gap-1.5 sm:h-8"
                 onClick={() => setShowCreateCollection(true)}
               >
-                <Plus className="size-3.5" />
+                <Plus className="size-3.5" aria-hidden="true" />
                 New Collection
               </Button>
             </div>
@@ -547,29 +661,61 @@ export default function FavoritesClient({
                 disabled={creating || !newCollectionName.trim()}
                 aria-label="Create collection"
               >
-                <Check className="size-4" />
+                <Check className="size-4" aria-hidden="true" />
               </Button>
             </div>
           </DialogContent>
         </Dialog>
+
+        <AlertDialog
+          open={deleteTarget !== null}
+          onOpenChange={(open) => {
+            if (!open) setDeleteTarget(null);
+          }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete collection?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {deleteTarget
+                  ? `“${deleteTarget.name}” and its saved item links will be permanently deleted. This can’t be undone.`
+                  : ""}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                aria-label="Delete collection"
+                onClick={() => {
+                  const target = deleteTarget;
+                  setDeleteTarget(null);
+                  if (target) void deleteCollection(target.id);
+                }}
+              >
+                Delete
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
         {/* Selected Collection View */}
         {selectedCollection && activeTab === "COLLECTIONS" && (
           <div className="mb-8 rounded-xl border border-border bg-muted/25 p-4 sm:p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Folder className="size-4 text-primary" />
-                <h3 className="font-heading font-semibold tracking-tight">{selectedCollection.name}</h3>
+                <Folder className="size-4 text-primary" aria-hidden="true" />
+                <h2 className="font-heading font-semibold tracking-tight">{selectedCollection.name}</h2>
                 <Badge variant="secondary" className="text-xs">
                   {collectionItems.length} item{collectionItems.length !== 1 ? "s" : ""}
                 </Badge>
               </div>
               <div className="flex items-center gap-1">
                 <Button
-                  size="sm"
+                  size="icon-sm"
                   variant="ghost"
-                  className="text-destructive"
-                  onClick={() => deleteCollection(selectedCollection.id)}
+                  className="size-9 text-destructive sm:size-8"
+                  onClick={() => setDeleteTarget(selectedCollection)}
                   aria-label="Delete collection"
                 >
                   <Trash2 className="size-3.5" aria-hidden="true" />
@@ -577,6 +723,7 @@ export default function FavoritesClient({
                 <Button
                   size="sm"
                   variant="ghost"
+                  className="h-9 sm:h-8"
                   onClick={() => setSelectedCollection(null)}
                 >
                   Close
@@ -600,18 +747,21 @@ export default function FavoritesClient({
                   const TypeIcon = typeIcons[fav.type] ?? FileText;
                   return (
                   <Card
-                    key={fav.itemId}
+                    key={fav.id}
                     className="py-0 transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm"
                   >
                     <CardContent className="p-4">
                       <div className="flex items-start gap-3">
-                        <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+                        <div
+                          aria-hidden="true"
+                          className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+                        >
                           <TypeIcon className="size-4" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground">
+                          <h3 className="font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground">
                             {RESOURCE_TYPE_LABEL[fav.type]}
-                          </p>
+                          </h3>
                           <p className="mt-0.5 text-xs text-muted-foreground">
                             Added {new Date(fav.createdAt).toLocaleDateString()}
                           </p>
@@ -624,10 +774,10 @@ export default function FavoritesClient({
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="text-muted-foreground hover:text-destructive"
-                          onClick={() => removeFromCollection(fav.itemId)}
+                          className="h-9 text-muted-foreground hover:text-destructive sm:h-8"
+                          onClick={() => removeFromCollection(fav.id)}
                         >
-                          <Trash2 className="size-3.5" />
+                          <Trash2 className="size-3.5" aria-hidden="true" />
                           Remove
                         </Button>
                       </div>
@@ -649,9 +799,17 @@ export default function FavoritesClient({
                   <SkeletonCard key={i} />
                 ))}
               </div>
+            ) : loadError ? (
+              <EmptyState
+                icon={<FolderOpen className="size-6" aria-hidden="true" />}
+                title="Couldn't load collections"
+                description="Check your connection and try again."
+                actionLabel="Try again"
+                onAction={retryLoad}
+              />
             ) : collections.length === 0 ? (
               <EmptyState
-                icon={<FolderOpen className="size-6" />}
+                icon={<FolderOpen className="size-6" aria-hidden="true" />}
                 title="No collections yet"
                 description="Create collections to organize your favorites into exam-ready groups."
                 actionLabel="Create Collection"
@@ -679,7 +837,7 @@ export default function FavoritesClient({
               <div className="fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 px-4">
                 <div className="mx-auto max-h-[45dvh] w-full max-w-xl space-y-3 overflow-y-auto rounded-xl border border-primary/25 bg-popover p-4 shadow-xl">
                   <p className="text-center text-sm text-muted-foreground">
-                    <Folder className="mr-1.5 inline size-4" />
+                    <Folder className="mr-1.5 inline size-4" aria-hidden="true" />
                     Drop on a collection to add it
                   </p>
                   <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
@@ -700,9 +858,17 @@ export default function FavoritesClient({
                   <SkeletonCard key={i} />
                 ))}
               </div>
+            ) : loadError ? (
+              <EmptyState
+                icon={<Star className="size-6" aria-hidden="true" />}
+                title="Couldn't load favorites"
+                description="Check your connection and try again."
+                actionLabel="Try again"
+                onAction={retryLoad}
+              />
             ) : filteredFavorites.length === 0 ? (
               <EmptyState
-                icon={<Star className="size-6" />}
+                icon={<Star className="size-6" aria-hidden="true" />}
                 title="No favorites yet"
                 description="Star notes, syllabus, or past questions to save them here."
                 actionLabel="Browse Notes"
@@ -731,7 +897,7 @@ export default function FavoritesClient({
           <Card className="py-0 shadow-lg opacity-90">
             <CardContent className="p-3">
               <div className="flex items-center gap-2 text-sm font-medium">
-                <GripVertical className="size-4" />
+                <GripVertical className="size-4" aria-hidden="true" />
                 Dragging...
               </div>
             </CardContent>

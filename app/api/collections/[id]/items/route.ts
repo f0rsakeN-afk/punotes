@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { stackServerApp } from "@/stack/server";
-
+import { getSessionIdentity } from "@/lib/auth";
+import { cacheDelete, buildCacheKey } from "@/lib/cache";
 import { z } from "zod";
 import { rateLimiters } from "@/lib/rateLimit";
 import { validateCsrf } from "@/lib/csrf";
-import { validateBodySize, validateParsedBodySize } from "@/lib/requestLimits";
+import { readLimitedJson } from "@/lib/requestLimits";
 import { sanitizeError, ERROR_MESSAGES } from "@/lib/sanitizeError";
 
 const addItemSchema = z.object({
@@ -14,20 +14,21 @@ const addItemSchema = z.object({
 const cuidParamSchema = z.string().cuid();
 const itemIdQuerySchema = z.string().cuid("Invalid itemId");
 
+async function invalidateCollectionCaches(userId: string, collectionId: string) {
+  await Promise.all([
+    cacheDelete(buildCacheKey("collection", userId, collectionId)),
+    cacheDelete(buildCacheKey("collections", userId)),
+  ]);
+}
+
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // CSRF validation
     const csrfError = validateCsrf(req);
     if (csrfError) return csrfError;
 
-    // Body size validation
-    const sizeError = validateBodySize(req);
-    if (sizeError) return sizeError;
-
-    // Rate limit: 30 requests per minute
     const rateLimit = await rateLimiters.standard(req);
     if (!rateLimit.success) {
       return NextResponse.json(
@@ -36,44 +37,54 @@ export async function POST(
       );
     }
 
-    const user = await stackServerApp.getUser();
-    if (!user) {
+    const session = await getSessionIdentity();
+    if (!session) {
       return NextResponse.json({ error: ERROR_MESSAGES.AUTH_REQUIRED }, { status: 401 });
     }
+    if (session.blocked) {
+      return NextResponse.json({ error: ERROR_MESSAGES.FORBIDDEN }, { status: 403 });
+    }
+    const userId = session.stackUser.id;
 
     const { id } = await params;
-    const idCheck = cuidParamSchema.safeParse(id);
-    if (!idCheck.success) return NextResponse.json({ error: "Invalid collection ID" }, { status: 400 });
-    const body = await req.json();
-    const sizeErr = validateParsedBodySize(body);
-    if (sizeErr) return sizeErr;
-    const parsed = addItemSchema.safeParse(body);
+    if (!cuidParamSchema.safeParse(id).success) {
+      return NextResponse.json({ error: "Invalid collection ID" }, { status: 400 });
+    }
 
+    const bodyResult = await readLimitedJson(req);
+    if (!bodyResult.ok) return bodyResult.response;
+
+    const parsed = addItemSchema.safeParse(bodyResult.data);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
     }
 
-    // Verify collection belongs to user
     const collection = await prisma.collection.findFirst({
-      where: { id, userId: user.id },
+      where: { id, userId },
+      select: { id: true },
     });
 
     if (!collection) {
       return NextResponse.json({ error: "Collection not found" }, { status: 404 });
     }
 
-    // Verify favorite belongs to user
     const favorite = await prisma.favorite.findFirst({
-      where: { id: parsed.data.favoriteId, userId: user.id },
+      where: { id: parsed.data.favoriteId, userId },
+      select: { id: true },
     });
 
     if (!favorite) {
       return NextResponse.json({ error: "Favorite not found" }, { status: 404 });
     }
 
-    // Check if already in collection
-    const existing = await prisma.collectionItem.findFirst({
-      where: { collectionId: id, favoriteId: parsed.data.favoriteId },
+    const existing = await prisma.collectionItem.findUnique({
+      where: {
+        collectionId_favoriteId: {
+          collectionId: id,
+          favoriteId: parsed.data.favoriteId,
+        },
+      },
+      select: { id: true },
     });
 
     if (existing) {
@@ -87,6 +98,8 @@ export async function POST(
       },
     });
 
+    await invalidateCollectionCaches(userId, id);
+
     return NextResponse.json({ id: item.id }, { status: 201 });
   } catch (error) {
     console.error("Error adding to collection:", sanitizeError(error));
@@ -99,15 +112,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // CSRF validation
     const csrfError = validateCsrf(req);
     if (csrfError) return csrfError;
 
-    // Body size validation
-    const sizeError = validateBodySize(req);
-    if (sizeError) return sizeError;
-
-    // Rate limit: 30 requests per minute
     const rateLimit = await rateLimiters.standard(req);
     if (!rateLimit.success) {
       return NextResponse.json(
@@ -116,35 +123,62 @@ export async function DELETE(
       );
     }
 
-    const user = await stackServerApp.getUser();
-    if (!user) {
+    const session = await getSessionIdentity();
+    if (!session) {
       return NextResponse.json({ error: ERROR_MESSAGES.AUTH_REQUIRED }, { status: 401 });
     }
+    if (session.blocked) {
+      return NextResponse.json({ error: ERROR_MESSAGES.FORBIDDEN }, { status: 403 });
+    }
+    const userId = session.stackUser.id;
 
     const { id } = await params;
-    const idCheck2 = cuidParamSchema.safeParse(id);
-    if (!idCheck2.success) return NextResponse.json({ error: "Invalid collection ID" }, { status: 400 });
-    const { searchParams } = new URL(req.url);
-    const itemId = searchParams.get("itemId");
-
-    if (!itemId) {
-      return NextResponse.json({ error: "itemId is required" }, { status: 400 });
+    if (!cuidParamSchema.safeParse(id).success) {
+      return NextResponse.json({ error: "Invalid collection ID" }, { status: 400 });
     }
-    const itemIdCheck = itemIdQuerySchema.safeParse(itemId);
-    if (!itemIdCheck.success) return NextResponse.json({ error: "Invalid itemId" }, { status: 400 });
 
-    // Verify collection belongs to user
+    const { searchParams } = new URL(req.url);
+    // Accept `favoriteId` (the actual CollectionItem.favoriteId) or the legacy
+    // `itemId` query parameter used by the first client implementation.
+    const favoriteId = searchParams.get("favoriteId") ?? searchParams.get("itemId");
+    if (!favoriteId) {
+      return NextResponse.json({ error: "favoriteId is required" }, { status: 400 });
+    }
+    if (!itemIdQuerySchema.safeParse(favoriteId).success) {
+      return NextResponse.json({ error: "Invalid favoriteId" }, { status: 400 });
+    }
+
     const collection = await prisma.collection.findFirst({
-      where: { id, userId: user.id },
+      where: { id, userId },
+      select: { id: true },
     });
 
     if (!collection) {
       return NextResponse.json({ error: "Collection not found" }, { status: 404 });
     }
 
-    await prisma.collectionItem.deleteMany({
-      where: { collectionId: id, favoriteId: itemId },
+    const result = await prisma.collectionItem.deleteMany({
+      where: { collectionId: id, favoriteId },
     });
+
+    if (result.count === 0) {
+      // Try legacy `itemId` semantics: a client may have passed the underlying
+      // resource itemId instead of the favorite row id.
+      const legacyFavorites = await prisma.favorite.findMany({
+        where: { userId, itemId: favoriteId },
+        select: { id: true },
+      });
+      if (legacyFavorites.length > 0) {
+        await prisma.collectionItem.deleteMany({
+          where: {
+            collectionId: id,
+            favoriteId: { in: legacyFavorites.map((f) => f.id) },
+          },
+        });
+      }
+    }
+
+    await invalidateCollectionCaches(userId, id);
 
     return NextResponse.json({ message: "Item removed" });
   } catch (error) {

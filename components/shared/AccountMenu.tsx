@@ -37,6 +37,7 @@ export function AccountMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
+          type="button"
           aria-label="Account menu"
           className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >

@@ -8,14 +8,29 @@ import {
   cacheDelete,
   cacheSet,
   getCachedUser,
+  normalizeCachedUser,
+  type CachedUser,
 } from "@/lib/cache";
 
-export type CachedDbUser = {
-  id: string;
-  stackID: string;
-  email: string;
-  role: string;
-};
+export type CachedDbUser = CachedUser;
+
+export function isUserBlocked(
+  user: Pick<CachedDbUser, "status" | "suspendedUntil">,
+  now: Date = new Date()
+): boolean {
+  if (user.status === "BANNED") return true;
+  if (user.status === "SUSPENDED") {
+    // A suspension with an elapsed end date is effectively lifted, but the
+    // account still needs an explicit admin unsuspend to return to ACTIVE;
+    // while SUSPENDED we treat it as blocked only if there is no end or the
+    // end is still in the future. Expired suspensions are not blocked.
+    if (!user.suspendedUntil) return true;
+    const until = new Date(user.suspendedUntil);
+    if (Number.isNaN(until.getTime())) return true;
+    return until.getTime() > now.getTime();
+  }
+  return false;
+}
 
 /**
  * Request-scoped dedup of Stack Auth verification.
@@ -33,13 +48,52 @@ export const getStackUser = cache(async () => {
 
 /**
  * Cached DB user lookup (React cache -> Redis 5min -> Postgres).
- * Use this instead of raw `prisma.user.findUnique({ where: { stackID } })`.
+ * Returns null for signed-out, banned, or actively suspended users.
  */
 export const getCurrentUser = cache(async (): Promise<CachedDbUser | null> => {
   const stackUser = await getStackUser();
   if (!stackUser) return null;
   try {
-    return (await getCachedUser(stackUser.id)) as CachedDbUser | null;
+    const user = await getCachedUser(stackUser.id);
+    if (!user) return null;
+    if (isUserBlocked(user)) return null;
+    return user;
+  } catch {
+    return null;
+  }
+});
+
+/**
+ * Like `getCurrentUser`, but distinguishes "not signed in" from "blocked".
+ * Route handlers use this to return 403 for suspended/banned accounts.
+ */
+export const getActiveUser = cache(async (): Promise<CachedDbUser | null> => {
+  const stackUser = await getStackUser();
+  if (!stackUser) return null;
+  try {
+    const user = await getCachedUser(stackUser.id);
+    if (!user || isUserBlocked(user)) return null;
+    return user;
+  } catch {
+    return null;
+  }
+});
+
+/**
+ * Resolve the signed-in Stack user and enforce DB status (ban/suspension).
+ * `dbUser` may be null for accounts that have never been synced into Postgres,
+ * but a blocked DB user always yields `blocked: true`.
+ */
+export const getSessionIdentity = cache(async () => {
+  const stackUser = await getStackUser();
+  if (!stackUser) return null;
+
+  try {
+    const dbUser = await getCachedUser(stackUser.id);
+    if (dbUser && isUserBlocked(dbUser)) {
+      return { blocked: true as const, stackUser, dbUser };
+    }
+    return { blocked: false as const, stackUser, dbUser };
   } catch {
     return null;
   }
@@ -69,7 +123,7 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
           where: { stackID: stackUser.id },
           data: { email: stackUser.primaryEmail },
         })
-        .then(() => cacheDelete(`user:${stackUser.id}`))
+        .then(() => cacheDelete(buildCacheKey("user", stackUser.id)))
         .catch(() => {});
     }
     return cached;
@@ -77,16 +131,24 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
 
   const existing = await prisma.user.findUnique({
     where: { stackID: stackUser.id },
-    select: { id: true, stackID: true, email: true, role: true },
+    select: {
+      id: true,
+      stackID: true,
+      email: true,
+      role: true,
+      status: true,
+      suspendedUntil: true,
+    },
   });
   if (existing) {
-    await cacheSet(buildCacheKey("user", stackUser.id), existing, {
+    const serialized = normalizeCachedUser(existing);
+    await cacheSet(buildCacheKey("user", stackUser.id), serialized, {
       expire: 300,
     }).catch(() => {});
-    return existing;
+    return isUserBlocked(serialized) ? null : serialized;
   }
 
-  const user = await prisma.user
+  const created = await prisma.user
     .create({
       data: {
         stackID: stackUser.id,
@@ -95,7 +157,14 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
         profileImageUrl: stackUser.profileImageUrl,
         role: "USER",
       },
-      select: { id: true, stackID: true, email: true, role: true },
+      select: {
+        id: true,
+        stackID: true,
+        email: true,
+        role: true,
+        status: true,
+        suspendedUntil: true,
+      },
     })
     .catch(async (error: unknown) => {
       // Concurrent request created the row (or email is taken); re-read by stackID.
@@ -107,16 +176,23 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
       ) {
         return prisma.user.findUnique({
           where: { stackID: stackUser.id },
-          select: { id: true, stackID: true, email: true, role: true },
+          select: {
+            id: true,
+            stackID: true,
+            email: true,
+            role: true,
+            status: true,
+            suspendedUntil: true,
+          },
         });
       }
       throw error;
     });
-  if (!user) return null;
+  if (!created) return null;
 
-  // Populate Redis for subsequent reads (don't delete!).
-  await cacheSet(buildCacheKey("user", stackUser.id), user, {
+  const serialized = normalizeCachedUser(created);
+  await cacheSet(buildCacheKey("user", stackUser.id), serialized, {
     expire: 300,
   }).catch(() => {});
-  return user;
+  return isUserBlocked(serialized) ? null : serialized;
 }

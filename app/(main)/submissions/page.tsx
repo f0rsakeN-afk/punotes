@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { getStackUser } from "@/lib/auth";
+import { getSessionIdentity } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import SubmissionsClient from "./submissions-client";
@@ -10,21 +10,27 @@ export const metadata: Metadata = {
 };
 
 export default async function SubmissionsPage() {
-  const user = await getStackUser();
+  const session = await getSessionIdentity();
 
-  if (!user) {
+  if (!session) {
     redirect("/handler/sign-in");
   }
+  if (session.blocked) {
+    redirect("/");
+  }
+  const userId = session.stackUser.id;
 
   const submissions = await prisma.publicLink.findMany({
     where: {
-      submittedBy: user.id,
+      submittedBy: userId,
     },
     orderBy: { createdAt: "desc" },
   });
 
   const serialized = submissions.map((s) => ({
     ...s,
+    publishedAt: s.publishedAt ? s.publishedAt.toISOString() : null,
+    reviewedAt: s.reviewedAt ? s.reviewedAt.toISOString() : null,
     createdAt: s.createdAt.toISOString(),
     updatedAt: s.updatedAt.toISOString(),
   }));

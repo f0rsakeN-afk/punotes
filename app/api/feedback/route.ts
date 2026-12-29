@@ -1,12 +1,12 @@
 import prisma from "@/lib/prisma";
 import { feedbackSchema } from "@/schema/feedbackSchema";
-import { getStackUser, getCurrentUser } from "@/lib/auth";
+import { getSessionIdentity } from "@/lib/auth";
 import { NextRequest, NextResponse } from "next/server";
 import { treeifyError } from "zod";
 import { rateLimiters } from "@/lib/rateLimit";
 import { cacheGet, cacheSet, cacheDelete } from "@/lib/cache";
 import { validateCsrf } from "@/lib/csrf";
-import { validateBodySize } from "@/lib/requestLimits";
+import { readLimitedJson } from "@/lib/requestLimits";
 import { sanitizeError, ERROR_MESSAGES } from "@/lib/sanitizeError";
 
 const FEEDBACK_CACHE_KEY = "feedback:all";
@@ -14,15 +14,9 @@ const FEEDBACK_CACHE_TTL = 3600; // 1 hour
 
 export async function POST(req: NextRequest) {
   try {
-    // CSRF validation
     const csrfError = validateCsrf(req);
     if (csrfError) return csrfError;
 
-    // Body size validation
-    const sizeError = validateBodySize(req);
-    if (sizeError) return sizeError;
-
-    // Rate limit: 10 requests per minute
     const rateLimit = await rateLimiters.strict(req);
     if (!rateLimit.success) {
       return NextResponse.json(
@@ -31,20 +25,25 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const user = await getStackUser();
+    const session = await getSessionIdentity();
 
-    if (!user) {
+    if (!session) {
       return NextResponse.json(
-        {
-          message: ERROR_MESSAGES.AUTH_REQUIRED,
-        },
+        { message: ERROR_MESSAGES.AUTH_REQUIRED },
         { status: 401 },
       );
     }
+    if (session.blocked) {
+      return NextResponse.json(
+        { message: ERROR_MESSAGES.FORBIDDEN },
+        { status: 403 },
+      );
+    }
 
-    const body = await req.json();
+    const bodyResult = await readLimitedJson(req);
+    if (!bodyResult.ok) return bodyResult.response;
 
-    const parsed = feedbackSchema.safeParse(body);
+    const parsed = feedbackSchema.safeParse(bodyResult.data);
     if (!parsed.success) {
       return NextResponse.json(
         { error: treeifyError(parsed.error) },
@@ -56,7 +55,6 @@ export async function POST(req: NextRequest) {
       data: { ...parsed.data },
     });
 
-    // Invalidate feedback cache
     await cacheDelete(FEEDBACK_CACHE_KEY);
 
     return NextResponse.json(
@@ -66,9 +64,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("Feedback error:", sanitizeError(error));
     return NextResponse.json(
-      {
-        error: ERROR_MESSAGES.SERVER_ERROR,
-      },
+      { error: ERROR_MESSAGES.SERVER_ERROR },
       { status: 500 },
     );
   }
@@ -76,25 +72,7 @@ export async function POST(req: NextRequest) {
 
 export async function GET(req: NextRequest) {
   try {
-    const user = await getStackUser();
-    if (!user) {
-      return NextResponse.json(
-        { message: ERROR_MESSAGES.AUTH_REQUIRED },
-        { status: 401 },
-      );
-    }
-
-    const data = await getCurrentUser();
-
-    if (!data || data.role !== "ADMIN") {
-      return NextResponse.json(
-        { message: ERROR_MESSAGES.FORBIDDEN },
-        { status: 403 },
-      );
-    }
-
-    // Rate limit: 30 requests per minute
-    const rateLimit = await rateLimiters.standard(req as NextRequest);
+    const rateLimit = await rateLimiters.standard(req);
     if (!rateLimit.success) {
       return NextResponse.json(
         { error: ERROR_MESSAGES.RATE_LIMITED },
@@ -102,12 +80,26 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Try cache first
+    const session = await getSessionIdentity();
+    if (!session) {
+      return NextResponse.json(
+        { message: ERROR_MESSAGES.AUTH_REQUIRED },
+        { status: 401 },
+      );
+    }
+
+    if (session.blocked || session.dbUser?.role !== "ADMIN") {
+      return NextResponse.json(
+        { message: ERROR_MESSAGES.FORBIDDEN },
+        { status: 403 },
+      );
+    }
+
     const cached = await cacheGet<unknown>(FEEDBACK_CACHE_KEY);
     if (cached) {
       return NextResponse.json(
         { data: cached },
-        { status: 200, headers: { "Cache-Control": "private, max-age=60, stale-while-revalidate=120" } }
+        { status: 200, headers: { "Cache-Control": "private, no-store" } }
       );
     }
 
@@ -116,19 +108,16 @@ export async function GET(req: NextRequest) {
       orderBy: { createdAt: "desc" },
     });
 
-    // Cache the result
     await cacheSet(FEEDBACK_CACHE_KEY, feedbackData, { expire: FEEDBACK_CACHE_TTL });
 
     return NextResponse.json(
       { data: feedbackData },
-      { status: 200, headers: { "Cache-Control": "private, max-age=60, stale-while-revalidate=120" } }
+      { status: 200, headers: { "Cache-Control": "private, no-store" } }
     );
   } catch (error) {
     console.error("Feedback fetch error:", sanitizeError(error));
     return NextResponse.json(
-      {
-        error: ERROR_MESSAGES.SERVER_ERROR,
-      },
+      { error: ERROR_MESSAGES.SERVER_ERROR },
       { status: 500 },
     );
   }

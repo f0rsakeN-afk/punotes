@@ -22,48 +22,74 @@ interface UploadAuthParams {
   publicKey: string;
 }
 
-async function getAuthParams(): Promise<UploadAuthParams> {
-  const response = await fetch("/api/upload-auth");
+async function getAuthParams(signal?: AbortSignal): Promise<UploadAuthParams> {
+  const response = await fetch("/api/upload-auth", { signal });
   if (!response.ok) {
-    const data = await response.json();
-    throw new Error(data.error || "Failed to get upload auth params");
+    const data = (await response.json().catch(() => null)) as {
+      error?: string;
+    } | null;
+    throw new Error(data?.error || "Failed to get upload auth params");
   }
   return response.json();
 }
 
+function isAbortError(error: unknown): boolean {
+  if (error instanceof ImageKitAbortError) return true;
+  return (
+    error instanceof DOMException &&
+    (error.name === "AbortError" || error.name === "TimeoutError")
+  );
+}
+
 export function useUploadFile() {
   return useMutation({
-    mutationFn: async ({ file, onProgress }: { file: File; onProgress?: (progress: number) => void }): Promise<UploadResponse> => {
-      const authParams = await getAuthParams();
-
+    mutationFn: async ({
+      file,
+      onProgress,
+      signal,
+    }: {
+      file: File;
+      onProgress?: (progress: number) => void;
+      signal?: AbortSignal;
+    }): Promise<UploadResponse> => {
       const abortController = new AbortController();
+      const abortFromExternal = () => abortController.abort();
+      if (signal?.aborted) abortController.abort();
+      signal?.addEventListener("abort", abortFromExternal, { once: true });
 
-      const uploadResponse = await upload({
-        ...authParams,
-        file,
-        fileName: file.name,
-        folder: "/punotes",
-        useUniqueFileName: true,
-        onProgress: (event) => {
-          if (onProgress) {
-            onProgress((event.loaded / event.total) * 100);
-          }
-        },
-        abortSignal: abortController.signal,
-      });
+      try {
+        const authParams = await getAuthParams(abortController.signal);
 
-      return {
-        url: uploadResponse.url || "",
-        fileId: uploadResponse.fileId || "",
-        name: uploadResponse.name || "",
-        size: uploadResponse.size || 0,
-      };
+        const uploadResponse = await upload({
+          ...authParams,
+          file,
+          fileName: file.name,
+          folder: "/punotes",
+          useUniqueFileName: true,
+          onProgress: (event) => {
+            if (!onProgress) return;
+            const total = event.total || file.size;
+            const percent = total > 0 ? (event.loaded / total) * 100 : 0;
+            onProgress(Math.min(100, Math.max(0, percent)));
+          },
+          abortSignal: abortController.signal,
+        });
+
+        return {
+          url: uploadResponse.url || "",
+          fileId: uploadResponse.fileId || "",
+          name: uploadResponse.name || "",
+          size: uploadResponse.size || 0,
+        };
+      } finally {
+        signal?.removeEventListener("abort", abortFromExternal);
+      }
     },
     onSuccess: () => {
       toast.success("File uploaded successfully");
     },
     onError: (error: unknown) => {
-      if (error instanceof ImageKitAbortError) {
+      if (isAbortError(error)) {
         toast.error("Upload cancelled");
       } else if (error instanceof ImageKitInvalidRequestError) {
         toast.error(`Invalid request: ${error.message}`);
@@ -71,7 +97,10 @@ export function useUploadFile() {
         toast.error("Network error during upload");
       } else if (error instanceof ImageKitServerError) {
         toast.error(`Server error: ${error.message}`);
-      } else if (error instanceof Error && error.message.includes("Failed to get upload auth params")) {
+      } else if (
+        error instanceof Error &&
+        error.message.includes("Failed to get upload auth params")
+      ) {
         toast.error("Please sign in to upload files");
       } else {
         toast.error("Failed to upload file");

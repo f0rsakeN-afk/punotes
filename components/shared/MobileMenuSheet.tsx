@@ -62,6 +62,7 @@ export function MobileMenuSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
+        id="mobile-nav-menu"
         side="right"
         className="w-[min(18rem,calc(100vw-1rem))] gap-0 p-0"
       >

@@ -13,7 +13,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useAuthUser } from "@/components/shared/AuthProvider";
+import { useAuth } from "@/components/shared/AuthProvider";
 import type { ResourceType } from "@/lib/resourceMeta";
 
 type FavoriteType = ResourceType;
@@ -36,8 +36,8 @@ interface FavoritesContextValue {
   isMutating: boolean;
 }
 
-async function fetchFavorites(): Promise<Favorite[]> {
-  const res = await fetch("/api/favorites");
+async function fetchFavorites({ signal }: { signal: AbortSignal }): Promise<Favorite[]> {
+  const res = await fetch("/api/favorites", { signal });
   if (!res.ok) throw new Error("Failed to load favorites");
   return res.json();
 }
@@ -59,10 +59,10 @@ const FavoritesContext = createContext<FavoritesContextValue | null>(null);
  */
 export function FavoritesProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
-  const user = useAuthUser();
+  const { user, isLoading: authLoading } = useAuth();
   const { data: fetchedFavorites = EMPTY_FAVORITES, refetch } = useQuery({
     ...favoritesQueryOptions,
-    enabled: !!user,
+    enabled: !authLoading && !!user,
   });
   // Never leak a previous session's cached favorites into the signed-out UI.
   const favorites = useMemo(

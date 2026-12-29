@@ -22,7 +22,10 @@ export function AuthGateDialog({ open, onOpenChange }: AuthGateDialogProps) {
         {/* Header */}
         <div className="border-b border-line bg-muted/30 px-6 py-5">
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+            <div
+              aria-hidden="true"
+              className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+            >
               <Lock className="size-4" />
             </div>
             <div>
@@ -47,7 +50,7 @@ export function AuthGateDialog({ open, onOpenChange }: AuthGateDialogProps) {
           </Button>
           <Button asChild className="gap-1.5">
             <Link href={`/handler/sign-in?after=${encodeURIComponent(pathname)}`}>
-              <LogIn className="size-3.5" />
+              <LogIn className="size-3.5" aria-hidden="true" />
               Sign in
             </Link>
           </Button>

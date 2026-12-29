@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Download, Eye, FileSearch, FileText, Filter, X } from "lucide-react";
-import { useAuthUser } from "@/components/shared/AuthProvider";
+import { useAuth } from "@/components/shared/AuthProvider";
 
 import { Button } from "@/components/ui/button";
 import { getDownloadUrl } from "@/utils/googleDrive";
@@ -39,11 +39,11 @@ const PDFViewerDialog = dynamic(
     loading: () => (
       <Button
         size="sm"
-        className="pointer-events-none"
+        className="pointer-events-none h-9 sm:h-8"
         aria-hidden="true"
         tabIndex={-1}
       >
-        <Eye data-icon="inline-start" className="size-3.5" />
+        <Eye data-icon="inline-start" className="size-3.5" aria-hidden="true" />
         View
       </Button>
     ),
@@ -89,7 +89,7 @@ export function SearchNotesClient({
   const deferredQuery = useDeferredValue(query);
   const [activeSubject, setActiveSubject] = useState<string | null>(null);
   const [authGateOpen, setAuthGateOpen] = useState(false);
-  const user = useAuthUser();
+  const { user, isLoading: authLoading } = useAuth();
 
   // Merge case and whitespace variants ("ai" and "AI") into one filter chip.
   // Keep the variant used most often as its label.
@@ -130,7 +130,7 @@ export function SearchNotesClient({
   }, [initialData, deferredQuery, activeSubject, subjectLabels]);
 
   const handleGatedAction = (e: React.MouseEvent) => {
-    if (!user) {
+    if (!user && !authLoading) {
       e.preventDefault();
       e.stopPropagation();
       setAuthGateOpen(true);
@@ -189,7 +189,7 @@ export function SearchNotesClient({
         {subjects.length > 0 && (
           <div className="scrollbar-hide -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             <FilterChip active={!activeSubject} onClick={() => setActiveSubject(null)}>
-              <Filter className="size-3" />
+              <Filter className="size-3" aria-hidden="true" />
               All
             </FilterChip>
             {subjects.map((subject) => (
@@ -218,7 +218,7 @@ export function SearchNotesClient({
               type="button"
               onClick={() => setActiveSubject(null)}
               aria-label="Clear subject filter"
-              className="grid size-4 place-items-center rounded-full transition-colors outline-none hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring/40"
+              className="relative grid size-4 place-items-center rounded-full transition-colors outline-none after:absolute after:-inset-2 hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-ring/40"
             >
               <X className="size-3" aria-hidden="true" />
             </button>
@@ -269,12 +269,20 @@ export function SearchNotesClient({
                   className="flex flex-wrap items-center gap-1.5"
                   onClick={handleGatedAction}
                   role="group"
-                  aria-label="View or download note (requires sign-in if gated)"
+                  aria-label="Note actions"
                 >
-                  {user ? (
+                  {authLoading ? (
+                    <div
+                      className="flex items-center gap-1.5"
+                      aria-hidden="true"
+                    >
+                      <span className="h-9 w-16 animate-pulse rounded-lg bg-muted sm:h-8" />
+                      <span className="h-9 w-24 animate-pulse rounded-lg bg-muted sm:h-8" />
+                    </div>
+                  ) : user ? (
                     <>
                       <PDFViewerDialog url={note.url} title={note.name} />
-                      <Button variant="outline" size="sm" asChild>
+                      <Button variant="outline" size="sm" className="h-9 sm:h-8" asChild>
                         <a
                           href={getDownloadUrl(note.url)}
                           target="_blank"
@@ -289,12 +297,17 @@ export function SearchNotesClient({
                     </>
                   ) : (
                     <>
-                      <Button size="sm" className="gap-1.5">
-                        <Eye className="size-3.5" />
+                      <Button type="button" size="sm" className="h-9 gap-1.5 sm:h-8">
+                        <Eye className="size-3.5" aria-hidden="true" />
                         View
                       </Button>
-                      <Button variant="outline" size="sm" className="gap-1.5">
-                        <Download className="size-3.5" />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-9 gap-1.5 sm:h-8"
+                      >
+                        <Download className="size-3.5" aria-hidden="true" />
                         Download
                       </Button>
                     </>

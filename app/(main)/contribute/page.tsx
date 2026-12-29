@@ -11,16 +11,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { UploadDialog } from "@/components/upload/UploadDialog";
 import { QueryProvider } from "@/components/shared/QueryProvider";
-import { getStackUser, getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/auth";
 import { PageHeader } from "@/components/shared/PageHeader";
 
 export default async function Page() {
-  const user = await getStackUser();
-
-  if (!user) {
-    redirect("/");
-  }
-
   const userData = await getCurrentUser();
 
   if (!userData || userData.role !== "ADMIN") {

@@ -1,13 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Check, Link2, Share2, Star } from "lucide-react";
 import { toast } from "react-hot-toast";
-import { useAuthUser } from "@/components/shared/AuthProvider";
+import { useAuth } from "@/components/shared/AuthProvider";
 
 import { Button } from "@/components/ui/button";
+import { copyTextToClipboard } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 import { useFavorites } from "@/hooks/useFavorites";
 
@@ -27,7 +28,7 @@ export function FavoriteButton({
   itemId: string;
   type: ResourceType;
 }) {
-  const user = useAuthUser();
+  const { user, isLoading: authLoading } = useAuth();
   const { toggleFavorite, isFavorited } = useFavorites();
   const [loading, setLoading] = useState(false);
   const favorited = isFavorited(type, itemId);
@@ -35,6 +36,8 @@ export function FavoriteButton({
   const handleClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (authLoading || loading) return;
 
     if (!user) {
       toast.error("Sign in to save favorites");
@@ -51,23 +54,33 @@ export function FavoriteButton({
     }
   };
 
+  const label = authLoading
+    ? "Checking favorites access"
+    : favorited
+      ? "Remove from favorites"
+      : "Add to favorites";
+
   return (
     <Button
       type="button"
       variant="outline"
       size="icon-sm"
       onClick={handleClick}
-      disabled={loading}
-      aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
+      disabled={loading || authLoading}
+      aria-busy={authLoading || loading}
+      aria-label={label}
       aria-pressed={favorited}
-      title={favorited ? "Remove from favorites" : "Add to favorites"}
+      title={label}
       className={cn(
-        "text-muted-foreground",
+        "size-9 text-muted-foreground sm:size-8",
         favorited &&
           "border-primary/50 bg-primary/10 text-primary hover:bg-primary/15"
       )}
     >
-      <Star className={cn("size-3.5", favorited && "fill-current")} />
+      <Star
+        className={cn("size-3.5", favorited && "fill-current")}
+        aria-hidden="true"
+      />
     </Button>
   );
 }
@@ -75,13 +88,31 @@ export function FavoriteButton({
 /** Copy the raw resource URL to the clipboard. */
 export function CopyLinkButton({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleCopy = (e: React.MouseEvent) => {
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        clearTimeout(resetTimerRef.current);
+        resetTimerRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleCopy = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    navigator.clipboard.writeText(url);
+    const ok = await copyTextToClipboard(url);
+    if (!ok) {
+      toast.error("Couldn't copy link. Please copy it manually.");
+      return;
+    }
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (resetTimerRef.current !== null) clearTimeout(resetTimerRef.current);
+    resetTimerRef.current = setTimeout(() => {
+      resetTimerRef.current = null;
+      setCopied(false);
+    }, 2000);
   };
 
   return (
@@ -92,9 +123,13 @@ export function CopyLinkButton({ url }: { url: string }) {
       onClick={handleCopy}
       title={copied ? "Copied" : "Copy link"}
       aria-label={copied ? "Link copied" : "Copy link"}
-      className="text-muted-foreground"
+      className="size-9 text-muted-foreground sm:size-8"
     >
-      {copied ? <Check className="size-3.5" /> : <Link2 className="size-3.5" />}
+      {copied ? (
+        <Check className="size-3.5" aria-hidden="true" />
+      ) : (
+        <Link2 className="size-3.5" aria-hidden="true" />
+      )}
     </Button>
   );
 }
@@ -118,9 +153,9 @@ export function ShareButton({ url, title }: { url: string; title: string }) {
         }}
         title="Share"
         aria-label="Share"
-        className="text-muted-foreground"
+        className="size-9 text-muted-foreground sm:size-8"
       >
-        <Share2 className="size-3.5" />
+        <Share2 className="size-3.5" aria-hidden="true" />
       </Button>
       {qrMounted && (
         <ShareQRDialog

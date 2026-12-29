@@ -10,6 +10,7 @@ interface EmptyStateProps {
   actionLabel?: string;
   actionHref?: string;
   onAction?: () => void;
+  action?: React.ReactNode;
   className?: string;
 }
 
@@ -21,6 +22,7 @@ export function EmptyState({
   actionLabel,
   actionHref,
   onAction,
+  action,
   className,
 }: EmptyStateProps) {
   return (
@@ -40,7 +42,9 @@ export function EmptyState({
       {description ? (
         <p className="mt-1 max-w-sm text-sm text-muted-foreground">{description}</p>
       ) : null}
-      {actionLabel && (actionHref || onAction) ? (
+      {action ? (
+        <div className="mt-5">{action}</div>
+      ) : actionLabel && (actionHref || onAction) ? (
         <Button asChild={!!actionHref} onClick={onAction} size="sm" className="mt-5">
           {actionHref ? <Link href={actionHref}>{actionLabel}</Link> : <span>{actionLabel}</span>}
         </Button>

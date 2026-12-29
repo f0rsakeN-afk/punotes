@@ -4,6 +4,10 @@ const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const GITHUB_OWNER = process.env.GITHUB_OWNER || "f0rsaken-afk";
 const GITHUB_REPO = process.env.GITHUB_REPO || "punotes-content";
 
+const GITHUB_TIMEOUT_MS = 8000;
+const GITHUB_REVALIDATE_SECONDS = 300;
+const README_CONTENT_CACHE_TAG = "readme-content";
+
 export interface ReadmeRecord {
   title: string;
   branch: string | null;
@@ -54,6 +58,11 @@ export async function getReadme(slug: string): Promise<ReadmeResult> {
           ...(GITHUB_TOKEN ? { Authorization: `Bearer ${GITHUB_TOKEN}` } : {}),
           Accept: "application/vnd.github.v3.raw",
         },
+        next: {
+          revalidate: GITHUB_REVALIDATE_SECONDS,
+          tags: [README_CONTENT_CACHE_TAG],
+        },
+        signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
       });
       if (!resp.ok) throw new Error(`GitHub responded ${resp.status}`);
       content = await resp.text();

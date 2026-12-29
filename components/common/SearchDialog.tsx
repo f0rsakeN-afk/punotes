@@ -76,10 +76,18 @@ export function SearchDialog({ children }: { children: ReactNode }) {
     };
   }, [prefetchPanel]);
 
-  // Listen for Cmd+K / Ctrl+K. Toggle so the same shortcut closes the dialog.
+  // Listen for Cmd+K / Ctrl+K. Toggle so the same shortcut closes the dialog,
+  // and don't stack search on top of another open dialog.
   useEffect(() => {
     const handleKeydown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        if (
+          !open &&
+          document.querySelector('[role="dialog"], [role="alertdialog"]')
+        ) {
+          return;
+        }
         e.preventDefault();
         prefetchPanel();
         setOpen((current) => !current);
@@ -87,7 +95,7 @@ export function SearchDialog({ children }: { children: ReactNode }) {
     };
     window.addEventListener("keydown", handleKeydown);
     return () => window.removeEventListener("keydown", handleKeydown);
-  }, [prefetchPanel]);
+  }, [open, prefetchPanel]);
 
   const handleOpenChange = useCallback(
     (nextOpen: boolean) => {

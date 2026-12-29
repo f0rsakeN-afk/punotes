@@ -1,18 +1,35 @@
-import { ensureUserExists, getStackUser } from "@/lib/auth";
+import { ensureUserExists, getSessionIdentity } from "@/lib/auth";
 import { NextResponse } from "next/server";
+import { rateLimiters } from "@/lib/rateLimit";
 import { ERROR_MESSAGES } from "@/lib/sanitizeError";
 
-export async function GET() {
-  try {
-    const user = await getStackUser();
+const NO_STORE = { "Cache-Control": "no-store" };
 
-    if (!user) {
-      // Signed-out is a normal state for a public site. Return 200 so the
-      // browser console stays clean instead of logging an expected 401 on
-      // every page load.
+export async function GET(req: Request) {
+  try {
+    const rateLimit = await rateLimiters.me(req);
+    if (!rateLimit.success) {
+      return NextResponse.json(
+        { error: ERROR_MESSAGES.RATE_LIMITED },
+        {
+          status: 429,
+          headers: {
+            ...NO_STORE,
+            "X-RateLimit-Remaining": String(rateLimit.remaining),
+            "X-RateLimit-Reset": String(rateLimit.reset),
+          },
+        }
+      );
+    }
+
+    const session = await getSessionIdentity();
+
+    if (!session || session.blocked) {
+      // Signed-out, blocked, and suspended accounts use the same shape so the
+      // client can render the signed-out state without console errors.
       return NextResponse.json(
         { user: null, data: null },
-        { status: 200, headers: { "Cache-Control": "no-store" } },
+        { status: 200, headers: NO_STORE }
       );
     }
 
@@ -22,22 +39,19 @@ export async function GET() {
       {
         data,
         user: {
-          displayName: user.displayName ?? null,
-          primaryEmail: user.primaryEmail ?? null,
-          profileImageUrl: user.profileImageUrl ?? null,
+          displayName: session.stackUser.displayName ?? null,
+          primaryEmail: session.stackUser.primaryEmail ?? null,
+          profileImageUrl: session.stackUser.profileImageUrl ?? null,
           isAdmin: data?.role === "ADMIN",
         },
       },
-      {
-        status: 200,
-        headers: { "Cache-Control": "no-store" },
-      },
+      { status: 200, headers: NO_STORE }
     );
   } catch (error) {
     console.error("Error in /api/me:", error instanceof Error ? error.message : error);
     return NextResponse.json(
       { error: ERROR_MESSAGES.SERVER_ERROR },
-      { status: 500 },
+      { status: 500, headers: NO_STORE }
     );
   }
 }

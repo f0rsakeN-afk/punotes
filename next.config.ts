@@ -7,9 +7,15 @@ const withPWA = withPWAInit({
   cacheOnFrontEndNav: false,
   aggressiveFrontEndNavCaching: false,
 
-  reloadOnOnline: true,
+  reloadOnOnline: false,
 
-  disable: process.env.NODE_ENV === "development" || process.env.CI === "true",
+  // Keep the service worker out of local dev only. CI builds are production
+  // builds and must include the PWA assets for deployment.
+  disable: process.env.NODE_ENV === "development",
+
+  fallbacks: {
+    document: "/offline",
+  },
 
   workboxOptions: {
     disableDevLogs: true,

@@ -1,7 +1,4 @@
-"use client";
-
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
@@ -17,6 +14,7 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 import type { ReadmeRecord } from "@/lib/readme";
 import MarkdownRenderer from "./markdown-renderer";
+import { RefreshButton } from "./refresh-button";
 
 export default function ReadmeClient({
   readme,
@@ -25,17 +23,14 @@ export default function ReadmeClient({
   readme: ReadmeRecord | null;
   loadError: boolean;
 }) {
-  const router = useRouter();
-
   if (loadError) {
     return (
       <div className="mx-auto max-w-2xl py-8">
         <EmptyState
-          icon={<AlertCircle className="size-6 text-destructive" />}
+          icon={<AlertCircle className="size-6 text-destructive" aria-hidden="true" />}
           title="Failed to load note content"
           description="Check your connection and try again."
-          actionLabel="Try again"
-          onAction={() => router.refresh()}
+          action={<RefreshButton />}
         />
       </div>
     );
@@ -45,7 +40,7 @@ export default function ReadmeClient({
     return (
       <div className="mx-auto max-w-2xl py-8">
         <EmptyState
-          icon={<FileText className="size-6" />}
+          icon={<FileText className="size-6" aria-hidden="true" />}
           title="Note not found"
           description="The requested note could not be found or has been removed."
           actionLabel="Browse Notes"
@@ -63,17 +58,17 @@ export default function ReadmeClient({
         <Button
           variant="ghost"
           size="sm"
-          className="mb-6 gap-2 text-muted-foreground hover:text-primary"
+          className="mb-6 h-9 gap-2 text-muted-foreground hover:text-primary sm:h-8"
           asChild
         >
           <Link href="/pdfs">
-            <ArrowLeft className="size-4" />
+            <ArrowLeft className="size-4" aria-hidden="true" />
             Back to Notes
           </Link>
         </Button>
         <div className="mx-auto max-w-2xl">
           <EmptyState
-            icon={<FileText className="size-6" />}
+            icon={<FileText className="size-6" aria-hidden="true" />}
             title="No content available"
             description="This note has no content yet. Please check back later or browse other notes."
             actionLabel="Browse Notes"
@@ -89,11 +84,11 @@ export default function ReadmeClient({
       <Button
         variant="ghost"
         size="sm"
-        className="mb-6 gap-2 text-muted-foreground hover:text-primary"
+        className="mb-6 h-9 gap-2 text-muted-foreground hover:text-primary sm:h-8"
         asChild
       >
         <Link href="/pdfs">
-          <ArrowLeft className="size-4" />
+          <ArrowLeft className="size-4" aria-hidden="true" />
           Back to Notes
         </Link>
       </Button>
@@ -119,11 +114,11 @@ export default function ReadmeClient({
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
-            <User className="size-4" />
+            <User className="size-4" aria-hidden="true" />
             <span>By PuNotes Admin</span>
           </div>
           <div className="flex items-center gap-2">
-            <Calendar className="size-4" />
+            <Calendar className="size-4" aria-hidden="true" />
             <span>
               {new Date(readme.createdAt).toLocaleDateString("en-US", {
                 month: "short",

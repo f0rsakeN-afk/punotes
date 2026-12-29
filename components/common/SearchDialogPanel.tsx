@@ -131,6 +131,8 @@ function SearchDialogBody({
   const [results, setResults] = useState<SearchResult[]>([]);
   const [resultsQuery, setResultsQuery] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const router = useRouter();
 
@@ -144,6 +146,7 @@ function SearchDialogBody({
       const applyTimer = setTimeout(() => {
         setResults(cached);
         setResultsQuery(query);
+        setError(null);
         setSelectedIndex(0);
         setLoading(false);
       }, 0);
@@ -153,6 +156,7 @@ function SearchDialogBody({
     const controller = new AbortController();
     const debounce = setTimeout(async () => {
       setLoading(true);
+      setError(null);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`, {
           signal: controller.signal,
@@ -163,11 +167,13 @@ function SearchDialogBody({
         if (cacheKey) writeCachedResults(cacheKey, nextResults);
         setResults(nextResults);
         setResultsQuery(query);
+        setError(null);
         setSelectedIndex(0);
       } catch (e) {
         if ((e as Error).name !== "AbortError") {
           setResults([]);
           setResultsQuery(query);
+          setError("Search is unavailable right now. Please try again.");
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
@@ -178,7 +184,7 @@ function SearchDialogBody({
       clearTimeout(debounce);
       controller.abort();
     };
-  }, [query]);
+  }, [query, retryKey]);
 
   // Keep the active option in view while navigating with the keyboard.
   useEffect(() => {
@@ -231,6 +237,7 @@ function SearchDialogBody({
 
   const handleQueryChange = (value: string) => {
     setQuery(value);
+    setError(null);
     if (value.length < 2) {
       setResults([]);
       setResultsQuery("");
@@ -241,6 +248,7 @@ function SearchDialogBody({
 
   const applySuggestion = (value: string) => {
     setQuery(value);
+    setError(null);
     inputRef.current?.focus();
   };
 
@@ -248,8 +256,17 @@ function SearchDialogBody({
     setQuery("");
     setResults([]);
     setResultsQuery("");
+    setError(null);
+    setLoading(false);
     setSelectedIndex(0);
     inputRef.current?.focus();
+  };
+
+  const retrySearch = () => {
+    if (query.length < 2) return;
+    setError(null);
+    setLoading(true);
+    setRetryKey((key) => key + 1);
   };
 
   const resultLabel =
@@ -313,11 +330,13 @@ function SearchDialogBody({
       <div className="sr-only" role="status" aria-live="polite">
         {loading
           ? "Searching"
-          : query.length >= 2 && results.length === 0
-            ? "No results found"
-            : results.length > 0
-              ? `${results.length} result${results.length === 1 ? "" : "s"} found`
-              : ""}
+          : error
+            ? error
+            : query.length >= 2 && results.length === 0
+              ? "No results found"
+              : results.length > 0
+                ? `${results.length} result${results.length === 1 ? "" : "s"} found`
+                : ""}
       </div>
 
       {/* Results */}
@@ -369,6 +388,28 @@ function SearchDialogBody({
                 </div>
               </div>
             ))}
+          </div>
+        ) : error ? (
+          <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
+            <div className="grid size-10 place-items-center rounded-full border border-destructive/30 bg-destructive/10 text-destructive">
+              <SearchXIcon className="size-4" />
+            </div>
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-foreground">
+                Couldn&apos;t search right now
+              </p>
+              <p className="mx-auto max-w-[34ch] text-xs leading-relaxed text-muted-foreground">
+                {error}
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={retrySearch}
+            >
+              Try again
+            </Button>
           </div>
         ) : results.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">

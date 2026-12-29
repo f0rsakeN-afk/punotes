@@ -63,13 +63,22 @@ function VisitsChart({ data }: { data: AnalyticsData["dailyVisits"] }) {
     <Card className="col-span-full lg:col-span-2">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <Clock className="size-4 text-primary" strokeWidth={1.75} />
+          <Clock
+            className="size-4 text-primary"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
           Page Views Trend
         </CardTitle>
         <CardDescription>Last 14 days</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
+        <ChartContainer
+          config={chartConfig}
+          className="aspect-auto h-[250px] w-full"
+          role="img"
+          aria-label="Line chart of page views over the last 14 days"
+        >
           <LineChart data={data} margin={{ top: 12, right: 24, left: 0, bottom: 12 }}>
             <CartesianGrid vertical={false} />
             <XAxis
@@ -116,13 +125,22 @@ function TopPagesChart({ data }: { data: AnalyticsData["topPages"] }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <LayoutGrid className="size-4 text-primary" strokeWidth={1.75} />
+          <LayoutGrid
+            className="size-4 text-primary"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
           Popular Pages
         </CardTitle>
         <CardDescription>Top 10 by views</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
+        <ChartContainer
+          config={chartConfig}
+          className="aspect-auto h-[250px] w-full"
+          role="img"
+          aria-label="Bar chart of the ten most popular pages by views"
+        >
           <BarChart data={data} layout="vertical" margin={{ top: 8, right: 24, left: 8, bottom: 8 }}>
             <CartesianGrid vertical={false} />
             <XAxis type="number" tickLine={false} axisLine={false} tickMargin={8} />
@@ -163,13 +181,22 @@ function ContentDistributionChart({ data }: { data: AnalyticsData["content"] }) 
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <FileText className="size-4 text-primary" strokeWidth={1.75} />
+          <FileText
+            className="size-4 text-primary"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
           Content Distribution
         </CardTitle>
         <CardDescription>Notes, Syllabus, Past Questions</CardDescription>
       </CardHeader>
       <CardContent className="pb-0">
-        <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[250px]">
+        <ChartContainer
+          config={chartConfig}
+          className="mx-auto aspect-square max-h-[250px]"
+          role="img"
+          aria-label="Pie chart of content distribution across notes, syllabus, and past questions"
+        >
           <PieChart>
             <ChartTooltip content={<ChartTooltipContent hideLabel />} />
             <Pie
@@ -197,13 +224,22 @@ function SubmissionsStatusChart({ pending, total }: { pending: number; total: nu
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <Link2 className="size-4 text-primary" strokeWidth={1.75} />
+          <Link2
+            className="size-4 text-primary"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
           Submissions Status
         </CardTitle>
         <CardDescription>Approved vs pending review</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
+        <ChartContainer
+          config={chartConfig}
+          className="aspect-auto h-[250px] w-full"
+          role="img"
+          aria-label="Bar chart comparing approved and pending submissions"
+        >
           <BarChart data={data} layout="vertical" margin={{ top: 8, right: 24, left: 8, bottom: 8 }}>
             <CartesianGrid vertical={false} />
             <XAxis type="number" tickLine={false} axisLine={false} tickMargin={8} />

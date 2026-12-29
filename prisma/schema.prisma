@@ -45,6 +45,7 @@ model Syllabus {
 
   @@index([branch])
   @@index([branch, semester])
+  @@index([branch, semester, createdAt])
   @@index([createdAt])
 }
 
@@ -60,6 +61,7 @@ model PYQ {
   @@index([branch])
   @@index([semester])
   @@index([branch, semester])
+  @@index([branch, semester, createdAt])
   @@index([createdAt])
 }
 
@@ -76,6 +78,7 @@ model Notes {
   @@index([semester])
   @@index([branch])
   @@index([branch, semester])
+  @@index([branch, semester, createdAt])
   @@index([createdAt])
 }
 
@@ -88,26 +91,35 @@ model Feedback {
 }
 
 model PublicLink {
-  id          String          @id @default(cuid())
-  url         String
-  branch      String
-  semester    String
-  type        PublicLinkType  @default(NOTES)
-  subject     String?
-  status      LinkStatus      @default(PENDING)
-  submittedBy  String?          // Stack ID of submitter
+  id             String          @id @default(cuid())
+  url            String
+  branch         String
+  semester       String
+  type           PublicLinkType  @default(NOTES)
+  subject        String?
+  year           String?
+  fileSize       String?
+  status         LinkStatus      @default(PENDING)
+  submittedBy    String?         // Stack ID of submitter
   submitterEmail String?
-  title       String
-  description String?
-  adminNotes  String?         // Reason for rejection
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  title          String
+  description    String?
+  adminNotes     String?         // Reason for rejection
+  publishedId    String?         // ID of the created Notes/PYQ/Syllabus row
+  publishedAt    DateTime?
+  reviewedBy     String?         // Prisma User ID of reviewing admin
+  reviewedAt     DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 
   @@index([status])
+  @@index([status, createdAt])
   @@index([branch])
   @@index([semester])
   @@index([submittedBy])
+  @@index([submittedBy, createdAt])
   @@index([subject])
+  @@index([reviewedBy])
 }
 
 enum PublicLinkType {
@@ -179,6 +191,7 @@ model AuditLog {
   @@index([performedBy])
   @@index([targetUser])
   @@index([createdAt])
+  @@index([createdAt, action])
   @@index([action])
 }
 
@@ -210,6 +223,7 @@ model Favorite {
 
   @@unique([userId, type, itemId])
   @@index([userId])
+  @@index([userId, createdAt])
 }
 
 model Collection {
@@ -224,6 +238,7 @@ model Collection {
 
   @@unique([userId, name])
   @@index([userId])
+  @@index([userId, createdAt])
 }
 
 model CollectionItem {
@@ -262,4 +277,6 @@ enum AuditAction {
   USER_UNSUSPEND
   USER_BAN
   USER_UNBAN
+  PUBLIC_LINK_APPROVE
+  PUBLIC_LINK_REJECT
 }

@@ -2,22 +2,27 @@
 
 import dynamic from "next/dynamic";
 
-interface ChartsWrapperProps {
-  data: Array<{
-    date: string;
-    messages: number;
-    reactions: number;
-    visits: number;
-    activeUsers: number;
-    newUsers: number;
-  }>;
+export interface ReportChartDatum {
+  date: string;
+  visits: number;
+  uniqueVisitors: number;
+  activeUsers: number;
+  newUsers: number;
 }
+
+interface ChartsWrapperProps {
+  data: ReportChartDatum[];
+}
+
+const ChartLoadingBlock = () => (
+  <div className="h-[300px] animate-pulse rounded-lg bg-muted" aria-hidden="true" />
+);
 
 const LineChartComponent = dynamic(
   () => import("./Charts").then((mod) => mod.LineChartComponent),
   {
     ssr: false,
-    loading: () => <div className="h-[300px] animate-pulse bg-muted rounded-lg" />
+    loading: ChartLoadingBlock,
   }
 );
 
@@ -25,17 +30,14 @@ const BarChartComponent = dynamic(
   () => import("./Charts").then((mod) => mod.BarChartComponent),
   {
     ssr: false,
-    loading: () => <div className="h-[300px] animate-pulse bg-muted rounded-lg" />
+    loading: ChartLoadingBlock,
   }
 );
 
 export function ChartsWrapper({ data }: ChartsWrapperProps) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      {/* Activity Trend */}
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       <LineChartComponent data={data} />
-
-      {/* User Activity */}
       <BarChartComponent data={data} />
     </div>
   );
@@ -43,9 +45,9 @@ export function ChartsWrapper({ data }: ChartsWrapperProps) {
 
 export function ChartLoading() {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="h-[300px] animate-pulse bg-muted rounded-lg" />
-      <div className="h-[300px] animate-pulse bg-muted rounded-lg" />
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <ChartLoadingBlock />
+      <ChartLoadingBlock />
     </div>
   );
 }

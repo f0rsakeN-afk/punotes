@@ -49,9 +49,9 @@ const icon: Record<Branch, React.ElementType> = {
 };
 
 const filters: { label: Category; icon: React.ReactNode }[] = [
-  { label: "All", icon: <Layers className="size-3.5" /> },
-  { label: "Engineering", icon: <Zap className="size-3.5" /> },
-  { label: "IT", icon: <Laptop className="size-3.5" /> },
+  { label: "All", icon: <Layers className="size-3.5" aria-hidden="true" /> },
+  { label: "Engineering", icon: <Zap className="size-3.5" aria-hidden="true" /> },
+  { label: "IT", icon: <Laptop className="size-3.5" aria-hidden="true" /> },
 ];
 
 export default function BranchesPage() {
@@ -118,7 +118,10 @@ export default function BranchesPage() {
                 className="group flex h-full flex-col gap-4 rounded-xl border border-border bg-card p-5 shadow-xs transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
               >
                 <div className="flex items-start justify-between">
-                  <div className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
+                  <div
+                    aria-hidden="true"
+                    className="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground"
+                  >
                     <Icon className="size-4" strokeWidth={1.75} />
                   </div>
                   <Badge variant="secondary" className="text-xs font-medium">
@@ -137,7 +140,7 @@ export default function BranchesPage() {
 
                 <div className="mt-auto flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors group-hover:text-primary">
                   Select semester
-                  <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
                 </div>
               </Link>
             );

@@ -28,7 +28,7 @@ const PDFViewerDialog = dynamic(
     loading: () => (
       <Button
         size="sm"
-        className="pointer-events-none"
+        className="pointer-events-none h-9 sm:h-8"
         aria-hidden="true"
         tabIndex={-1}
       >
@@ -119,7 +119,7 @@ export function SearchPYQClient({
                     url={el.url}
                     title={`Semester ${el.semester} · ${el.year}`}
                   />
-                  <Button variant="outline" size="sm" asChild>
+                  <Button variant="outline" size="sm" className="h-9 sm:h-8" asChild>
                     <a
                       href={getDownloadUrl(el.url)}
                       target="_blank"

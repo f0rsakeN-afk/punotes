@@ -1,5 +1,8 @@
 import { getRedis } from './redis';
 import prisma from '@/lib/prisma';
+import { buildCacheKey } from './cacheKey';
+
+export { buildCacheKey };
 
 interface CacheOptions {
   expire?: number; // TTL in seconds, default 1 hour
@@ -7,6 +10,27 @@ interface CacheOptions {
 }
 
 const DEFAULT_TTL = 3600; // 1 hour
+const USER_CACHE_TTL = 300; // 5 minutes
+
+export type CachedUserStatus = "ACTIVE" | "SUSPENDED" | "BANNED";
+
+export interface CachedUser {
+  id: string;
+  stackID: string;
+  email: string;
+  role: string;
+  status: CachedUserStatus;
+  suspendedUntil: string | null;
+}
+
+const userSelect = {
+  id: true,
+  stackID: true,
+  email: true,
+  role: true,
+  status: true,
+  suspendedUntil: true,
+} as const;
 
 export async function cacheGet<T>(key: string): Promise<T | null> {
   try {
@@ -63,28 +87,100 @@ export async function cacheDeletePattern(pattern: string): Promise<void> {
   }
 }
 
-// Helper to build cache key - normalized lowercase for consistency
-export function buildCacheKey(prefix: string, ...parts: string[]): string {
-  return `${prefix}:${parts.map((p) => p.toLowerCase().trim()).join(':')}`;
+// Deduplicate concurrent cache misses inside a single process so a burst of
+// identical requests runs the loader once instead of stampeding the DB.
+type InflightEntry = { promise: Promise<unknown>; expiresAt: number };
+const globalForCache = global as unknown as {
+  cacheInflight?: Map<string, InflightEntry>;
+};
+const inflight: Map<string, InflightEntry> =
+  globalForCache.cacheInflight ?? new Map();
+globalForCache.cacheInflight = inflight;
+
+const INFLIGHT_TTL_MS = 30_000;
+
+export async function getCachedOrSet<T>(
+  key: string,
+  loader: () => Promise<T>,
+  options: CacheOptions = {}
+): Promise<T> {
+  const cached = await cacheGet<T>(key);
+  if (cached !== null && cached !== undefined) return cached;
+
+  const existing = inflight.get(key);
+  if (existing && existing.expiresAt > Date.now()) {
+    return existing.promise as Promise<T>;
+  }
+
+  const entry: { promise: Promise<T> } = {
+    promise: Promise.resolve(undefined as T),
+  };
+  entry.promise = (async () => {
+    try {
+      const value = await loader();
+      if (value !== null && value !== undefined) {
+        await cacheSet(key, value, options);
+      }
+      return value;
+    } finally {
+      const current = inflight.get(key);
+      if (current?.promise === entry.promise) inflight.delete(key);
+    }
+  })();
+
+  inflight.set(key, {
+    promise: entry.promise,
+    expiresAt: Date.now() + INFLIGHT_TTL_MS,
+  });
+  return entry.promise;
 }
 
-// User cache helper
-const USER_CACHE_TTL = 300; // 5 minutes
-
-export async function getCachedUser(stackID: string) {
+export async function getCachedUser(stackID: string): Promise<CachedUser | null> {
   const cacheKey = buildCacheKey("user", stackID);
 
-  // Try cache first
-  const cached = await cacheGet<{ id: string; stackID: string; email: string; role: string }>(cacheKey);
+  const cached = await cacheGet<CachedUser>(cacheKey);
   if (cached) return cached;
 
-  // Miss → query DB
   const user = await prisma.user.findUnique({
     where: { stackID },
-    select: { id: true, stackID: true, email: true, role: true },
+    select: userSelect,
   });
-  if (user) {
-    await cacheSet(cacheKey, user, { expire: USER_CACHE_TTL });
-  }
-  return user;
+  if (!user) return null;
+
+  const serialized: CachedUser = {
+    id: user.id,
+    stackID: user.stackID,
+    email: user.email,
+    role: user.role,
+    status: user.status as CachedUserStatus,
+    suspendedUntil: user.suspendedUntil ? user.suspendedUntil.toISOString() : null,
+  };
+
+  await cacheSet(cacheKey, serialized, { expire: USER_CACHE_TTL });
+  return serialized;
+}
+
+export function normalizeCachedUser(user: {
+  id: string;
+  stackID: string;
+  email: string;
+  role: string;
+  status: CachedUserStatus;
+  suspendedUntil: Date | string | null;
+}): CachedUser {
+  return {
+    id: user.id,
+    stackID: user.stackID,
+    email: user.email,
+    role: user.role,
+    status: user.status,
+    suspendedUntil:
+      user.suspendedUntil instanceof Date
+        ? user.suspendedUntil.toISOString()
+        : user.suspendedUntil,
+  };
+}
+
+export async function invalidateUserCache(stackID: string): Promise<void> {
+  await cacheDelete(buildCacheKey("user", stackID));
 }

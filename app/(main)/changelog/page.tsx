@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import {
+  Accessibility,
   BookOpen,
   CheckCircle2,
   FileText,
@@ -10,6 +11,8 @@ import {
   Monitor,
   Moon,
   ScrollText,
+  Search,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   Zap,
@@ -43,13 +46,77 @@ type Release = {
 
 const releases: Release[] = [
   {
+    version: "v2.2.0",
+    date: "2026-12-29",
+    dateLabel: "December 29, 2026",
+    title: "Hardened, faster, and easier to use",
+    description:
+      "A full-site pass improving account safety, search and previews, offline reading, accessibility, and everyday reliability.",
+    latest: true,
+    changes: [
+      {
+        icon: ShieldCheck,
+        title: "Safer accounts and submissions",
+        description:
+          "Suspended or blocked accounts can't use protected views or APIs, public link approvals are validated and published atomically, and admin actions are recorded in the audit trail.",
+      },
+      {
+        icon: Search,
+        title: "Faster, clearer search",
+        description:
+          "Search queries escape wildcards correctly, results stay sorted consistently, and caches clear as soon as notes, syllabus, or past questions change.",
+      },
+      {
+        icon: FileText,
+        title: "Shareable PDF previews",
+        description:
+          "Drive previews now update the URL so the browser back button closes them, with a loading timeout, retry option, and better mobile sizing.",
+      },
+      {
+        icon: Smartphone,
+        title: "More reliable offline mode",
+        description:
+          "The install prompt and offline fallback page are more forgiving, the app no longer reloads when the connection returns, and the manifest matches the app theme.",
+      },
+      {
+        icon: Accessibility,
+        title: "Accessible, touch-friendly controls",
+        description:
+          "Icons are hidden from screen readers, dialogs and filters have clearer labels, touch targets are easier to tap, and reduced-motion preferences skip decorative confetti.",
+      },
+      {
+        icon: Activity,
+        title: "Clearer reports and analytics",
+        description:
+          "Usage reports group visits by period in the database, export clean CSV files, and show proper retry and empty states instead of misleading placeholders.",
+      },
+      {
+        icon: CheckCircle2,
+        title: "Forgiving everyday actions",
+        description:
+          "Favorites and collection removals can be undone, collection deletion asks first, uploads can be cancelled, and copy actions tell you when copying fails.",
+      },
+      {
+        icon: Zap,
+        title: "Lighter, steadier app shell",
+        description:
+          "Unused packages and routes were removed, markdown notes render safely on the server, audit logs load defensively, and timers, observers, and requests clean up when leaving a page.",
+      },
+      {
+        icon: Sparkles,
+        title: "Better loading and error recovery",
+        description:
+          "Admin pages now have loading and error boundaries, analytics and feedback surface retry controls, and empty states explain what went wrong.",
+      },
+    ],
+  },
+  {
     version: "v2.1.0",
     date: "2026-12-28",
     dateLabel: "December 28, 2026",
     title: "Cleaner filters and synced themes",
     description:
       "Fixes that make browsing notes, reading stats, and switching themes feel consistent on every screen.",
-    latest: true,
     changes: [
       {
         icon: Filter,

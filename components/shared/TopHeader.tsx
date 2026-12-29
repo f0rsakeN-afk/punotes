@@ -264,7 +264,10 @@ export function TopHeader() {
             <div className="lg:hidden">
               <button
                 type="button"
-                aria-label="Open menu"
+                aria-label={mobileOpen ? "Close menu" : "Open menu"}
+                aria-haspopup="dialog"
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-nav-menu"
                 onClick={openMobileMenu}
                 onPointerEnter={prefetchMobileMenu}
                 onFocus={prefetchMobileMenu}

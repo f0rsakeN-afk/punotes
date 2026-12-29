@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
-import { cacheGet, cacheSet } from "@/lib/cache";
+import { getCachedOrSet } from "@/lib/cache";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { FavoritesProvider } from "@/hooks/useFavorites";
@@ -53,20 +53,14 @@ export const metadata: Metadata = {
 const CACHE_KEY = "pyqs:all";
 
 async function getPYQs() {
-  // Try cache first
-  const cached = await cacheGet<unknown>(CACHE_KEY);
-  if (cached) {
-    return cached;
-  }
-
-  const data = await prisma.pYQ.findMany({
-    orderBy: { createdAt: "asc" },
-  });
-
-  // Store in cache for 24 hours
-  await cacheSet(CACHE_KEY, data, { expire: 86400 });
-
-  return data;
+  return getCachedOrSet(
+    CACHE_KEY,
+    () =>
+      prisma.pYQ.findMany({
+        orderBy: { createdAt: "asc" },
+      }),
+    { expire: 86400 }
+  );
 }
 
 export default async function PyqsPage() {
