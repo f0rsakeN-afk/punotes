@@ -6,8 +6,10 @@ import { toast } from "react-hot-toast";
 import { useUploadFile } from "@/services/upload";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-const MAX_SIZE = 25 * 1024 * 1024; // 25MB
+import {
+  MAX_UPLOAD_SIZE_BYTES,
+  MAX_UPLOAD_SIZE_MB,
+} from "@/lib/uploadLimits";
 const ACCEPTED_TYPES = [
   "application/pdf",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -19,8 +21,8 @@ function validateFile(file: File): string | null {
   if (!ACCEPTED_TYPES.includes(file.type)) {
     return "Only PDF and DOCX files are accepted";
   }
-  if (file.size > MAX_SIZE) {
-    return "File too large. Maximum size is 25MB.";
+  if (file.size > MAX_UPLOAD_SIZE_BYTES) {
+    return `File too large. Maximum size is ${MAX_UPLOAD_SIZE_MB}MB.`;
   }
   return null;
 }
@@ -174,7 +176,8 @@ export default function FileDropZone({
           )}
         >
           <p id={hintId} className="sr-only">
-            PDF or DOCX, max 25MB. Drag and drop or click to browse.
+            PDF or DOCX, max {MAX_UPLOAD_SIZE_MB}MB. Drag and drop or click
+            to browse.
           </p>
           <input
             id={inputId}
@@ -197,7 +200,7 @@ export default function FileDropZone({
             {isDragging ? "Drop file here" : "Drag & drop or click to browse"}
           </p>
           <p className="text-xs text-muted-foreground">
-            PDF or DOCX, max 25MB
+            PDF or DOCX, max {MAX_UPLOAD_SIZE_MB}MB
           </p>
         </div>
       ) : (

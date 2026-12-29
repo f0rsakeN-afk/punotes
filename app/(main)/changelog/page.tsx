@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Upload,
   Zap,
 } from "lucide-react";
 
@@ -95,6 +96,12 @@ const releases: Release[] = [
         title: "Forgiving everyday actions",
         description:
           "Favorites and collection removals can be undone, collection deletion asks first, uploads can be cancelled, and copy actions tell you when copying fails.",
+      },
+      {
+        icon: Upload,
+        title: "Larger direct uploads",
+        description:
+          "Direct file uploads now accept PDF and DOCX files up to 300MB, making it easier to share complete notes, syllabi, and past question sets without splitting files.",
       },
       {
         icon: Zap,

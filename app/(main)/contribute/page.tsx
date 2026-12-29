@@ -12,6 +12,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { UploadDialog } from "@/components/upload/UploadDialog";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { getCurrentUser } from "@/lib/auth";
+import { MAX_UPLOAD_SIZE_MB } from "@/lib/uploadLimits";
 import { PageHeader } from "@/components/shared/PageHeader";
 
 export default async function Page() {
@@ -79,7 +80,10 @@ export default async function Page() {
                       <CheckCircle className="mt-0.5 size-4 shrink-0 text-primary" />
                       <span>
                         Maximum file size:{" "}
-                        <span className="font-medium text-foreground">25 MB</span> for direct upload,{" "}
+                        <span className="font-medium text-foreground">
+                          {MAX_UPLOAD_SIZE_MB} MB
+                        </span>{" "}
+                        for direct upload,{" "}
                         <span className="font-medium text-foreground">100 MB</span> via URL
                       </span>
                     </li>

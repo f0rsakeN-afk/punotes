@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { MAX_UPLOAD_SIZE_MB } from "@/lib/uploadLimits";
 import AboutPage from "./about-client";
 
 export const revalidate = 3600;
@@ -102,7 +103,7 @@ export default async function About() {
         name: "What is the maximum file size for uploads?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "For direct file uploads, the maximum size is 25MB. For Google Drive links, you can share files up to 100MB.",
+          text: `For direct file uploads, the maximum size is ${MAX_UPLOAD_SIZE_MB}MB. For Google Drive links, you can share files up to 100MB.`,
         },
       },
       {

@@ -9,6 +9,7 @@ import {
   UsersIcon,
 } from "@/components/shared/ClientIcons";
 import { getAboutStats } from "@/lib/stats";
+import { MAX_UPLOAD_SIZE_MB } from "@/lib/uploadLimits";
 
 import { AboutStats } from "./about-stats";
 
@@ -35,7 +36,7 @@ const faqs = [
   },
   {
     q: "What is the maximum file size for uploads?",
-    a: "For direct file uploads, the maximum size is 25MB. For Google Drive links, you can share files up to 100MB. Please compress large files or use Google Drive for bigger content.",
+    a: `For direct file uploads, the maximum size is ${MAX_UPLOAD_SIZE_MB}MB. For Google Drive links, you can share files up to 100MB. Please compress large files or use Google Drive for bigger content.`,
   },
   {
     q: "Why is there a storage limit warning?",
@@ -51,7 +52,7 @@ const faqs = [
   },
   {
     q: "My file won't upload. What should I do?",
-    a: "First, ensure your file is under 25MB and in PDF or DOCX format. If you're still having issues, try using a Google Drive link instead. Clear your browser cache and try again.",
+    a: `First, ensure your file is under ${MAX_UPLOAD_SIZE_MB}MB and in PDF or DOCX format. If you're still having issues, try using a Google Drive link instead. Clear your browser cache and try again.`,
   },
 ];
 

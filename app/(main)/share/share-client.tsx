@@ -22,6 +22,7 @@ import { useAuth } from "@/components/shared/AuthProvider";
 import { Link2, FileText, BookOpen, ScrollText, CheckCircle, Loader2, Users, Upload, AlertTriangle } from "lucide-react";
 import { toast } from "react-hot-toast";
 import type { AboutStatsData } from "@/lib/stats";
+import { MAX_UPLOAD_SIZE_MB } from "@/lib/uploadLimits";
 
 const FileDropZone = dynamic(
   () => import("@/components/upload/FileDropZone"),
@@ -270,7 +271,8 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                         />
                         {errors.url && <p id="share-file-error" className="text-sm text-destructive" role="alert">{errors.url}</p>}
                         <p className="text-xs text-muted-foreground">
-                          Max file size: 25MB. Accepted formats: PDF, DOCX
+                          Max file size: {MAX_UPLOAD_SIZE_MB}MB. Accepted
+                          formats: PDF, DOCX
                         </p>
                       </>
                     )}
@@ -486,7 +488,10 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                   <li>Must be a Google Drive link you own, OR upload a file directly</li>
                   <li>Google Drive: file must be publicly viewable (anyone with link can view)</li>
                   <li>Accepted formats: PDF, DOCX</li>
-                  <li>Maximum file size: 25MB for direct upload, 100MB for Google Drive</li>
+                  <li>
+                    Maximum file size: {MAX_UPLOAD_SIZE_MB}MB for direct upload,
+                    100MB for Google Drive
+                  </li>
                 </ul>
               </div>
               <div>
