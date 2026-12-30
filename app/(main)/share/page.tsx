@@ -5,7 +5,7 @@ import ShareClient from "./share-client";
 
 export const metadata: Metadata = {
   title: "Share Resources",
-  description: "Share study resources with the PuNotes community by submitting a Google Drive link",
+  description: "Share study resources with the PuNotes community by submitting a Google Drive or Docs link",
   keywords: [
     "PuNotes Share",
     "Upload Notes PU",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/share" },
   openGraph: {
     title: "Share Resources",
-    description: "Help the PU community by sharing study materials. Submit a Google Drive link.",
+    description: "Help the PU community by sharing study materials. Submit a Google Drive or Docs link.",
     url: "https://punotes.vercel.app/share",
     type: "website",
   },

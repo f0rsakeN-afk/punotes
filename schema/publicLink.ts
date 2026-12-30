@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isAllowedResourceUrl } from "@/utils/googleDrive";
 
 export const publicLinkSchema = z
   .object({
@@ -6,10 +7,8 @@ export const publicLinkSchema = z
       .string()
       .url("Invalid URL")
       .refine(
-        (u) =>
-          u.startsWith("https://drive.google.com/") ||
-          u.startsWith("https://ik.imagekit.io/"),
-        "Invalid host"
+        isAllowedResourceUrl,
+        "Invalid host: use a Google Drive, Docs, Sheets, or Slides link"
       ),
     branch: z
       .string()

@@ -6,7 +6,7 @@ import SubmissionsClient from "./submissions-client";
 
 export const metadata: Metadata = {
   title: "My Submissions",
-  description: "Track your submitted Google Drive links and their status",
+  description: "Track your submitted Google Drive and Docs links and their status",
 };
 
 export default async function SubmissionsPage() {

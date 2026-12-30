@@ -57,7 +57,7 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
     <>
       <PageHeader
         title="My Submissions"
-        description="Track the status of your shared Google Drive links."
+        description="Track the status of your shared Google Drive and Docs links."
         className="mb-8"
       />
 
@@ -65,7 +65,7 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
         <EmptyState
           icon={<FileText className="size-6" aria-hidden="true" />}
           title="No submissions yet"
-          description="Share your study materials by submitting a Google Drive link."
+          description="Share your study materials by submitting a Google Drive or Docs link."
           actionLabel="Share Resources"
           actionHref="/share"
         />

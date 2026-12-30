@@ -1,2 +1,2 @@
-export const MAX_UPLOAD_SIZE_MB = 300;
+export const MAX_UPLOAD_SIZE_MB = 25;
 export const MAX_UPLOAD_SIZE_BYTES = MAX_UPLOAD_SIZE_MB * 1024 * 1024;

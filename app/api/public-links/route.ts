@@ -6,6 +6,7 @@ import { validateCsrf } from "@/lib/csrf";
 import { readLimitedJson } from "@/lib/requestLimits";
 import { sanitizeError, ERROR_MESSAGES } from "@/lib/sanitizeError";
 import { pageQuerySchema, publicLinkSchema } from "@/schema/publicLink";
+import { verifyResourceUrl } from "@/lib/googleLinkVerification";
 
 export async function GET(req: NextRequest) {
   try {
@@ -123,6 +124,14 @@ export async function POST(req: NextRequest) {
     }
 
     const { url, branch, semester, type, subject, year, fileSize, title, description } = result.data;
+
+    const verification = await verifyResourceUrl(url);
+    if (!verification.ok) {
+      return NextResponse.json(
+        { error: verification.message },
+        { status: verification.status }
+      );
+    }
 
     const link = await prisma.publicLink.create({
       data: {

@@ -184,7 +184,7 @@ export function PDFViewerDialog({
               className="mr-8 flex min-h-9 shrink-0 items-center gap-1.5 rounded-sm text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-0"
             >
               <ExternalLink className="size-3.5" aria-hidden="true" />
-              Open in Drive
+              Open original
             </a>
           </DialogHeader>
 

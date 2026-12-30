@@ -7,6 +7,7 @@ import { validateCsrf } from "@/lib/csrf";
 import { readLimitedJson } from "@/lib/requestLimits";
 import { sanitizeError, ERROR_MESSAGES } from "@/lib/sanitizeError";
 import { notesSchema, pyqSchema, syllabusSchema } from "@/schema/upload";
+import { verifyResourceUrl } from "@/lib/googleLinkVerification";
 import {
   invalidateNotesContent,
   invalidatePublicLinkReviewCaches,
@@ -140,6 +141,14 @@ export async function PATCH(req: NextRequest) {
     let publishedId: string | null = null;
 
     if (status === "APPROVED") {
+      const verification = await verifyResourceUrl(existing.url);
+      if (!verification.ok) {
+        return NextResponse.json(
+          { error: `Cannot approve: ${verification.message}` },
+          { status: verification.status }
+        );
+      }
+
       const fileSize = existing.fileSize?.trim() || "Unknown";
       const subject = existing.subject?.trim() || existing.title;
 

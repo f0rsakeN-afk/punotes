@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isAllowedResourceUrl } from "@/utils/googleDrive";
 
 export const BranchEnum = z.enum([
   "Computer Engineering",
@@ -9,16 +10,18 @@ export const BranchEnum = z.enum([
   "BIT",
 ]);
 
-const allowedUrlHosts = ["https://drive.google.com/", "https://ik.imagekit.io/"];
+const resourceUrlSchema = z
+  .url("Invalid URL")
+  .refine(
+    isAllowedResourceUrl,
+    "Invalid host: only Google Drive, Google Docs, and ImageKit allowed"
+  );
 
 export const syllabusSchema = z.object({
   semester: z.string().min(1).max(20),
   branch: BranchEnum,
   fileSize: z.string().min(1).max(20),
-  url: z.url("Invalid URL").refine(
-    (u) => allowedUrlHosts.some((h) => u.startsWith(h)),
-    "Invalid host: only Google Drive and ImageKit allowed"
-  ),
+  url: resourceUrlSchema,
 });
 
 export const pyqSchema = z.object({
@@ -26,10 +29,7 @@ export const pyqSchema = z.object({
   year: z.string().regex(/^\d{4}$/, "Year must be a valid 4-digit year"),
   branch: BranchEnum,
   fileSize: z.string().min(1).max(20),
-  url: z.url("Invalid URL").refine(
-    (u) => allowedUrlHosts.some((h) => u.startsWith(h)),
-    "Invalid host"
-  ),
+  url: resourceUrlSchema,
 });
 
 export const notesSchema = z.object({
@@ -37,10 +37,7 @@ export const notesSchema = z.object({
   branch: BranchEnum,
   fileSize: z.string().min(1).max(20),
   name: z.string().min(1).max(200),
-  url: z.url("Invalid URL").refine(
-    (u) => allowedUrlHosts.some((h) => u.startsWith(h)),
-    "Invalid host"
-  ),
+  url: resourceUrlSchema,
   subject: z.string().min(1).max(100),
 });
 

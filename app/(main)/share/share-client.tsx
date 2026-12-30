@@ -23,6 +23,7 @@ import { Link2, FileText, BookOpen, ScrollText, CheckCircle, Loader2, Users, Upl
 import { toast } from "react-hot-toast";
 import type { AboutStatsData } from "@/lib/stats";
 import { MAX_UPLOAD_SIZE_MB } from "@/lib/uploadLimits";
+import { parseGoogleLink } from "@/utils/googleDrive";
 
 const FileDropZone = dynamic(
   () => import("@/components/upload/FileDropZone"),
@@ -86,8 +87,8 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
     }
 
     const newErrors: Record<string, string> = {};
-    if (!form.url) newErrors.url = uploadMethod === "link" ? "Google Drive link is required" : "File is required";
-    else if (uploadMethod === "link" && !form.url.includes("drive.google.com")) newErrors.url = "Only Google Drive links are accepted";
+    if (!form.url) newErrors.url = uploadMethod === "link" ? "Google Drive or Docs link is required" : "File is required";
+    else if (uploadMethod === "link" && !parseGoogleLink(form.url)) newErrors.url = "Enter a valid Google Drive, Docs, Sheets, or Slides link";
     if (!form.branch) newErrors.branch = "Branch is required";
     if (!form.semester) newErrors.semester = "Semester is required";
     if (form.type === "PYQ" && !/^\d{4}$/.test(form.year.trim())) {
@@ -166,7 +167,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
       <PageHeader
         eyebrow="Contribute"
         title="Share Resources"
-        description="Help the PU community by sharing study materials. Submit a Google Drive link and our admins will review it."
+        description="Help the PU community by sharing study materials. Submit a Google Drive or Docs link and our admins will review it."
         className="mb-8"
       />
 
@@ -207,7 +208,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                   <TabsList className="w-full">
                     <TabsTrigger value="link" className="flex-1 gap-1.5 px-2 text-xs sm:gap-2 sm:text-sm">
                       <Link2 className="hidden size-4 sm:block" aria-hidden="true" />
-                      Google Drive Link
+                      Google Drive / Docs
                     </TabsTrigger>
                     <TabsTrigger value="upload" className="flex-1 gap-1.5 px-2 text-xs sm:gap-2 sm:text-sm">
                       <Upload className="hidden size-4 sm:block" aria-hidden="true" />
@@ -217,11 +218,11 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
 
                   <TabsContent value="link" className="mt-4 space-y-2">
                     <Label htmlFor="url">
-                      Google Drive Link <span className="text-destructive">*</span>
+                      Google Drive / Docs Link <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="url"
-                      placeholder="https://drive.google.com/..."
+                      placeholder="https://drive.google.com/... or https://docs.google.com/..."
                       value={form.url}
                       onChange={(e) => { setForm({ ...form, url: e.target.value }); if (errors.url) setErrors((p) => ({ ...p, url: "" })); }}
                       required
@@ -230,7 +231,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                     />
                     {errors.url && <p id="url-error" className="text-sm text-destructive" role="alert">{errors.url}</p>}
                     <p className="text-xs text-muted-foreground">
-                      Make sure the link is publicly accessible (anyone with the link can view)
+                      Google Drive files and Google Docs, Sheets, or Slides links are accepted. Make sure the link is publicly accessible (anyone with the link can view) — we check it before accepting.
                     </p>
                   </TabsContent>
 
@@ -249,7 +250,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                           Sign in to upload files directly
                         </p>
                         <p className="mt-1 text-xs text-muted-foreground">
-                          Guests can still share resources with a Google Drive link.
+                          Guests can still share resources with a Google Drive or Docs link.
                         </p>
                         <Button asChild size="sm" variant="outline" className="mt-4 h-9 sm:h-8">
                           <Link href="/handler/sign-in">Sign in to upload</Link>
@@ -477,16 +478,16 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                 </AlertDescription>
               </Alert>
               <div>
-                <h2 className="mb-1 font-heading text-sm font-semibold">Use Your Own Google Drive</h2>
+                <h2 className="mb-1 font-heading text-sm font-semibold">Use Your Own Google Drive or Docs</h2>
                 <p className="text-muted-foreground">
-                  Upload your study materials to your own Google Drive and paste the share link here. Make sure the file is publicly accessible.
+                  Upload your study materials to Google Drive, Docs, Sheets, or Slides and paste the share link here. Make sure the link is publicly accessible — every Google link is verified before it is accepted.
                 </p>
               </div>
               <div>
                 <h2 className="mb-1 font-heading text-sm font-semibold">Link Requirements</h2>
                 <ul className="list-inside list-disc space-y-1 text-muted-foreground">
-                  <li>Must be a Google Drive link you own, OR upload a file directly</li>
-                  <li>Google Drive: file must be publicly viewable (anyone with link can view)</li>
+                  <li>Must be a Google Drive file or Google Docs, Sheets, or Slides link you own, OR upload a file directly</li>
+                  <li>Google link must be publicly viewable (anyone with link can view)</li>
                   <li>Accepted formats: PDF, DOCX</li>
                   <li>
                     Maximum file size: {MAX_UPLOAD_SIZE_MB}MB for direct upload,

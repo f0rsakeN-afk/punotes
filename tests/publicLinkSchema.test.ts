@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { pageQuerySchema, publicLinkSchema } from "@/schema/publicLink";
+import { notesSchema } from "@/schema/upload";
 
 const validNotes = {
   url: "https://drive.google.com/file/d/abc123/view",
@@ -47,10 +48,37 @@ describe("publicLinkSchema", () => {
     ).toBe(false);
   });
 
-  test("only accepts Google Drive and ImageKit URLs", () => {
+  test("accepts Google Drive, Docs, and ImageKit URLs", () => {
+    for (const url of [
+      "https://drive.google.com/file/d/abc123/view",
+      "https://docs.google.com/document/d/doc123/edit",
+      "https://docs.google.com/spreadsheets/d/sheet123/edit",
+      "https://docs.google.com/presentation/d/slides123/edit",
+      "https://ik.imagekit.io/punotes/file.pdf",
+    ]) {
+      expect(publicLinkSchema.safeParse({ ...validNotes, url }).success).toBe(
+        true
+      );
+    }
+
+    expect(
+      notesSchema.safeParse({
+        name: "Notes",
+        subject: "DSA",
+        branch: "Computer Engineering",
+        semester: "3",
+        fileSize: "1MB",
+        url: "https://docs.google.com/document/d/doc123/edit",
+      }).success
+    ).toBe(true);
+  });
+
+  test("rejects unsupported hosts and malformed URLs", () => {
     for (const url of [
       "http://drive.google.com/file/d/abc",
       "https://drive.google.com.evil.test/file/d/abc",
+      "https://docs.google.com.evil.test/document/d/doc123/edit",
+      "https://drive.google.com/drive/folders/folder123",
       "https://evil.test/file",
       "javascript:alert(1)",
       "not-a-url",

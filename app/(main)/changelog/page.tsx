@@ -7,6 +7,7 @@ import {
   FileText,
   Activity,
   Filter,
+  Link2,
   LayoutGrid,
   Monitor,
   Moon,
@@ -15,7 +16,6 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
-  Upload,
   Zap,
 } from "lucide-react";
 
@@ -98,10 +98,10 @@ const releases: Release[] = [
           "Favorites and collection removals can be undone, collection deletion asks first, uploads can be cancelled, and copy actions tell you when copying fails.",
       },
       {
-        icon: Upload,
-        title: "Larger direct uploads",
+        icon: Link2,
+        title: "Verified Google links",
         description:
-          "Direct file uploads now accept PDF and DOCX files up to 300MB, making it easier to share complete notes, syllabi, and past question sets without splitting files.",
+          "Submissions now accept Google Docs, Sheets, and Slides alongside Drive files, and every Google link is checked for public access before it can be accepted or published.",
       },
       {
         icon: Zap,
