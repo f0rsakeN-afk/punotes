@@ -1,7 +1,13 @@
 import { useGetFeedbackData } from "@/services/feedback";
 import { DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Loader } from "lucide-react";
 import { ScrollArea } from "../ui/scroll-area";
+import {
+  getProfileInitials,
+  sanitizeDisplayName,
+  sanitizeProfileImageUrl,
+} from "@/lib/userProfile";
 
 export default function FeedbackContent() {
   const { data, isLoading, isError } = useGetFeedbackData();
@@ -36,17 +42,37 @@ export default function FeedbackContent() {
 
         {data && data.length > 0 && (
           <ul className="space-y-3">
-            {data.map((item) => (
-              <li
-                key={item.id}
-                className="rounded-xl border border-border p-3.5 transition-colors duration-150 hover:bg-muted/40"
-              >
-                <p className="text-sm leading-relaxed">{item.message}</p>
-                <div className="mt-1.5 text-xs text-muted-foreground">
-                  by {item.email ?? "Anonymous"}
-                </div>
-              </li>
-            ))}
+            {data.map((item) => {
+              const name = sanitizeDisplayName(item.name) ?? "Anonymous";
+              const profileImageUrl = sanitizeProfileImageUrl(
+                item.profileImageUrl
+              );
+              return (
+                <li
+                  key={item.id}
+                  className="rounded-xl border border-border p-3.5 transition-colors duration-150 hover:bg-muted/40"
+                >
+                  <p className="text-sm leading-relaxed">{item.message}</p>
+                  <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                    <Avatar className="size-5">
+                      {profileImageUrl && (
+                        <AvatarImage
+                          src={profileImageUrl}
+                          alt=""
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                      <AvatarFallback className="text-[10px] font-semibold">
+                        {getProfileInitials(name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span>by {name}</span>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </ScrollArea>

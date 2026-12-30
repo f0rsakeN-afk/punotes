@@ -16,8 +16,15 @@ import { CheckCircle, XCircle, ExternalLink, Clock, FileText, BookOpen, ScrollTe
 import { toast } from "react-hot-toast";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { apiFetch } from "@/lib/apiClient";
 import { RESOURCE_TYPE_LABEL } from "@/lib/resourceMeta";
+import {
+  getProfileInitials,
+  sanitizeDisplayName,
+  sanitizeProfileImageUrl,
+  type PublicUserProfile,
+} from "@/lib/userProfile";
 
 interface PublicLink {
   id: string;
@@ -26,8 +33,7 @@ interface PublicLink {
   semester: string;
   type: "NOTES" | "SYLLABUS" | "PYQ";
   status: "PENDING" | "APPROVED" | "REJECTED";
-  submittedBy: string | null;
-  submitterEmail: string | null;
+  submitter: PublicUserProfile | null;
   title: string;
   description: string | null;
   subject?: string | null;
@@ -37,6 +43,40 @@ interface PublicLink {
   reviewedAt?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+function SubmitterLabel({
+  submitter,
+}: {
+  submitter: PublicUserProfile | null;
+}) {
+  const displayName = sanitizeDisplayName(submitter?.displayName);
+  if (!displayName) {
+    return <span>Submitted anonymously</span>;
+  }
+  const profileImageUrl = sanitizeProfileImageUrl(submitter?.profileImageUrl);
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1.5">
+      <Avatar className="size-5">
+        {profileImageUrl && (
+          <AvatarImage
+            src={profileImageUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+        <AvatarFallback className="text-[10px] font-semibold">
+          {getProfileInitials(displayName)}
+        </AvatarFallback>
+      </Avatar>
+      <span className="min-w-0 break-words">
+        Submitted by{" "}
+        <span className="font-medium text-foreground">{displayName}</span>
+      </span>
+    </span>
+  );
 }
 
 const PAGE_SIZE = 10;
@@ -254,10 +294,7 @@ export default function PublicLinksClient({
                             </p>
                           )}
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                            <span className="min-w-0 break-words">
-                              Submitted
-                              {link.submitterEmail ? ` by ${link.submitterEmail}` : " anonymously"}
-                            </span>
+                            <SubmitterLabel submitter={link.submitter} />
                             <span>·</span>
                             <span>{new Date(link.createdAt).toLocaleDateString()}</span>
                           </div>
@@ -354,6 +391,13 @@ export default function PublicLinksClient({
                               Admin note: {link.adminNotes}
                             </p>
                           )}
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                            <SubmitterLabel submitter={link.submitter} />
+                            <span>·</span>
+                            <span>
+                              {new Date(link.createdAt).toLocaleDateString()}
+                            </span>
+                          </div>
                         </div>
                         <a
                           href={link.url}

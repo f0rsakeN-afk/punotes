@@ -1,7 +1,7 @@
 "use client";
 
-import { type feedbackInput, feedbackSchema } from "@/schema/feedbackSchema";
 import { useEffect } from "react";
+import { type feedbackInput, feedbackSchema } from "@/schema/feedbackSchema";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -28,25 +28,30 @@ import { useSendFeedback } from "@/services/feedback";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/shared/PageHeader";
 import FeedbackContent from "@/components/me/FeedbackContent";
+import { sanitizeDisplayName } from "@/lib/userProfile";
 
 export default function Feedback() {
   const { user, isLoading } = useAuth();
   const isAdmin = user?.isAdmin;
+  const prefilledName = sanitizeDisplayName(user?.displayName) ?? "";
 
   const form = useForm({
     resolver: zodResolver(feedbackSchema),
     defaultValues: {
-      email: user?.primaryEmail || "",
-      name: user?.displayName || "",
+      email: "",
+      name: prefilledName,
       message: "",
     },
   });
 
   useEffect(() => {
-    if (!user) return;
-    if (user.primaryEmail) form.setValue("email", user.primaryEmail);
-    if (user.displayName) form.setValue("name", user.displayName);
-  }, [user, form]);
+    if (!prefilledName) return;
+    if (form.getValues("name").trim().length > 0) return;
+    form.setValue("name", prefilledName, {
+      shouldDirty: false,
+      shouldValidate: false,
+    });
+  }, [prefilledName, form]);
 
   const sendFeedbackMutation = useSendFeedback();
 
@@ -54,8 +59,8 @@ export default function Feedback() {
     sendFeedbackMutation.mutate(data, {
       onSuccess: () => {
         form.reset({
-          email: user?.primaryEmail || "",
-          name: user?.displayName || "",
+          email: "",
+          name: prefilledName,
           message: "",
         });
       },
@@ -103,7 +108,6 @@ export default function Feedback() {
                 </FormLabel>
                 <FormControl>
                   <Input
-                    disabled={isLoading || !!user?.primaryEmail}
                     placeholder={isLoading ? "Checking your account..." : "you@example.com"}
                     autoComplete="email"
                     {...field}
@@ -128,7 +132,7 @@ export default function Feedback() {
                 </FormLabel>
                 <FormControl>
                   <Input
-                    disabled={isLoading || !!user?.displayName}
+                    disabled={isLoading || !!prefilledName}
                     type="text"
                     autoComplete="name"
                     {...field}

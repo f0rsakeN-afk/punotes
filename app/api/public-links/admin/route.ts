@@ -14,6 +14,11 @@ import {
   invalidatePyqContent,
   invalidateSyllabusContent,
 } from "@/lib/contentCache";
+import {
+  ADMIN_PUBLIC_LINK_SELECT,
+  serializeAdminPublicLink,
+  serializeAdminPublicLinks,
+} from "@/lib/publicLinks";
 
 const reviewSchema = z.object({
   id: z.string().cuid("Invalid ID"),
@@ -70,13 +75,15 @@ export async function GET(req: NextRequest) {
         orderBy: { createdAt: "desc" },
         skip,
         take: limit,
+        select: ADMIN_PUBLIC_LINK_SELECT,
       }),
       prisma.publicLink.count({ where }),
     ]);
+    const safeLinks = await serializeAdminPublicLinks(links);
 
     return NextResponse.json(
       {
-        data: links,
+        data: safeLinks,
         pagination: {
           page,
           limit,
@@ -309,7 +316,11 @@ export async function PATCH(req: NextRequest) {
       });
     }
 
-    const link = await prisma.publicLink.findUnique({ where: { id } });
+    const link = await prisma.publicLink.findUnique({
+      where: { id },
+      select: ADMIN_PUBLIC_LINK_SELECT,
+    });
+    const safeLink = link ? await serializeAdminPublicLink(link) : null;
 
     // Invalidate caches only after the transaction commits.
     if (status === "APPROVED") {
@@ -325,7 +336,7 @@ export async function PATCH(req: NextRequest) {
 
     return NextResponse.json({
       message: `Link ${status.toLowerCase()} successfully`,
-      data: link,
+      data: safeLink,
       publishedId,
     });
   } catch (error) {

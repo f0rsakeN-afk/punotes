@@ -2,8 +2,12 @@ import { ensureUserExists, getSessionIdentity } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import { rateLimiters } from "@/lib/rateLimit";
 import { ERROR_MESSAGES } from "@/lib/sanitizeError";
+import {
+  sanitizeDisplayName,
+  sanitizeProfileImageUrl,
+} from "@/lib/userProfile";
 
-const NO_STORE = { "Cache-Control": "no-store" };
+const NO_STORE = { "Cache-Control": "private, no-store" };
 
 export async function GET(req: Request) {
   try {
@@ -28,7 +32,7 @@ export async function GET(req: Request) {
       // Signed-out, blocked, and suspended accounts use the same shape so the
       // client can render the signed-out state without console errors.
       return NextResponse.json(
-        { user: null, data: null },
+        { user: null },
         { status: 200, headers: NO_STORE }
       );
     }
@@ -37,18 +41,23 @@ export async function GET(req: Request) {
 
     return NextResponse.json(
       {
-        data,
         user: {
-          displayName: session.stackUser.displayName ?? null,
-          primaryEmail: session.stackUser.primaryEmail ?? null,
-          profileImageUrl: session.stackUser.profileImageUrl ?? null,
+          displayName:
+            sanitizeDisplayName(session.stackUser.displayName) ??
+            sanitizeDisplayName(data?.displayName),
+          profileImageUrl:
+            sanitizeProfileImageUrl(session.stackUser.profileImageUrl) ??
+            sanitizeProfileImageUrl(data?.profileImageUrl),
           isAdmin: data?.role === "ADMIN",
         },
       },
       { status: 200, headers: NO_STORE }
     );
   } catch (error) {
-    console.error("Error in /api/me:", error instanceof Error ? error.message : error);
+    console.error(
+      "Error in /api/me:",
+      error instanceof Error ? error.message : error
+    );
     return NextResponse.json(
       { error: ERROR_MESSAGES.SERVER_ERROR },
       { status: 500, headers: NO_STORE }

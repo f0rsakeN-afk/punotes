@@ -21,6 +21,8 @@ export interface CachedUser {
   role: string;
   status: CachedUserStatus;
   suspendedUntil: string | null;
+  displayName: string | null;
+  profileImageUrl: string | null;
 }
 
 const userSelect = {
@@ -30,6 +32,8 @@ const userSelect = {
   role: true,
   status: true,
   suspendedUntil: true,
+  displayName: true,
+  profileImageUrl: true,
 } as const;
 
 export async function cacheGet<T>(key: string): Promise<T | null> {
@@ -44,6 +48,29 @@ export async function cacheGet<T>(key: string): Promise<T | null> {
   } catch (error) {
     console.error('[Redis Error] get:', error);
     return null; // Fallback to DB on Redis failure
+  }
+}
+
+/**
+ * Batch cache read. Returns one entry per key (null for misses) and degrades
+ * gracefully to all misses when Redis is unavailable.
+ */
+export async function cacheGetMany<T>(keys: string[]): Promise<Array<T | null>> {
+  if (keys.length === 0) return [];
+  try {
+    const redis = await getRedis();
+    const values = await redis.mGet(keys);
+    return values.map((data) => {
+      if (!data) return null;
+      try {
+        return JSON.parse(data) as T;
+      } catch {
+        return null;
+      }
+    });
+  } catch (error) {
+    console.error('[Redis Error] mget:', error);
+    return keys.map(() => null);
   }
 }
 
@@ -169,7 +196,13 @@ export async function getCachedUser(stackID: string): Promise<CachedUser | null>
   const cacheKey = buildCacheKey("user", stackID);
 
   const cached = await cacheGet<CachedUser>(cacheKey);
-  if (cached) return cached;
+  if (cached) {
+    return {
+      ...cached,
+      displayName: cached.displayName ?? null,
+      profileImageUrl: cached.profileImageUrl ?? null,
+    };
+  }
 
   const user = await prisma.user.findUnique({
     where: { stackID },
@@ -184,6 +217,8 @@ export async function getCachedUser(stackID: string): Promise<CachedUser | null>
     role: user.role,
     status: user.status as CachedUserStatus,
     suspendedUntil: user.suspendedUntil ? user.suspendedUntil.toISOString() : null,
+    displayName: user.displayName,
+    profileImageUrl: user.profileImageUrl,
   };
 
   await cacheSet(cacheKey, serialized, { expire: USER_CACHE_TTL });
@@ -197,6 +232,8 @@ export function normalizeCachedUser(user: {
   role: string;
   status: CachedUserStatus;
   suspendedUntil: Date | string | null;
+  displayName: string | null;
+  profileImageUrl: string | null;
 }): CachedUser {
   return {
     id: user.id,
@@ -208,7 +245,13 @@ export function normalizeCachedUser(user: {
       user.suspendedUntil instanceof Date
         ? user.suspendedUntil.toISOString()
         : user.suspendedUntil,
+    displayName: user.displayName ?? null,
+    profileImageUrl: user.profileImageUrl ?? null,
   };
+}
+
+export async function invalidateUserProfileCache(stackID: string): Promise<void> {
+  await cacheDelete(buildCacheKey("profile", stackID));
 }
 
 export async function invalidateUserCache(stackID: string): Promise<void> {

@@ -9,12 +9,55 @@ import { validateCsrf } from "@/lib/csrf";
 import { readLimitedJson } from "@/lib/requestLimits";
 import { sanitizeError, ERROR_MESSAGES } from "@/lib/sanitizeError";
 
+type FavoriteType = "NOTES" | "SYLLABUS" | "PYQ";
+
 interface Favorite {
   id: string;
-  userId: string;
-  type: "NOTES" | "SYLLABUS" | "PYQ";
+  type: FavoriteType;
   itemId: string;
-  createdAt: Date;
+  createdAt: string;
+}
+
+function normalizeFavorite(value: unknown): Favorite | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  if (
+    typeof record.id !== "string" ||
+    typeof record.itemId !== "string" ||
+    (record.type !== "NOTES" &&
+      record.type !== "SYLLABUS" &&
+      record.type !== "PYQ")
+  ) {
+    return null;
+  }
+  const createdAt =
+    record.createdAt instanceof Date
+      ? record.createdAt.toISOString()
+      : typeof record.createdAt === "string"
+        ? record.createdAt
+        : null;
+  if (!createdAt) return null;
+  return {
+    id: record.id,
+    type: record.type,
+    itemId: record.itemId,
+    createdAt,
+  };
+}
+
+/**
+ * Normalize cached/DB rows to an explicit public allow-list so legacy cache
+ * entries can never leak the internal userId (Stack ID) to the client.
+ */
+function normalizeFavorites(value: unknown): Favorite[] | null {
+  if (!Array.isArray(value)) return null;
+  const normalized: Favorite[] = [];
+  for (const item of value) {
+    const favorite = normalizeFavorite(item);
+    if (!favorite) return null;
+    normalized.push(favorite);
+  }
+  return normalized;
 }
 
 const favoriteSchema = z.object({
@@ -40,7 +83,7 @@ export async function GET() {
     const userId = session.stackUser.id;
 
     const cacheKey = favoritesCacheKey(userId);
-    const cached = await cacheGet<Favorite[]>(cacheKey);
+    const cached = normalizeFavorites(await cacheGet<unknown>(cacheKey));
     if (cached) {
       return NextResponse.json(cached, {
         status: 200,
@@ -56,10 +99,18 @@ export async function GET() {
       select: { id: true, type: true, itemId: true, createdAt: true },
       orderBy: { createdAt: "desc" },
     });
+    const safeFavorites =
+      normalizeFavorites(favorites) ??
+      favorites.map((favorite) => ({
+        id: favorite.id,
+        type: favorite.type,
+        itemId: favorite.itemId,
+        createdAt: favorite.createdAt.toISOString(),
+      }));
 
-    await cacheSet(cacheKey, favorites, { expire: FAVORITES_CACHE_TTL });
+    await cacheSet(cacheKey, safeFavorites, { expire: FAVORITES_CACHE_TTL });
 
-    return NextResponse.json(favorites, {
+    return NextResponse.json(safeFavorites, {
       status: 200,
       headers: {
         "X-Cache": "MISS",

@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { getSessionIdentity } from "@/lib/auth";
+import { ensureUserExists, getSessionIdentity } from "@/lib/auth";
 import { rateLimiters } from "@/lib/rateLimit";
 import { validateCsrf } from "@/lib/csrf";
 import { readLimitedJson } from "@/lib/requestLimits";
 import { sanitizeError, ERROR_MESSAGES } from "@/lib/sanitizeError";
 import { pageQuerySchema, publicLinkSchema } from "@/schema/publicLink";
 import { verifyResourceUrl } from "@/lib/googleLinkVerification";
+import { PUBLIC_SUBMISSION_SELECT } from "@/lib/publicLinks";
 
 export async function GET(req: NextRequest) {
   try {
@@ -50,25 +51,7 @@ export async function GET(req: NextRequest) {
         orderBy: { createdAt: "desc" },
         skip,
         take: limit,
-        select: {
-          id: true,
-          url: true,
-          branch: true,
-          semester: true,
-          type: true,
-          subject: true,
-          year: true,
-          fileSize: true,
-          status: true,
-          title: true,
-          description: true,
-          adminNotes: true,
-          publishedId: true,
-          publishedAt: true,
-          reviewedAt: true,
-          createdAt: true,
-          updatedAt: true,
-        },
+        select: PUBLIC_SUBMISSION_SELECT,
       }),
       prisma.publicLink.count({ where }),
     ]);
@@ -133,6 +116,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (session && !session.blocked) {
+      // Make sure the submitter has a synced profile row so admins can see
+      // their display name/avatar instead of contact details.
+      await ensureUserExists().catch(() => null);
+    }
+
     const link = await prisma.publicLink.create({
       data: {
         url,
@@ -145,9 +134,11 @@ export async function POST(req: NextRequest) {
         title,
         description: description || null,
         submittedBy: session?.stackUser.id || null,
-        submitterEmail: session?.stackUser.primaryEmail || null,
+        // Do not persist submitter emails; identity is resolved from the
+        // linked User profile (display name + avatar) for admins.
         status: "PENDING",
       },
+      select: PUBLIC_SUBMISSION_SELECT,
     });
 
     return NextResponse.json(

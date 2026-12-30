@@ -22,6 +22,7 @@ import { SearchInput } from "@/components/shared/SearchInput";
 import { FilterChip } from "@/components/shared/FilterChip";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { formatFileSize, formatResourceDate } from "@/lib/resourceMeta";
+import type { PublicUserProfile } from "@/lib/userProfile";
 import {
   ResourceCard,
   ResourceGrid,
@@ -61,9 +62,10 @@ interface NotesData {
   subject: string;
   fileSize: string;
   url: string;
-  createdAt: Date;
+  createdAt: Date | string;
   semester: string;
   branch: string;
+  contributor: PublicUserProfile | null;
 }
 
 const subjectOf = (note: NotesData) => note.subject?.trim() ?? "";
@@ -263,6 +265,7 @@ export function SearchNotesClient({
                   {formatResourceDate(note.createdAt)}
                 </>
               }
+              contributor={note.contributor}
               topRight={<FavoriteButton itemId={note.id} type="NOTES" />}
               actions={
                 <div

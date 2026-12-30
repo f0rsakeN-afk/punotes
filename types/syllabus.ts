@@ -1,3 +1,5 @@
+import type { PublicUserProfile } from "@/lib/userProfile";
+
 export interface syllabusData {
   id: string;
   branch: string;
@@ -5,4 +7,5 @@ export interface syllabusData {
   url: string;
   semester: string;
   createdAt: string;
+  contributor: PublicUserProfile | null;
 }

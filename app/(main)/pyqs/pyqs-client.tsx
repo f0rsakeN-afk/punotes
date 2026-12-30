@@ -21,6 +21,7 @@ import {
 import { SearchInput } from "@/components/shared/SearchInput";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { formatFileSize, formatResourceDate } from "@/lib/resourceMeta";
+import type { PublicUserProfile } from "@/lib/userProfile";
 
 const PDFViewerDialog = dynamic(
   () => import("@/components/common/PDFViewerDialog").then((m) => m.PDFViewerDialog),
@@ -46,7 +47,8 @@ interface PYQData {
   branch: string;
   fileSize: string;
   url: string;
-  createdAt: Date;
+  createdAt: Date | string;
+  contributor: PublicUserProfile | null;
 }
 
 export function SearchPYQClient({
@@ -105,6 +107,7 @@ export function SearchPYQClient({
                   {formatResourceDate(el.createdAt)}
                 </>
               }
+              contributor={el.contributor}
               topRight={
                 <>
                   <FavoriteButton itemId={el.id} type="PYQ" />

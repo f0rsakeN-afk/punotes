@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { getCachedOrSet } from "@/lib/cache";
+import { attachPublicContributors } from "@/lib/publicLinks";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { FavoritesProvider } from "@/hooks/useFavorites";
@@ -53,19 +54,28 @@ export const metadata: Metadata = {
 const CACHE_KEY = "pyqs:all";
 
 async function getPYQs() {
-  return getCachedOrSet(
+  const rows = await getCachedOrSet(
     CACHE_KEY,
     () =>
       prisma.pYQ.findMany({
+        select: {
+          id: true,
+          semester: true,
+          year: true,
+          branch: true,
+          fileSize: true,
+          url: true,
+          createdAt: true,
+        },
         orderBy: { createdAt: "asc" },
       }),
     { expire: 86400 }
   );
+  return attachPublicContributors("PYQ", Array.isArray(rows) ? rows : []);
 }
 
 export default async function PyqsPage() {
-  const data = await getPYQs();
-  const pyqsData = Array.isArray(data) ? data : [];
+  const pyqsData = await getPYQs();
 
   return (
     <>

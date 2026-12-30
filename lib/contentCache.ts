@@ -15,6 +15,7 @@ export const CONTENT_CACHE_KEYS = {
   searchQueryPrefix: "search:query:",
   statsAbout: "stats:about",
   analyticsStats: "analytics:stats",
+  feedbackAll: "feedback:all:v3",
 } as const;
 
 type RevalidatePathArgs = Parameters<typeof revalidatePath>;
@@ -110,4 +111,15 @@ export async function invalidatePublicLinkReviewCaches(): Promise<void> {
   ]);
   safeRevalidatePath("/admin/public-links");
   safeRevalidatePath("/submissions");
+}
+
+/**
+ * Contributor names/avatars are attached after base Redis cache reads, so
+ * profile changes only need ISR/route-cache revalidation for public pages.
+ */
+export async function invalidatePublicContributorContent(): Promise<void> {
+  await Promise.allSettled([cacheDelete(CONTENT_CACHE_KEYS.feedbackAll)]);
+  safeRevalidatePath("/syllabus");
+  safeRevalidatePath("/pyqs");
+  safeRevalidatePath("/(main)/pdfs", "layout");
 }

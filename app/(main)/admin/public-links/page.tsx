@@ -2,6 +2,10 @@ import { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
+import {
+  ADMIN_PUBLIC_LINK_SELECT,
+  serializeAdminPublicLinks,
+} from "@/lib/publicLinks";
 import PublicLinksClient from "./public-links-client";
 
 export const metadata: Metadata = {
@@ -17,27 +21,29 @@ export default async function PublicLinksPage() {
     redirect("/");
   }
 
-  const pendingLinks = await prisma.publicLink.findMany({
-    where: { status: "PENDING" },
-    orderBy: { createdAt: "desc" },
-  });
+  const [pendingLinks, reviewedLinks] = await Promise.all([
+    prisma.publicLink.findMany({
+      where: { status: "PENDING" },
+      orderBy: { createdAt: "desc" },
+      select: ADMIN_PUBLIC_LINK_SELECT,
+    }),
+    prisma.publicLink.findMany({
+      where: { status: { in: ["APPROVED", "REJECTED"] } },
+      orderBy: { updatedAt: "desc" },
+      take: 50,
+      select: ADMIN_PUBLIC_LINK_SELECT,
+    }),
+  ]);
 
-  const reviewedLinks = await prisma.publicLink.findMany({
-    where: { status: { in: ["APPROVED", "REJECTED"] } },
-    orderBy: { updatedAt: "desc" },
-    take: 50,
-  });
+  const [serializedPending, serializedReviewed] = await Promise.all([
+    serializeAdminPublicLinks(pendingLinks),
+    serializeAdminPublicLinks(reviewedLinks),
+  ]);
 
-  const serializeLink = (link: (typeof pendingLinks)[number]) => ({
-    ...link,
-    publishedAt: link.publishedAt ? link.publishedAt.toISOString() : null,
-    reviewedAt: link.reviewedAt ? link.reviewedAt.toISOString() : null,
-    createdAt: link.createdAt.toISOString(),
-    updatedAt: link.updatedAt.toISOString(),
-  });
-
-  const serializedPending = pendingLinks.map(serializeLink);
-  const serializedReviewed = reviewedLinks.map(serializeLink);
-
-  return <PublicLinksClient pendingLinks={serializedPending} reviewedLinks={serializedReviewed} />;
+  return (
+    <PublicLinksClient
+      pendingLinks={serializedPending}
+      reviewedLinks={serializedReviewed}
+    />
+  );
 }

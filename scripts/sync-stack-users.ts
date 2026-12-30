@@ -13,6 +13,10 @@
  * Idempotent: only creates rows for Stack users missing from Postgres.
  */
 import prisma from "../lib/prisma";
+import {
+  sanitizeDisplayName,
+  sanitizeProfileImageUrl,
+} from "../lib/userProfile";
 
 interface StackUser {
   id: string;
@@ -115,8 +119,8 @@ async function main() {
       data: creatable.map((user) => ({
         stackID: user.id,
         email: user.primary_email!,
-        displayName: user.display_name,
-        profileImageUrl: user.profile_image_url,
+        displayName: sanitizeDisplayName(user.display_name),
+        profileImageUrl: sanitizeProfileImageUrl(user.profile_image_url),
         role: "USER" as const,
       })),
       skipDuplicates: true,

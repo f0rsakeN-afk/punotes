@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { getCachedOrSet } from "@/lib/cache";
+import { attachPublicContributors } from "@/lib/publicLinks";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { FavoritesProvider } from "@/hooks/useFavorites";
@@ -52,7 +53,7 @@ export const revalidate = 3600;
 
 async function getSyllabus(page = 0, limit = 48) {
   const cacheKey = `${CACHE_KEY}:${page}:${limit}`;
-  return getCachedOrSet(
+  const rows = await getCachedOrSet(
     cacheKey,
     () =>
       prisma.syllabus.findMany({
@@ -63,11 +64,16 @@ async function getSyllabus(page = 0, limit = 48) {
       }),
     { expire: 3600 }
   );
+  // Resolve contributors after reading cached base rows so old cache entries
+  // stay valid and profile updates never require storing Stack IDs publicly.
+  return attachPublicContributors(
+    "SYLLABUS",
+    Array.isArray(rows) ? rows : []
+  );
 }
 
 export default async function SyllabusPage() {
-  const data = await getSyllabus();
-  const syllabusData = Array.isArray(data) ? data : [];
+  const syllabusData = await getSyllabus();
 
   return (
     <>

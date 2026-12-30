@@ -20,7 +20,6 @@ type FavoriteType = ResourceType;
 
 interface Favorite {
   id: string;
-  userId: string;
   type: FavoriteType;
   itemId: string;
   createdAt: string;
@@ -109,7 +108,6 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
             ...old,
             {
               id: `optimistic-${key}`,
-              userId: "me",
               type,
               itemId,
               createdAt: new Date().toISOString(),

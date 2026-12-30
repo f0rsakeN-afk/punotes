@@ -17,6 +17,10 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import {
+  sanitizeDisplayName,
+  sanitizeProfileImageUrl,
+} from "@/lib/userProfile";
 
 interface NavItem {
   name: string;
@@ -29,7 +33,6 @@ interface AdminNavItem extends NavItem {
 
 interface MobileUser {
   displayName: string | null;
-  primaryEmail: string | null;
   profileImageUrl: string | null;
   isAdmin: boolean;
 }
@@ -59,6 +62,11 @@ export function MobileMenuSheet({
   navItems: NavItem[];
   mobileExtraItems: NavItem[];
 }) {
+  const safeDisplayName = sanitizeDisplayName(displayUser?.displayName);
+  const safeProfileImageUrl = sanitizeProfileImageUrl(
+    displayUser?.profileImageUrl
+  );
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -156,24 +164,22 @@ export function MobileMenuSheet({
               <>
                 <div className="flex items-center gap-3">
                   <Avatar className="size-9 border border-border">
-                    <AvatarImage
-                      src={displayUser.profileImageUrl ?? ""}
-                      alt={
-                        displayUser.displayName ??
-                        displayUser.primaryEmail ??
-                        "User avatar"
-                      }
-                    />
+                    {safeProfileImageUrl && (
+                      <AvatarImage
+                        src={safeProfileImageUrl}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
                     <AvatarFallback className="bg-muted text-xs font-semibold">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">
-                      {displayUser.displayName ?? "Account"}
-                    </p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {displayUser.primaryEmail}
+                      {safeDisplayName ?? "Account"}
                     </p>
                   </div>
                 </div>

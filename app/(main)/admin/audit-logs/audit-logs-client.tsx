@@ -29,24 +29,20 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { apiFetch } from "@/lib/apiClient";
+import {
+  getProfileInitials,
+  sanitizeDisplayName,
+  sanitizeProfileImageUrl,
+  type SafeUserSummary,
+} from "@/lib/userProfile";
 
 interface AuditLog {
   id: string;
   action: string;
   createdAt: string;
   details: Record<string, unknown> | null;
-  admin: {
-    id: string;
-    email: string;
-    displayName: string | null;
-    profileImageUrl: string | null;
-  };
-  target: {
-    id: string;
-    email: string;
-    displayName: string | null;
-    profileImageUrl: string | null;
-  } | null;
+  admin: SafeUserSummary;
+  target: SafeUserSummary | null;
 }
 
 interface AuditLogsResponse {
@@ -261,7 +257,19 @@ export default function AuditLogsClient({
             </div>
           ) : (
             <div className="space-y-4">
-              {logs.map((log) => (
+              {logs.map((log) => {
+                const adminName =
+                  sanitizeDisplayName(log.admin.displayName) ?? "Unknown admin";
+                const adminAvatar = sanitizeProfileImageUrl(
+                  log.admin.profileImageUrl
+                );
+                const targetName = sanitizeDisplayName(
+                  log.target?.displayName
+                );
+                const targetAvatar = sanitizeProfileImageUrl(
+                  log.target?.profileImageUrl
+                );
+                return (
                 <div
                   key={log.id}
                   className="rounded-lg border border-border p-4"
@@ -270,27 +278,50 @@ export default function AuditLogsClient({
                   <div className="flex items-start gap-3">
                     {/* Admin Avatar */}
                     <Avatar className="size-9 shrink-0 sm:size-10">
-                      <AvatarImage
-                        src={log.admin.profileImageUrl || undefined}
-                        alt={log.admin.displayName || log.admin.email}
-                      />
-                      <AvatarFallback>{log.admin.email[0]}</AvatarFallback>
+                      {adminAvatar && (
+                        <AvatarImage
+                          src={adminAvatar}
+                          alt=""
+                          referrerPolicy="no-referrer"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                      <AvatarFallback>
+                        {getProfileInitials(adminName)}
+                      </AvatarFallback>
                     </Avatar>
 
                     {/* Action Details */}
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
                         <span className="font-medium">
-                          {log.admin.displayName || log.admin.email}
+                          {adminName}
                         </span>
                         <span className="text-muted-foreground">
                           {actionLabels[log.action] ?? log.action}
                         </span>
-                        {log.target && (
+                        {targetName && (
                           <>
                             <span className="text-muted-foreground/60">→</span>
-                            <span className="min-w-0 break-words font-medium">
-                              {log.target.displayName || log.target.email}
+                            <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
+                              <Avatar className="size-5 shrink-0">
+                                {targetAvatar && (
+                                  <AvatarImage
+                                    src={targetAvatar}
+                                    alt=""
+                                    referrerPolicy="no-referrer"
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                )}
+                                <AvatarFallback className="text-[10px] font-semibold">
+                                  {getProfileInitials(targetName)}
+                                </AvatarFallback>
+                              </Avatar>
+                              <span className="min-w-0 break-words">
+                                {targetName}
+                              </span>
                             </span>
                           </>
                         )}
@@ -340,7 +371,8 @@ export default function AuditLogsClient({
                     </div>
                   )}
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
 

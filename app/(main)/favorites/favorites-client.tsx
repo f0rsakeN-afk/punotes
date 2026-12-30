@@ -51,7 +51,6 @@ import type { DragStartEvent } from "@dnd-kit/core";
 
 interface Favorite {
   id: string;
-  userId: string;
   type: "NOTES" | "SYLLABUS" | "PYQ";
   itemId: string;
   createdAt: string;
@@ -410,7 +409,6 @@ export default function FavoritesClient({
             (f) => f.type === item.type && f.itemId === item.itemId
           )?.id ??
           item.id,
-        userId: "",
         type: item.type as "NOTES" | "SYLLABUS" | "PYQ",
         itemId: item.itemId,
         createdAt: item.addedAt,

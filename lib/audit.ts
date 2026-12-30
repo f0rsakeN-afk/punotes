@@ -1,4 +1,8 @@
 import prisma from "./prisma";
+import {
+  toSafeUserSummary,
+  type SafeUserSummary,
+} from "@/lib/userProfile";
 
 export const AUDIT_ACTIONS = [
   "ROLE_CHANGE",
@@ -15,6 +19,20 @@ export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 export function isAuditAction(value: string): value is AuditAction {
   return (AUDIT_ACTIONS as readonly string[]).includes(value);
 }
+
+export interface AuditLogView {
+  id: string;
+  action: string;
+  createdAt: string;
+  details: Record<string, unknown> | null;
+  admin: SafeUserSummary;
+  target: SafeUserSummary | null;
+}
+
+const safeAdminFallback: SafeUserSummary = {
+  displayName: "Unknown admin",
+  profileImageUrl: null,
+};
 
 interface CreateAuditLogParams {
   action: AuditAction;
@@ -42,25 +60,36 @@ export async function createAuditLog({
     };
     const auditLog = await prisma.auditLog.create({
       data,
-      include: {
+      select: {
+        id: true,
+        action: true,
+        createdAt: true,
+        details: true,
         admin: {
           select: {
-            id: true,
-            email: true,
             displayName: true,
+            profileImageUrl: true,
           },
         },
         target: {
           select: {
-            id: true,
-            email: true,
             displayName: true,
+            profileImageUrl: true,
           },
         },
       },
     });
 
-    return auditLog;
+    return {
+      id: auditLog.id,
+      action: auditLog.action,
+      createdAt: auditLog.createdAt.toISOString(),
+      details: (auditLog.details ?? null) as Record<string, unknown> | null,
+      admin:
+        toSafeUserSummary(auditLog.admin, "Unknown admin") ??
+        safeAdminFallback,
+      target: toSafeUserSummary(auditLog.target, "Unknown user"),
+    } satisfies AuditLogView;
   } catch (error) {
     console.error("Failed to create audit log:", error);
     throw error;
@@ -68,7 +97,9 @@ export async function createAuditLog({
 }
 
 /**
- * Fetch audit logs with pagination and filtering
+ * Fetch audit logs with pagination and filtering.
+ * Responses are shaped to safe public user summaries: never includes emails,
+ * Stack IDs, or internal Prisma user IDs.
  */
 export async function getAuditLogs({
   page = 1,
@@ -96,22 +127,22 @@ export async function getAuditLogs({
   if (userId) where.targetUser = userId;
   if (performedBy) where.performedBy = performedBy;
 
-  const [logs, total] = await Promise.all([
+  const [rawLogs, total] = await Promise.all([
     prisma.auditLog.findMany({
       where,
-      include: {
+      select: {
+        id: true,
+        action: true,
+        createdAt: true,
+        details: true,
         admin: {
           select: {
-            id: true,
-            email: true,
             displayName: true,
             profileImageUrl: true,
           },
         },
         target: {
           select: {
-            id: true,
-            email: true,
             displayName: true,
             profileImageUrl: true,
           },
@@ -123,6 +154,16 @@ export async function getAuditLogs({
     }),
     prisma.auditLog.count({ where }),
   ]);
+
+  const logs: AuditLogView[] = rawLogs.map((log) => ({
+    id: log.id,
+    action: log.action,
+    createdAt: log.createdAt.toISOString(),
+    details: (log.details ?? null) as Record<string, unknown> | null,
+    admin:
+      toSafeUserSummary(log.admin, "Unknown admin") ?? safeAdminFallback,
+    target: toSafeUserSummary(log.target, "Unknown user"),
+  }));
 
   return {
     logs,

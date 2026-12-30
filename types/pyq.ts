@@ -1,3 +1,5 @@
+import type { PublicUserProfile } from "@/lib/userProfile";
+
 export interface getPYQS {
   id: string;
   semester: string;
@@ -6,4 +8,5 @@ export interface getPYQS {
   fileSize: string;
   url: string;
   createdAt: string;
+  contributor: PublicUserProfile | null;
 }

@@ -27,7 +27,7 @@ export default async function FavoritesPage() {
   const [favorites, collections] = await Promise.all([
     prisma.favorite.findMany({
       where: { userId },
-      select: { id: true, userId: true, type: true, itemId: true, createdAt: true },
+      select: { id: true, type: true, itemId: true, createdAt: true },
       orderBy: { createdAt: "desc" },
     }),
     prisma.collection.findMany({

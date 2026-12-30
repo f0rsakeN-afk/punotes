@@ -19,6 +19,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  getProfileInitials,
+  sanitizeDisplayName,
+  sanitizeProfileImageUrl,
+} from "@/lib/userProfile";
 import type { SessionUser } from "./AuthProvider";
 
 export function AccountMenu({
@@ -28,9 +33,9 @@ export function AccountMenu({
   user: SessionUser;
   onSignOut: () => void;
 }) {
-  const initials = user.displayName
-    ? user.displayName.slice(0, 2).toUpperCase()
-    : user.primaryEmail?.slice(0, 2).toUpperCase() ?? "??";
+  const displayName = sanitizeDisplayName(user.displayName);
+  const profileImageUrl = sanitizeProfileImageUrl(user.profileImageUrl);
+  const initials = getProfileInitials(displayName);
   const isAdmin = user.isAdmin;
 
   return (
@@ -42,10 +47,15 @@ export function AccountMenu({
           className="cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <Avatar className="size-9 border border-border transition-opacity hover:opacity-80">
-            <AvatarImage
-              src={user.profileImageUrl ?? ""}
-              alt={user.displayName ?? user.primaryEmail ?? "User avatar"}
-            />
+            {profileImageUrl && (
+              <AvatarImage
+                src={profileImageUrl}
+                alt=""
+                referrerPolicy="no-referrer"
+                loading="lazy"
+                decoding="async"
+              />
+            )}
             <AvatarFallback className="bg-muted text-xs font-semibold">
               {initials}
             </AvatarFallback>
@@ -54,11 +64,8 @@ export function AccountMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="font-normal py-2">
-          <p className="text-sm font-semibold truncate">
-            {user.displayName ?? "Account"}
-          </p>
-          <p className="text-xs text-muted-foreground truncate mt-0.5">
-            {user.primaryEmail}
+          <p className="truncate text-sm font-semibold">
+            {displayName ?? "Account"}
           </p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

@@ -14,6 +14,7 @@ import { Container } from "./Container";
 import { useAuth } from "./AuthProvider";
 import { joinClasses, shellButtonClass } from "./shellStyles";
 import { SearchDialog } from "@/components/common/SearchDialog";
+import { getProfileInitials } from "@/lib/userProfile";
 
 const AccountMenu = React.lazy(() =>
   import("./AccountMenu").then((mod) => ({ default: mod.AccountMenu }))
@@ -120,9 +121,7 @@ export function TopHeader() {
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, []);
-  const initials = user?.displayName
-    ? user.displayName.slice(0, 2).toUpperCase()
-    : user?.primaryEmail?.slice(0, 2).toUpperCase() ?? "??";
+  const initials = getProfileInitials(user?.displayName);
 
   return (
     <>

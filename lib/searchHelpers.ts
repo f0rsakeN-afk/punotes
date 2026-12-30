@@ -1,3 +1,5 @@
+import type { PublicUserProfile } from "@/lib/userProfile";
+
 export interface SearchResult {
   type: "NOTES" | "SYLLABUS" | "PYQ";
   id: string;
@@ -8,6 +10,7 @@ export interface SearchResult {
   createdAt: string;
   subject?: string;
   score: number;
+  contributor: PublicUserProfile | null;
 }
 
 export interface RawSearchRow {
@@ -53,6 +56,7 @@ export function mapSearchRows(rows: RawSearchRow[]): SearchResult[] {
         url: row.url,
         createdAt: new Date(row.createdAt).toISOString(),
         score: Number(row.score) || 0,
+        contributor: null,
       };
     }
     if (row.type === "SYLLABUS") {
@@ -65,6 +69,7 @@ export function mapSearchRows(rows: RawSearchRow[]): SearchResult[] {
         url: row.url,
         createdAt: new Date(row.createdAt).toISOString(),
         score: Number(row.score) || 0,
+        contributor: null,
       };
     }
     return {
@@ -76,6 +81,7 @@ export function mapSearchRows(rows: RawSearchRow[]): SearchResult[] {
       url: row.url,
       createdAt: new Date(row.createdAt).toISOString(),
       score: Number(row.score) || 0,
+      contributor: null,
     };
   });
 }

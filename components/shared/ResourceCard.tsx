@@ -3,6 +3,8 @@ import type { LucideIcon } from "lucide-react";
 import { FileText } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import type { PublicUserProfile } from "@/lib/userProfile";
+import { ContributorBadge } from "./ContributorBadge";
 
 /**
  * One card shell for every downloadable resource (notes, syllabus, PYQs).
@@ -13,6 +15,7 @@ export function ResourceCard({
   title,
   subtitle,
   meta,
+  contributor,
   topRight,
   actions,
   className,
@@ -22,6 +25,7 @@ export function ResourceCard({
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   meta?: React.ReactNode;
+  contributor?: PublicUserProfile | null;
   topRight?: React.ReactNode;
   actions?: React.ReactNode;
   className?: string;
@@ -61,6 +65,15 @@ export function ResourceCard({
 
       {meta ? (
         <p className="pl-12 text-xs text-muted-foreground">{meta}</p>
+      ) : null}
+
+      {contributor ? (
+        <div className="min-w-0 pl-12">
+          <ContributorBadge
+            contributor={contributor}
+            className="max-w-full"
+          />
+        </div>
       ) : null}
 
       {actions ? (

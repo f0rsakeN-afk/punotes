@@ -10,6 +10,7 @@ import {
   type RawSearchRow as RawRow,
   type SearchResult,
 } from "@/lib/searchHelpers";
+import { attachPublicContributorsToResults } from "@/lib/publicLinks";
 import { z } from "zod";
 
 export type { SearchResult };
@@ -19,8 +20,70 @@ interface SearchResponse {
   total: number;
 }
 
+type BaseSearchResult = Omit<SearchResult, "contributor">;
+
+interface CachedSearchResponse {
+  results: BaseSearchResult[];
+  total: number;
+}
+
 const RESULTS_LIMIT = 20;
 const SEARCH_CACHE_TTL = 600;
+
+/**
+ * Cached search payloads are runtime JSON and may come from older versions of
+ * the app. Validate and normalize the public fields on every read, then attach
+ * contributor profiles fresh so profile updates take effect immediately.
+ */
+function parseCachedSearchResponse(value: unknown): CachedSearchResponse | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  if (!Array.isArray(record.results)) return null;
+
+  const results: BaseSearchResult[] = [];
+  for (const item of record.results) {
+    if (!item || typeof item !== "object") continue;
+    const row = item as Record<string, unknown>;
+    if (
+      row.type !== "NOTES" &&
+      row.type !== "SYLLABUS" &&
+      row.type !== "PYQ"
+    ) {
+      continue;
+    }
+    if (
+      typeof row.id !== "string" ||
+      typeof row.title !== "string" ||
+      typeof row.branch !== "string" ||
+      typeof row.semester !== "string" ||
+      typeof row.url !== "string" ||
+      typeof row.createdAt !== "string"
+    ) {
+      continue;
+    }
+    const score =
+      typeof row.score === "number" && Number.isFinite(row.score)
+        ? row.score
+        : 0;
+    results.push({
+      type: row.type,
+      id: row.id,
+      title: row.title,
+      branch: row.branch,
+      semester: row.semester,
+      url: row.url,
+      createdAt: row.createdAt,
+      ...(typeof row.subject === "string" ? { subject: row.subject } : {}),
+      score,
+    });
+  }
+
+  const total =
+    typeof record.total === "number" && Number.isFinite(record.total)
+      ? record.total
+      : results.length;
+  return { results, total };
+}
 
 export async function GET(req: NextRequest) {
   try {
@@ -49,10 +112,15 @@ export async function GET(req: NextRequest) {
     }
 
     const queryCacheKey = buildCacheKey("search:query", query);
-    const queryCached = await cacheGet<SearchResponse>(queryCacheKey);
-    if (queryCached && Array.isArray(queryCached.results)) {
+    const queryCached = parseCachedSearchResponse(
+      await cacheGet<unknown>(queryCacheKey)
+    );
+    if (queryCached) {
+      const results = await attachPublicContributorsToResults(
+        queryCached.results
+      );
       return NextResponse.json(
-        { ...queryCached, cached: true },
+        { results, total: queryCached.total, cached: true },
         { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
       );
     }
@@ -199,7 +267,7 @@ export async function GET(req: NextRequest) {
       (syllabusRows[0]?.total_count ?? 0) +
       (pyqRows[0]?.total_count ?? 0);
 
-    const results = [
+    const baseResults = [
       ...mapSearchRows(notesRows),
       ...mapSearchRows(syllabusRows),
       ...mapSearchRows(pyqRows),
@@ -207,11 +275,15 @@ export async function GET(req: NextRequest) {
       .sort(compareSearchResults)
       .slice(0, RESULTS_LIMIT);
 
-    const payload: SearchResponse = { results, total };
-    await cacheSet(queryCacheKey, payload, { expire: SEARCH_CACHE_TTL });
+    // Cache base rows only; contributor profiles are resolved after every
+    // read so content caches never hold Stack IDs or stale profile data.
+    const cachedPayload: SearchResponse = { results: baseResults, total };
+    await cacheSet(queryCacheKey, cachedPayload, { expire: SEARCH_CACHE_TTL });
+
+    const results = await attachPublicContributorsToResults(baseResults);
 
     return NextResponse.json(
-      { ...payload, cached: false },
+      { results, total, cached: false },
       { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } }
     );
   } catch (error) {

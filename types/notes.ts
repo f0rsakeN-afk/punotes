@@ -1,3 +1,5 @@
+import type { PublicUserProfile } from "@/lib/userProfile";
+
 export interface notesResponse {
   id: string;
   semester: string;
@@ -7,4 +9,5 @@ export interface notesResponse {
   name: string;
   subject: string;
   createdAt: string;
+  contributor: PublicUserProfile | null;
 }

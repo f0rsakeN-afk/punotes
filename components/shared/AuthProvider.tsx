@@ -11,7 +11,6 @@ import {
 
 export interface SessionUser {
   displayName: string | null;
-  primaryEmail: string | null;
   profileImageUrl: string | null;
   isAdmin: boolean;
 }

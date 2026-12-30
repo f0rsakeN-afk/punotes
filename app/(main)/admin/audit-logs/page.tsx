@@ -1,8 +1,8 @@
 import { Metadata } from "next";
-import prisma from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { getAuditLogs } from "@/lib/audit";
 import AuditLogsClient from "./audit-logs-client";
 
 export const metadata: Metadata = {
@@ -21,36 +21,8 @@ export default async function AuditLogsPage() {
     redirect("/");
   }
 
-  // Fetch initial audit logs
-  const [logsData, total] = await Promise.all([
-    prisma.auditLog.findMany({
-      take: 20,
-      orderBy: { createdAt: "desc" },
-      include: {
-        admin: {
-          select: {
-            id: true,
-            email: true,
-            displayName: true,
-            profileImageUrl: true,
-          },
-        },
-        target: {
-          select: {
-            id: true,
-            email: true,
-            displayName: true,
-            profileImageUrl: true,
-          },
-        },
-      },
-    }),
-    prisma.auditLog.count(),
-  ]);
-
-  // Cast logs to the correct type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const logs = logsData as any;
+  // Fetch initial audit logs with safe user summaries (no emails/IDs).
+  const { logs, pagination } = await getAuditLogs({ page: 1, limit: 20 });
 
   return (
     <>
@@ -63,7 +35,7 @@ export default async function AuditLogsPage() {
       </div>
 
       {/* Audit Logs Client */}
-      <AuditLogsClient initialLogs={logs} initialTotal={total} />
+      <AuditLogsClient initialLogs={logs} initialTotal={pagination.total} />
     </>
   );
 }

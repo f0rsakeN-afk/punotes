@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { getCachedOrSet, buildCacheKey } from "@/lib/cache";
+import { attachPublicContributors } from "@/lib/publicLinks";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { FavoritesProvider } from "@/hooks/useFavorites";
 import { SearchNotesClient as NotesClient } from "./notes-client";
@@ -70,7 +71,7 @@ async function getNotes(branch: string, semester: string) {
   const decodedBranch = decodeURIComponent(branch).replace(/-/g, " ");
   const cacheKey = buildCacheKey("pdfs", decodedBranch, semester);
 
-  return getCachedOrSet(
+  const rows = await getCachedOrSet(
     cacheKey,
     () =>
       prisma.notes.findMany({
@@ -81,10 +82,21 @@ async function getNotes(branch: string, semester: string) {
           },
           semester: semester,
         },
+        select: {
+          id: true,
+          name: true,
+          subject: true,
+          fileSize: true,
+          url: true,
+          createdAt: true,
+          semester: true,
+          branch: true,
+        },
         orderBy: { createdAt: "asc" },
       }),
     { expire: 86400 }
   );
+  return attachPublicContributors("NOTES", Array.isArray(rows) ? rows : []);
 }
 
 export default async function NotesPage({
@@ -93,8 +105,7 @@ export default async function NotesPage({
   params: Promise<{ branch: string; semester: string }>;
 }) {
   const { branch, semester } = await params;
-  const data = await getNotes(branch, semester);
-  const notesData = Array.isArray(data) ? data : [];
+  const notesData = await getNotes(branch, semester);
 
   return (
     <QueryProvider>

@@ -45,6 +45,7 @@ describe("mapSearchRows", () => {
         url: "https://drive.google.com/file/d/1",
         createdAt: "2026-01-10T00:00:00.000Z",
         score: 0.75,
+        contributor: null,
       },
     ]);
 
@@ -101,6 +102,7 @@ describe("compareSearchResults", () => {
     url: "https://drive.google.com/file/d/x",
     createdAt,
     score,
+    contributor: null,
   });
 
   test("orders by score, then newest, then id", () => {

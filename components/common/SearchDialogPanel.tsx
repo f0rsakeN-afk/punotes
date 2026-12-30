@@ -27,6 +27,8 @@ import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { RESOURCE_TYPE_SINGULAR_LABEL } from "@/lib/resourceMeta";
+import type { PublicUserProfile } from "@/lib/userProfile";
+import { ContributorBadge } from "@/components/shared/ContributorBadge";
 
 interface SearchResult {
   type: "NOTES" | "SYLLABUS" | "PYQ";
@@ -37,6 +39,7 @@ interface SearchResult {
   url: string;
   createdAt: string;
   subject?: string;
+  contributor?: PublicUserProfile | null;
 }
 
 const typeIcon = {
@@ -480,6 +483,14 @@ function SearchDialogBody({
                       {result.branch} · Semester {result.semester}
                       {result.subject ? ` · ${result.subject}` : null}
                     </p>
+                    {result.contributor ? (
+                      <ContributorBadge
+                        contributor={result.contributor}
+                        prefix="By"
+                        compact
+                        className="mt-0.5 max-w-full"
+                      />
+                    ) : null}
                   </div>
                   <span className="hidden shrink-0 rounded-md border border-border bg-card px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground min-[380px]:inline-flex">
                     {typeLabel[result.type]}

@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { getSessionIdentity } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
+import { PUBLIC_SUBMISSION_SELECT } from "@/lib/publicLinks";
 import SubmissionsClient from "./submissions-client";
 
 export const metadata: Metadata = {
@@ -25,14 +26,20 @@ export default async function SubmissionsPage() {
       submittedBy: userId,
     },
     orderBy: { createdAt: "desc" },
+    select: PUBLIC_SUBMISSION_SELECT,
   });
 
   const serialized = submissions.map((s) => ({
-    ...s,
-    publishedAt: s.publishedAt ? s.publishedAt.toISOString() : null,
-    reviewedAt: s.reviewedAt ? s.reviewedAt.toISOString() : null,
+    id: s.id,
+    url: s.url,
+    title: s.title,
+    branch: s.branch,
+    semester: s.semester,
+    type: s.type,
+    status: s.status,
+    description: s.description,
+    adminNotes: s.adminNotes,
     createdAt: s.createdAt.toISOString(),
-    updatedAt: s.updatedAt.toISOString(),
   }));
 
   return <SubmissionsClient initialData={serialized} />;

@@ -5,12 +5,18 @@ import { stackServerApp } from "@/stack/server";
 import prisma from "@/lib/prisma";
 import {
   buildCacheKey,
-  cacheDelete,
   cacheSet,
   getCachedUser,
+  invalidateUserCache,
+  invalidateUserProfileCache,
   normalizeCachedUser,
   type CachedUser,
 } from "@/lib/cache";
+import {
+  sanitizeDisplayName,
+  sanitizeProfileImageUrl,
+} from "@/lib/userProfile";
+import { invalidatePublicContributorContent } from "@/lib/contentCache";
 
 export type CachedDbUser = CachedUser;
 
@@ -113,17 +119,48 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
   const stackUser = await getStackUser();
   if (!stackUser?.primaryEmail) return null;
 
+  const safeDisplayName = sanitizeDisplayName(stackUser.displayName);
+  const safeProfileImageUrl = sanitizeProfileImageUrl(
+    stackUser.profileImageUrl
+  );
+
   const cached = await getCurrentUser().catch(() => null);
   if (cached) {
-    // Sync email in background without blocking or busting cache.
-    // Fire-and-forget: never await this from layouts.
+    // Keep Postgres in sync with Stack Auth in the background. Only writes
+    // when something actually changed, then invalidates both the auth and
+    // public-profile caches. Fire-and-forget: never await from layouts.
+    const updates: {
+      email?: string;
+      displayName?: string | null;
+      profileImageUrl?: string | null;
+    } = {};
     if (cached.email !== stackUser.primaryEmail) {
+      updates.email = stackUser.primaryEmail;
+    }
+    if (cached.displayName !== safeDisplayName) {
+      updates.displayName = safeDisplayName;
+    }
+    if (cached.profileImageUrl !== safeProfileImageUrl) {
+      updates.profileImageUrl = safeProfileImageUrl;
+    }
+    if (Object.keys(updates).length > 0) {
+      const profileChanged =
+        Object.prototype.hasOwnProperty.call(updates, "displayName") ||
+        Object.prototype.hasOwnProperty.call(updates, "profileImageUrl");
       prisma.user
         .update({
           where: { stackID: stackUser.id },
-          data: { email: stackUser.primaryEmail },
+          data: updates,
         })
-        .then(() => cacheDelete(buildCacheKey("user", stackUser.id)))
+        .then(() =>
+          Promise.allSettled([
+            invalidateUserCache(stackUser.id),
+            invalidateUserProfileCache(stackUser.id),
+            ...(profileChanged
+              ? [invalidatePublicContributorContent()]
+              : []),
+          ])
+        )
         .catch(() => {});
     }
     return cached;
@@ -138,6 +175,8 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
       role: true,
       status: true,
       suspendedUntil: true,
+      displayName: true,
+      profileImageUrl: true,
     },
   });
   if (existing) {
@@ -153,8 +192,8 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
       data: {
         stackID: stackUser.id,
         email: stackUser.primaryEmail,
-        displayName: stackUser.displayName,
-        profileImageUrl: stackUser.profileImageUrl,
+        displayName: safeDisplayName,
+        profileImageUrl: safeProfileImageUrl,
         role: "USER",
       },
       select: {
@@ -164,6 +203,8 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
         role: true,
         status: true,
         suspendedUntil: true,
+        displayName: true,
+        profileImageUrl: true,
       },
     })
     .catch(async (error: unknown) => {
@@ -183,6 +224,8 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
             role: true,
             status: true,
             suspendedUntil: true,
+            displayName: true,
+            profileImageUrl: true,
           },
         });
       }
@@ -191,8 +234,24 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
   if (!created) return null;
 
   const serialized = normalizeCachedUser(created);
-  await cacheSet(buildCacheKey("user", stackUser.id), serialized, {
-    expire: 300,
-  }).catch(() => {});
+  const safeProfile = {
+    displayName: serialized.displayName
+      ? sanitizeDisplayName(serialized.displayName)
+      : null,
+    profileImageUrl: serialized.profileImageUrl
+      ? sanitizeProfileImageUrl(serialized.profileImageUrl)
+      : null,
+  };
+  await Promise.allSettled([
+    cacheSet(buildCacheKey("user", stackUser.id), serialized, {
+      expire: 300,
+    }),
+    cacheSet(buildCacheKey("profile", stackUser.id), safeProfile, {
+      expire: 600,
+    }),
+    ...(safeProfile.displayName || safeProfile.profileImageUrl
+      ? [invalidatePublicContributorContent()]
+      : []),
+  ]);
   return isUserBlocked(serialized) ? null : serialized;
 }
