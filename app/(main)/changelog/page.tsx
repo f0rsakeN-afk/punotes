@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Users,
   Zap,
 } from "lucide-react";
 
@@ -47,13 +48,41 @@ type Release = {
 
 const releases: Release[] = [
   {
+    version: "v2.3.0",
+    date: "2026-12-30",
+    dateLabel: "December 30, 2026",
+    title: "Contributor profiles and a privacy-first member directory",
+    description:
+      "Contributors are credited across the app, and signed-in members get a secure All Users directory with strict data minimization.",
+    latest: true,
+    changes: [
+      {
+        icon: Sparkles,
+        title: "Contributor profiles on every resource",
+        description:
+          "Notes, syllabus files, past questions, search results, public-link reviews, audit logs, and feedback now show contributor names and avatars with safe fallbacks.",
+      },
+      {
+        icon: Users,
+        title: "All Users directory",
+        description:
+          "Signed-in members can browse registered accounts with search and pagination. Admins also get role and status filters plus moderation timestamps, while normal viewers only see display names and avatars.",
+      },
+      {
+        icon: ShieldCheck,
+        title: "Emails and internal IDs stay server-side",
+        description:
+          "Emails, Stack IDs, and internal Prisma user IDs are excluded from user-facing and admin payloads, unsafe avatar links are dropped, email-like display names are hidden, and admin directory responses are rate-limited and never cached.",
+      },
+    ],
+  },
+  {
     version: "v2.2.0",
     date: "2026-12-29",
     dateLabel: "December 29, 2026",
     title: "Hardened, faster, and easier to use",
     description:
       "A full-site pass improving account safety, search and previews, offline reading, accessibility, and everyday reliability.",
-    latest: true,
     changes: [
       {
         icon: ShieldCheck,

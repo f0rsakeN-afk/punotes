@@ -66,6 +66,9 @@ export function MobileMenuSheet({
   const safeProfileImageUrl = sanitizeProfileImageUrl(
     displayUser?.profileImageUrl
   );
+  const visibleExtraItems = displayUser
+    ? [...mobileExtraItems, { name: "All Users", route: "/admin/users" }]
+    : mobileExtraItems;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -99,7 +102,7 @@ export function MobileMenuSheet({
           {/* Nav links */}
           <nav className="min-h-0 flex-1 overflow-y-auto px-1 py-3">
             <div className="flex flex-col gap-0.5">
-              {[...navItems, ...mobileExtraItems].map((item) => {
+              {[...navItems, ...visibleExtraItems].map((item) => {
                 const active =
                   item.route === "/"
                     ? pathname === "/"

@@ -135,6 +135,9 @@ export const rateLimiters = {
   // Audit log pagination/search.
   audit: createRateLimiter(60 * 1000, 60, "audit"),
 
+  // Admin user directory pagination/search.
+  adminUsers: createRateLimiter(60 * 1000, 60, "admin-users"),
+
   // Account metadata.
   me: createRateLimiter(60 * 1000, 60, "me"),
 

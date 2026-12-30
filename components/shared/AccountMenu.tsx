@@ -8,6 +8,7 @@ import {
   ShieldIcon,
   StarIcon,
   UploadIcon,
+  UsersIcon,
 } from "./ClientIcons";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -85,6 +86,12 @@ export function AccountMenu({
           <Link href="/feedback" className="cursor-pointer">
             <MessageSquareIcon data-icon="inline-start" className="size-4" />
             Feedback
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/admin/users" className="cursor-pointer">
+            <UsersIcon data-icon="inline-start" className="size-4" />
+            All Users
           </Link>
         </DropdownMenuItem>
         {isAdmin && (
