@@ -12,6 +12,7 @@ import {
   serializeDirectoryUser,
   serializeDirectoryUsers,
   usersDirectoryCacheKey,
+  usersDirectoryCachePattern,
 } from "@/lib/adminUsers";
 
 describe("database field allow-lists", () => {
@@ -214,6 +215,10 @@ describe("user directory serialization", () => {
 });
 
 describe("users directory cache", () => {
+  test("clears every directory entry with one shared prefix pattern", () => {
+    expect(usersDirectoryCachePattern()).toBe("users:directory:v1:*");
+  });
+
   test("separates admin and directory scopes and normalizes queries", () => {
     const base = { page: 1, limit: 20, search: "Sita" };
     const adminKey = usersDirectoryCacheKey({ ...base, isAdmin: true });

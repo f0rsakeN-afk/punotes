@@ -20,6 +20,10 @@ export const ADMIN_USERS_UNNAMED = "Unnamed user";
 export const USERS_DIRECTORY_CACHE_PREFIX = "users:directory:v1";
 export const USERS_DIRECTORY_CACHE_TTL = 60; // seconds
 
+export function usersDirectoryCachePattern(): string {
+  return `${USERS_DIRECTORY_CACHE_PREFIX}:*`;
+}
+
 // Only safe fields are ever selected from Postgres. Emails, Stack IDs, internal
 // user IDs, home layout data, and moderator IDs are deliberately excluded.
 // Keep these as explicit allow-lists and cover them in tests so a future edit

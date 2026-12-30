@@ -85,3 +85,35 @@ export async function getRedis() {
   await globalForRedis.redisConnectPromise;
   return redis;
 }
+
+/**
+ * Tear down the shared client for short-lived CLI scripts so pending connects
+ * or reconnect timers cannot keep the process alive.
+ */
+export async function closeRedis(): Promise<void> {
+  if (!redis.isOpen) {
+    try {
+      redis.destroy();
+    } catch {
+      // Already closed.
+    }
+    return;
+  }
+  try {
+    await Promise.race([
+      redis.close(),
+      new Promise<void>((resolve) => {
+        const timer = setTimeout(resolve, 1_000);
+        timer.unref?.();
+      }),
+    ]);
+  } catch {
+    // Fall through to force-destroy below.
+  } finally {
+    try {
+      redis.destroy();
+    } catch {
+      // Already closed.
+    }
+  }
+}

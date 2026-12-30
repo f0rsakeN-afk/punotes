@@ -4,8 +4,8 @@ import {
   cacheDelete,
   cacheDeletePattern,
 } from "@/lib/cache";
-import { USERS_DIRECTORY_CACHE_PREFIX } from "@/lib/adminUsers";
 import { ABOUT_STATS_TAG, HOME_ANALYTICS_TAG } from "@/lib/stats";
+import { clearUsersDirectoryCache } from "@/lib/usersDirectoryCache";
 
 export const CONTENT_CACHE_KEYS = {
   pdfsBranchSemester: (branch: string, semester: string) =>
@@ -127,11 +127,10 @@ export async function invalidatePublicContributorContent(): Promise<void> {
 
 /**
  * The member directory caches every role/query namespace under a shared
- * prefix. Clear all of them whenever profiles or membership change.
+ * prefix. Clear all of them whenever profiles, membership, roles, or account
+ * status change, then revalidate the page.
  */
 export async function invalidateUsersDirectoryCache(): Promise<void> {
-  await Promise.allSettled([
-    cacheDeletePattern(`${USERS_DIRECTORY_CACHE_PREFIX}:*`),
-  ]);
+  await clearUsersDirectoryCache();
   safeRevalidatePath("/users");
 }

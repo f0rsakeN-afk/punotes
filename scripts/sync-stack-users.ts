@@ -13,6 +13,9 @@
  * Idempotent: only creates rows for Stack users missing from Postgres.
  */
 import prisma from "../lib/prisma";
+import { closeRedis } from "../lib/redis";
+import { USERS_DIRECTORY_CACHE_TTL } from "../lib/adminUsers";
+import { clearUsersDirectoryCache } from "../lib/usersDirectoryCache";
 import {
   sanitizeDisplayName,
   sanitizeProfileImageUrl,
@@ -36,6 +39,37 @@ const projectId = process.env.NEXT_PUBLIC_STACK_PROJECT_ID;
 const secretKey = process.env.STACK_SECRET_SERVER_KEY;
 const apiBaseUrl = (process.env.STACK_API_URL ?? "https://api.stack-auth.com").replace(/\/$/, "");
 const dryRun = process.argv.includes("--dry-run");
+const DIRECTORY_CACHE_TIMEOUT_MS = 3_000;
+let cacheTouched = false;
+
+/**
+ * The member directory caches pages for 60s. Clear them after direct DB
+ * writes so newly synced accounts appear immediately instead of waiting for
+ * TTL expiry. Cache failures must never fail the backfill or hang the CLI.
+ */
+async function invalidateDirectoryCache(): Promise<void> {
+  cacheTouched = true;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      clearUsersDirectoryCache(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error("cache clear timed out")),
+          DIRECTORY_CACHE_TIMEOUT_MS
+        );
+        timer.unref?.();
+      }),
+    ]);
+  } catch (error) {
+    console.warn(
+      `Could not clear users directory cache; stale entries expire within ${USERS_DIRECTORY_CACHE_TTL}s.`,
+      error instanceof Error ? error.message : error
+    );
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
 
 if (!projectId || !secretKey) {
   console.error(
@@ -126,6 +160,9 @@ async function main() {
       skipDuplicates: true,
     });
     console.log(`Created ${result.count} user(s).`);
+    if (result.count > 0) {
+      await invalidateDirectoryCache();
+    }
   } else {
     console.log("Nothing to create.");
   }
@@ -138,4 +175,7 @@ main()
   })
   .finally(async () => {
     await prisma.$disconnect();
+    if (cacheTouched) {
+      await closeRedis();
+    }
   });
