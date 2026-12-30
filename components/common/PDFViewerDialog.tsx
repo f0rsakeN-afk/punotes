@@ -12,7 +12,11 @@ import {
 } from "@/components/ui/dialog";
 import { Eye, ExternalLink, Loader } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getPreviewUrl, getFileId } from "@/utils/googleDrive";
+import {
+  canPreviewInDialog,
+  getPreviewUrl,
+  getFileId,
+} from "@/utils/googleDrive";
 
 const IFRAME_LOAD_TIMEOUT_MS = 12000;
 
@@ -66,19 +70,19 @@ function PreviewFrame({
       {failed ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background p-6 text-center">
           <p className="text-sm font-medium text-foreground">
-            Preview is taking too long to load
+            Preview couldn&apos;t open here
           </p>
           <p className="max-w-sm text-xs leading-relaxed text-muted-foreground">
-            The file may be large or your connection may be slow. Try again or
-            open it in a new tab.
+            Your browser may have blocked the in-page preview. Open the file
+            directly in a new tab instead.
           </p>
           <div className="flex flex-wrap justify-center gap-2">
-            <Button type="button" size="sm" onClick={retry}>
+            <Button type="button" size="sm" variant="outline" onClick={retry}>
               Try again
             </Button>
-            <Button type="button" size="sm" variant="outline" asChild>
+            <Button type="button" size="sm" asChild>
               <a href={previewUrl} target="_blank" rel="noopener noreferrer">
-                Open preview
+                Open in new tab
               </a>
             </Button>
           </div>
@@ -115,6 +119,7 @@ export function PDFViewerDialog({
 
   const fileId = getFileId(url);
   const previewUrl = getPreviewUrl(url);
+  const canEmbed = canPreviewInDialog(url);
   const queryOpen = fileId !== null && searchParams.get("preview") === fileId;
   const open = fileId !== null ? queryOpen : localOpen;
 
@@ -141,6 +146,32 @@ export function PDFViewerDialog({
       setLocalOpen(false);
     }
   };
+
+  if (!canEmbed) {
+    return (
+      <Button
+        type="button"
+        size="sm"
+        className={cn("h-9 sm:h-8", buttonClassName)}
+        asChild
+      >
+        <a
+          href={previewUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open ${title} in a new tab`}
+          title="Opens in a new tab"
+        >
+          <ExternalLink
+            data-icon="inline-start"
+            className="size-3.5"
+            aria-hidden="true"
+          />
+          View
+        </a>
+      </Button>
+    );
+  }
 
   return (
     <>

@@ -62,7 +62,42 @@ export async function cacheSet<T>(
   }
 }
 
+// Deduplicate concurrent cache misses inside a single process so a burst of
+// identical requests runs the loader once instead of stampeding the DB.
+type InflightEntry = { promise: Promise<unknown>; expiresAt: number };
+const globalForCache = global as unknown as {
+  cacheInflight?: Map<string, InflightEntry>;
+  cacheEpoch?: { value: number };
+};
+const inflight: Map<string, InflightEntry> =
+  globalForCache.cacheInflight ?? new Map();
+globalForCache.cacheInflight = inflight;
+
+// Bumped on every invalidation. A loader that started before an invalidation
+// must not repopulate Redis with the stale value it fetched from the DB.
+const epoch = globalForCache.cacheEpoch ?? { value: 0 };
+globalForCache.cacheEpoch = epoch;
+
+const INFLIGHT_TTL_MS = 30_000;
+
+function patternMatches(pattern: string, key: string): boolean {
+  if (!pattern.includes("*")) return pattern === key;
+  const escaped = pattern
+    .split("*")
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join(".*");
+  return new RegExp(`^${escaped}$`).test(key);
+}
+
+function clearInflight(pattern: string): void {
+  for (const key of inflight.keys()) {
+    if (patternMatches(pattern, key)) inflight.delete(key);
+  }
+}
+
 export async function cacheDelete(key: string): Promise<void> {
+  epoch.value += 1;
+  clearInflight(key);
   try {
     const redis = await getRedis();
     await redis.del(key);
@@ -72,6 +107,8 @@ export async function cacheDelete(key: string): Promise<void> {
 }
 
 export async function cacheDeletePattern(pattern: string): Promise<void> {
+  epoch.value += 1;
+  clearInflight(pattern);
   try {
     const redis = await getRedis();
     let cursor: string = "0";
@@ -87,23 +124,12 @@ export async function cacheDeletePattern(pattern: string): Promise<void> {
   }
 }
 
-// Deduplicate concurrent cache misses inside a single process so a burst of
-// identical requests runs the loader once instead of stampeding the DB.
-type InflightEntry = { promise: Promise<unknown>; expiresAt: number };
-const globalForCache = global as unknown as {
-  cacheInflight?: Map<string, InflightEntry>;
-};
-const inflight: Map<string, InflightEntry> =
-  globalForCache.cacheInflight ?? new Map();
-globalForCache.cacheInflight = inflight;
-
-const INFLIGHT_TTL_MS = 30_000;
-
 export async function getCachedOrSet<T>(
   key: string,
   loader: () => Promise<T>,
   options: CacheOptions = {}
 ): Promise<T> {
+  const startEpoch = epoch.value;
   const cached = await cacheGet<T>(key);
   if (cached !== null && cached !== undefined) return cached;
 
@@ -118,7 +144,11 @@ export async function getCachedOrSet<T>(
   entry.promise = (async () => {
     try {
       const value = await loader();
-      if (value !== null && value !== undefined) {
+      if (
+        value !== null &&
+        value !== undefined &&
+        epoch.value === startEpoch
+      ) {
         await cacheSet(key, value, options);
       }
       return value;

@@ -112,7 +112,10 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
           branch: form.branch,
           semester: form.semester,
           type: form.type,
-          subject: form.subject || undefined,
+          subject:
+            form.type === "SYLLABUS"
+              ? undefined
+              : form.subject.trim() || undefined,
           year: form.type === "PYQ" ? form.year.trim() : undefined,
           title: form.title,
           description: form.description || undefined,
@@ -269,6 +272,9 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                             setForm((prev) => ({ ...prev, url }));
                             if (errors.url) setErrors((p) => ({ ...p, url: "" }));
                           }}
+                          onUploadRemove={() => {
+                            setForm((prev) => ({ ...prev, url: "" }));
+                          }}
                         />
                         {errors.url && <p id="share-file-error" className="text-sm text-destructive" role="alert">{errors.url}</p>}
                         <p className="text-xs text-muted-foreground">
@@ -328,16 +334,18 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                   </Select>
                 </div>
 
-                {/* Subject */}
-                <div className="space-y-2">
-                  <Label htmlFor="subject">Subject</Label>
-                  <Input
-                    id="subject"
-                    placeholder="e.g., Mathematics, Physics"
-                    value={form.subject}
-                    onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                  />
-                </div>
+                {/* Subject (not needed for syllabus) */}
+                {form.type !== "SYLLABUS" && (
+                  <div className="space-y-2">
+                    <Label htmlFor="subject">Subject</Label>
+                    <Input
+                      id="subject"
+                      placeholder="e.g., Mathematics, Physics"
+                      value={form.subject}
+                      onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                    />
+                  </div>
+                )}
 
                 {/* Year for past questions */}
                 {form.type === "PYQ" && (

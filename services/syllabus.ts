@@ -14,14 +14,18 @@ async function uploadSyllabus(data: SyllabusInput) {
   });
 }
 
-export function useUploadSyllabus() {
+export function useUploadSyllabus(options?: { silent?: boolean }) {
   return useMutation({
     mutationFn: uploadSyllabus,
     onSuccess: (data) => {
-      toast.success(data?.message || "Uploaded successfully.");
+      if (!options?.silent) {
+        toast.success(data?.message || "Uploaded successfully.");
+      }
     },
     onError: (error) => {
-      toast.error(error.message || "Failed to upload. Please try again.");
+      if (!options?.silent) {
+        toast.error(error.message || "Failed to upload. Please try again.");
+      }
     },
   });
 }

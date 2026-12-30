@@ -17,72 +17,97 @@ export const CONTENT_CACHE_KEYS = {
   analyticsStats: "analytics:stats",
 } as const;
 
+type RevalidatePathArgs = Parameters<typeof revalidatePath>;
+type RevalidateTagArgs = Parameters<typeof revalidateTag>;
+
+/**
+ * Revalidation helpers should never break a write that already succeeded in
+ * the database. Log the failure and keep the API response successful.
+ */
+function safeRevalidatePath(...args: RevalidatePathArgs): void {
+  try {
+    revalidatePath(...args);
+  } catch (error) {
+    console.error("[Cache] revalidatePath failed:", args[0], error);
+  }
+}
+
+function safeRevalidateTag(...args: RevalidateTagArgs): void {
+  try {
+    revalidateTag(...args);
+  } catch (error) {
+    console.error("[Cache] revalidateTag failed:", args[0], error);
+  }
+}
+
 export async function invalidateSearchCaches(): Promise<void> {
-  await Promise.all([
+  await Promise.allSettled([
     cacheDelete(CONTENT_CACHE_KEYS.searchAll),
     cacheDeletePattern(`${CONTENT_CACHE_KEYS.searchQueryPrefix}*`),
   ]);
-  revalidatePath("/search");
+  safeRevalidatePath("/search");
 }
 
 export async function invalidateStatsCaches(): Promise<void> {
-  await Promise.all([
+  await Promise.allSettled([
     cacheDelete(CONTENT_CACHE_KEYS.statsAbout),
     cacheDelete(CONTENT_CACHE_KEYS.analyticsStats),
   ]);
-  revalidateTag(ABOUT_STATS_TAG, { expire: 0 });
-  revalidateTag(HOME_ANALYTICS_TAG, { expire: 0 });
-  revalidatePath("/");
-  revalidatePath("/about");
+  safeRevalidateTag(ABOUT_STATS_TAG, { expire: 0 });
+  safeRevalidateTag(HOME_ANALYTICS_TAG, { expire: 0 });
+  safeRevalidatePath("/");
+  safeRevalidatePath("/about");
 }
 
 async function invalidateDiscoveryCaches(): Promise<void> {
-  await Promise.all([invalidateSearchCaches(), invalidateStatsCaches()]);
+  await Promise.allSettled([invalidateSearchCaches(), invalidateStatsCaches()]);
 }
 
 export async function invalidateNotesContent(
   branch: string,
   semester: string
 ): Promise<void> {
-  await cacheDelete(CONTENT_CACHE_KEYS.pdfsBranchSemester(branch, semester));
-  await invalidateDiscoveryCaches();
-  revalidatePath("/pdfs", "layout");
-  revalidatePath("/notes", "layout");
+  await Promise.allSettled([
+    cacheDelete(CONTENT_CACHE_KEYS.pdfsBranchSemester(branch, semester)),
+    invalidateDiscoveryCaches(),
+  ]);
+  // With `type: "layout"` Next expects the route file path, including the
+  // `(main)` route group. This invalidates every branch/semester page beneath
+  // app/(main)/pdfs.
+  safeRevalidatePath("/(main)/pdfs", "layout");
 }
 
 export async function invalidatePyqContent(): Promise<void> {
-  await Promise.all([
+  await Promise.allSettled([
     cacheDelete(CONTENT_CACHE_KEYS.pyqsAll),
     invalidateDiscoveryCaches(),
   ]);
-  revalidatePath("/pyqs");
-  revalidatePath("/notes", "layout");
+  safeRevalidatePath("/pyqs");
 }
 
 export async function invalidateSyllabusContent(): Promise<void> {
-  await Promise.all([
+  await Promise.allSettled([
     cacheDeletePattern(`${CONTENT_CACHE_KEYS.syllabusAllPrefix}*`),
     invalidateDiscoveryCaches(),
   ]);
-  revalidatePath("/syllabus");
-  revalidatePath("/notes", "layout");
+  safeRevalidatePath("/syllabus");
 }
 
 export async function invalidateReadmeContent(slug?: string): Promise<void> {
-  revalidateTag("readme-content", { expire: 0 });
+  safeRevalidateTag("readme-content", { expire: 0 });
   await invalidateSearchCaches();
   if (slug) {
-    revalidatePath(`/notes/${slug}`);
+    safeRevalidatePath(`/notes/${slug}`);
   } else {
-    revalidatePath("/notes", "layout");
+    safeRevalidatePath("/(main)/notes/[slug]", "page");
   }
 }
 
 export async function invalidatePublicLinkReviewCaches(): Promise<void> {
-  await Promise.all([
+  await Promise.allSettled([
     cacheDelete(CONTENT_CACHE_KEYS.analyticsStats),
     cacheDelete(CONTENT_CACHE_KEYS.statsAbout),
   ]);
-  revalidatePath("/admin/public-links");
-  revalidatePath("/submissions");
+  safeRevalidatePath("/admin/public-links");
+  safeRevalidatePath("/submissions");
 }

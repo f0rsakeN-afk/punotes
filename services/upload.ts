@@ -22,13 +22,30 @@ interface UploadAuthParams {
   publicKey: string;
 }
 
+class UploadAuthError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UploadAuthError";
+  }
+}
+
 async function getAuthParams(signal?: AbortSignal): Promise<UploadAuthParams> {
   const response = await fetch("/api/upload-auth", { signal });
   if (!response.ok) {
     const data = (await response.json().catch(() => null)) as {
       error?: string;
     } | null;
-    throw new Error(data?.error || "Failed to get upload auth params");
+    if (response.status === 401) {
+      throw new UploadAuthError("Please sign in again to upload files.");
+    }
+    if (response.status === 429) {
+      throw new UploadAuthError(
+        data?.error || "Too many uploads. Wait a moment and try again."
+      );
+    }
+    throw new UploadAuthError(
+      data?.error || "Uploads are unavailable right now. Please try again."
+    );
   }
   return response.json();
 }
@@ -36,12 +53,31 @@ async function getAuthParams(signal?: AbortSignal): Promise<UploadAuthParams> {
 function isAbortError(error: unknown): boolean {
   if (error instanceof ImageKitAbortError) return true;
   return (
-    error instanceof DOMException &&
-    (error.name === "AbortError" || error.name === "TimeoutError")
+    (error instanceof DOMException &&
+      (error.name === "AbortError" || error.name === "TimeoutError")) ||
+    (error instanceof Error && error.name === "AbortError")
   );
 }
 
-export function useUploadFile() {
+export function getUploadErrorMessage(error: unknown): string {
+  if (isAbortError(error)) return "Upload cancelled.";
+  if (error instanceof UploadAuthError) return error.message;
+  if (error instanceof ImageKitInvalidRequestError) {
+    return "Couldn't process this file. Make sure it's a valid PDF or DOCX.";
+  }
+  if (error instanceof ImageKitUploadNetworkError) {
+    return "Upload failed — check your connection and try again.";
+  }
+  if (error instanceof ImageKitServerError) {
+    return "Upload service is temporarily unavailable. Please try again.";
+  }
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+  return "Upload failed. Please try again.";
+}
+
+export function useUploadFile(options?: { silent?: boolean }) {
   return useMutation({
     mutationFn: async ({
       file,
@@ -86,25 +122,10 @@ export function useUploadFile() {
       }
     },
     onSuccess: () => {
-      toast.success("File uploaded successfully");
+      if (!options?.silent) toast.success("File uploaded successfully");
     },
     onError: (error: unknown) => {
-      if (isAbortError(error)) {
-        toast.error("Upload cancelled");
-      } else if (error instanceof ImageKitInvalidRequestError) {
-        toast.error(`Invalid request: ${error.message}`);
-      } else if (error instanceof ImageKitUploadNetworkError) {
-        toast.error("Network error during upload");
-      } else if (error instanceof ImageKitServerError) {
-        toast.error(`Server error: ${error.message}`);
-      } else if (
-        error instanceof Error &&
-        error.message.includes("Failed to get upload auth params")
-      ) {
-        toast.error("Please sign in to upload files");
-      } else {
-        toast.error("Failed to upload file");
-      }
+      if (!options?.silent) toast.error(getUploadErrorMessage(error));
     },
   });
 }

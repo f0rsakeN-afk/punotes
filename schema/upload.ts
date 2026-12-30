@@ -1,14 +1,19 @@
 import { z } from "zod";
 import { isAllowedResourceUrl } from "@/utils/googleDrive";
 
-export const BranchEnum = z.enum([
-  "Computer Engineering",
-  "Civil Engineering",
-  "Electrical Engineering",
-  "Electronics and Communication",
-  "BCA",
-  "BIT",
-]);
+export const BranchEnum = z.enum(
+  [
+    "Computer Engineering",
+    "Civil Engineering",
+    "Electrical Engineering",
+    "Electronics and Communication",
+    "BCA",
+    "BIT",
+  ],
+  { error: "Select a branch" }
+);
+
+export type Branch = z.infer<typeof BranchEnum>;
 
 const resourceUrlSchema = z
   .url("Invalid URL")
@@ -17,28 +22,51 @@ const resourceUrlSchema = z
     "Invalid host: only Google Drive, Google Docs, and ImageKit allowed"
   );
 
+const semesterSchema = z
+  .string()
+  .trim()
+  .min(1, "Select a semester")
+  .max(20, "Semester is too long");
+
+const fileSizeSchema = z
+  .string()
+  .trim()
+  .min(1, "File size is required")
+  .max(20, "File size is too long");
+
 export const syllabusSchema = z.object({
-  semester: z.string().min(1).max(20),
+  semester: semesterSchema,
   branch: BranchEnum,
-  fileSize: z.string().min(1).max(20),
+  fileSize: fileSizeSchema,
   url: resourceUrlSchema,
 });
 
 export const pyqSchema = z.object({
-  semester: z.string().min(1).max(20),
-  year: z.string().regex(/^\d{4}$/, "Year must be a valid 4-digit year"),
+  semester: semesterSchema,
+  year: z
+    .string()
+    .trim()
+    .regex(/^\d{4}$/, "Enter a valid 4-digit year"),
   branch: BranchEnum,
-  fileSize: z.string().min(1).max(20),
+  fileSize: fileSizeSchema,
   url: resourceUrlSchema,
 });
 
 export const notesSchema = z.object({
-  semester: z.string().min(1).max(20),
+  semester: semesterSchema,
   branch: BranchEnum,
-  fileSize: z.string().min(1).max(20),
-  name: z.string().min(1).max(200),
+  fileSize: fileSizeSchema,
+  name: z
+    .string()
+    .trim()
+    .min(1, "Enter a title for the notes")
+    .max(200, "Title is too long"),
   url: resourceUrlSchema,
-  subject: z.string().min(1).max(100),
+  subject: z
+    .string()
+    .trim()
+    .min(1, "Enter the subject")
+    .max(100, "Subject is too long"),
 });
 
 export const readmeSchema = z.object({

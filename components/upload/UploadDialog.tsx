@@ -61,7 +61,7 @@ export function UploadDialog({ kind }: { kind: UploadKind }) {
           <span className="font-medium">{label}</span>
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="sm:max-w-md">
         <UploadForm kind={kind} />
       </DialogContent>
     </Dialog>

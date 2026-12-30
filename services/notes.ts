@@ -14,14 +14,18 @@ async function uploadNotes(data: NotesInput) {
   });
 }
 
-export function useUploadNotes() {
+export function useUploadNotes(options?: { silent?: boolean }) {
   return useMutation({
     mutationFn: uploadNotes,
     onSuccess: (data) => {
-      toast.success(data?.message || "Notes posted successfully.");
+      if (!options?.silent) {
+        toast.success(data?.message || "Notes posted successfully.");
+      }
     },
     onError: (error) => {
-      toast.error(error.message || "Failed to upload notes.");
+      if (!options?.silent) {
+        toast.error(error.message || "Failed to upload notes.");
+      }
     },
   });
 }

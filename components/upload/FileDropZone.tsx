@@ -1,40 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Upload, X, File, Loader2, CheckCircle2, AlertCircle, Ban } from "lucide-react";
-import { toast } from "react-hot-toast";
-import { useUploadFile } from "@/services/upload";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  MAX_UPLOAD_SIZE_BYTES,
-  MAX_UPLOAD_SIZE_MB,
-} from "@/lib/uploadLimits";
-const ACCEPTED_TYPES = [
-  "application/pdf",
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-];
-const ACCEPT_ATTR =
-  ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+  AlertCircle,
+  Ban,
+  CheckCircle2,
+  File,
+  Loader2,
+  RotateCcw,
+  Upload,
+  X,
+} from "lucide-react";
+import { useUploadFile, getUploadErrorMessage } from "@/services/upload";
+import { Button } from "@/components/ui/button";
+import { formatUploadSize } from "@/lib/uploadLimits";
+import UploadDropzone from "./UploadDropzone";
+import { validateUploadFile } from "./uploadValidation";
 
-function validateFile(file: File): string | null {
-  if (!ACCEPTED_TYPES.includes(file.type)) {
-    return "Only PDF and DOCX files are accepted";
-  }
-  if (file.size > MAX_UPLOAD_SIZE_BYTES) {
-    return `File too large. Maximum size is ${MAX_UPLOAD_SIZE_MB}MB.`;
-  }
-  return null;
-}
-
-function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
+type Phase = "idle" | "uploading" | "uploaded" | "error";
 
 interface FileDropZoneProps {
   onUploadComplete: (url: string) => void;
+  onUploadRemove?: () => void;
   className?: string;
   id?: string;
   "aria-describedby"?: string;
@@ -43,103 +30,107 @@ interface FileDropZoneProps {
 
 export default function FileDropZone({
   onUploadComplete,
+  onUploadRemove,
   className,
   id,
   "aria-describedby": ariaDescribedBy,
   "aria-invalid": ariaInvalid,
 }: FileDropZoneProps) {
   const [file, setFile] = useState<File | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
 
-  const mutation = useUploadFile();
-  const generatedId = useId();
-  const inputId = id ?? `${generatedId}-input`;
-  const hintId = `${generatedId}-hint`;
-  const describedBy = [hintId, ariaDescribedBy].filter(Boolean).join(" ");
+  const mutation = useUploadFile({ silent: true });
+  const { mutateAsync: uploadFile } = mutation;
   const abortRef = useRef<AbortController | null>(null);
+  const runIdRef = useRef(0);
+  const busyRef = useRef(false);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
+      runIdRef.current += 1;
       abortRef.current?.abort();
       abortRef.current = null;
+      busyRef.current = false;
     };
   }, []);
 
-  const handleFile = useCallback((selectedFile: File) => {
-    const error = validateFile(selectedFile);
-    if (error) {
-      setUploadError(error);
-      toast.error(error);
-      return;
-    }
-    setUploadError(null);
-    setFile(selectedFile);
-  }, []);
+  const startUpload = useCallback(
+    async (selectedFile: File) => {
+      if (busyRef.current) return;
+      busyRef.current = true;
+      const runId = ++runIdRef.current;
+      const controller = new AbortController();
+      abortRef.current = controller;
 
-  const handleDrop = useCallback(
-    (e: React.DragEvent) => {
-      e.preventDefault();
-      setIsDragging(false);
-      const droppedFile = e.dataTransfer.files[0];
-      if (droppedFile) {
-        handleFile(droppedFile);
+      setFile(selectedFile);
+      setPhase("uploading");
+      setProgress(0);
+      setError(null);
+      setCancelling(false);
+
+      try {
+        const result = await uploadFile({
+          file: selectedFile,
+          onProgress: (value) => {
+            if (
+              mountedRef.current &&
+              runIdRef.current === runId &&
+              !controller.signal.aborted
+            ) {
+              setProgress(value);
+            }
+          },
+          signal: controller.signal,
+        });
+
+        if (!mountedRef.current || runIdRef.current !== runId) return;
+        if (abortRef.current === controller) abortRef.current = null;
+        if (controller.signal.aborted) return;
+
+        setProgress(100);
+        setPhase("uploaded");
+        onUploadComplete(result.url);
+      } catch (err) {
+        if (!mountedRef.current || runIdRef.current !== runId) return;
+        if (abortRef.current === controller) abortRef.current = null;
+        setCancelling(false);
+        if (controller.signal.aborted) {
+          setError("Upload cancelled.");
+          setProgress(0);
+          setPhase("error");
+          return;
+        }
+        setError(getUploadErrorMessage(err));
+        setProgress(0);
+        setPhase("error");
+      } finally {
+        if (runIdRef.current === runId) busyRef.current = false;
       }
     },
-    [handleFile]
+    [uploadFile, onUploadComplete]
   );
 
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
-  }, []);
-
-  const handleDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-  }, []);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    if (selectedFile) {
-      handleFile(selectedFile);
+  const handleFiles = (files: File[]) => {
+    if (busyRef.current) return;
+    if (files.length > 1) {
+      setFileError("Upload one file at a time.");
+      return;
     }
-  };
-
-  const handleUpload = () => {
-    if (!file || mutation.isPending) return;
-    setUploadError(null);
-    setProgress(0);
-    setCancelling(false);
-
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    mutation.mutate(
-      { file, onProgress: setProgress, signal: controller.signal },
-      {
-        onSuccess: (data) => {
-          if (abortRef.current === controller) abortRef.current = null;
-          setCancelling(false);
-          setFile(null);
-          setProgress(0);
-          onUploadComplete(data.url);
-        },
-        onError: (error: unknown) => {
-          if (abortRef.current === controller) abortRef.current = null;
-          setCancelling(false);
-          setProgress(0);
-          if (controller.signal.aborted) {
-            setUploadError("Upload cancelled");
-            return;
-          }
-          const err = error as { message?: string };
-          setUploadError(err.message || "Upload failed");
-        },
-      }
-    );
+    const selected = files[0];
+    const validationError = validateUploadFile(selected);
+    if (validationError) {
+      setFileError(validationError);
+      return;
+    }
+    setFileError(null);
+    void startUpload(selected);
   };
 
   const handleCancel = () => {
@@ -149,146 +140,150 @@ export default function FileDropZone({
   };
 
   const handleClear = () => {
+    runIdRef.current += 1;
     abortRef.current?.abort();
     abortRef.current = null;
-    setCancelling(false);
+    busyRef.current = false;
     setFile(null);
-    setUploadError(null);
+    setPhase("idle");
     setProgress(0);
-    mutation.reset();
+    setError(null);
+    setFileError(null);
+    setCancelling(false);
+    onUploadRemove?.();
   };
 
-  const roundedProgress = Math.round(progress);
+  const busy = phase === "uploading";
+
+  if (!file) {
+    return (
+      <UploadDropzone
+        id={id}
+        className={className}
+        onFiles={handleFiles}
+        error={fileError}
+        disabled={busy}
+        aria-describedby={ariaDescribedBy}
+        aria-invalid={ariaInvalid}
+      />
+    );
+  }
+
+  const roundedProgress = Math.min(100, Math.max(0, Math.round(progress)));
 
   return (
-    <div className={cn("space-y-3", className)}>
-      {!file ? (
-        <div
-          onDrop={handleDrop}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          className={cn(
-            "relative cursor-pointer rounded-xl border border-dashed p-8 text-center transition-[border-color,background-color] duration-200 ease-[var(--motion-ease-standard)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/40",
-            isDragging
-              ? "border-primary bg-primary/5"
-              : "border-border hover:border-primary/50 hover:bg-muted/40",
-            (uploadError || ariaInvalid) && "border-destructive"
-          )}
-        >
-          <p id={hintId} className="sr-only">
-            PDF or DOCX, max {MAX_UPLOAD_SIZE_MB}MB. Drag and drop or click
-            to browse.
-          </p>
-          <input
-            id={inputId}
-            type="file"
-            aria-label="Choose a PDF or DOCX file to upload"
-            aria-describedby={describedBy}
-            aria-invalid={ariaInvalid || undefined}
-            accept={ACCEPT_ATTR}
-            onChange={handleInputChange}
-            className="absolute inset-0 h-full w-full cursor-pointer opacity-0 outline-none"
-          />
-          <Upload
-            className={cn(
-              "mx-auto mb-3 size-9",
-              isDragging ? "text-primary" : "text-muted-foreground"
-            )}
-            aria-hidden="true"
-          />
-          <p className="mb-1 text-sm font-medium">
-            {isDragging ? "Drop file here" : "Drag & drop or click to browse"}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            PDF or DOCX, max {MAX_UPLOAD_SIZE_MB}MB
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-3 rounded-xl border border-border p-4">
-          <div className="flex items-center gap-3">
-            <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10">
-              <File className="size-4 text-primary" aria-hidden="true" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{file.name}</p>
-              <p className="text-xs text-muted-foreground">{formatSize(file.size)}</p>
-            </div>
+    <div className={className}>
+      <div className="space-y-3 rounded-xl border border-border p-4">
+        <div className="flex items-center gap-3">
+          <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10">
+            <File className="size-4 text-primary" aria-hidden="true" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{file.name}</p>
+            <p className="text-xs text-muted-foreground">
+              {formatUploadSize(file.size)}
+            </p>
+          </div>
+          {!busy && (
             <Button
               type="button"
               variant="ghost"
               size="icon-xs"
               onClick={handleClear}
-              disabled={mutation.isPending}
               aria-label="Remove selected file"
               className="size-9 shrink-0 sm:size-8"
             >
               <X className="size-4" aria-hidden="true" />
             </Button>
-          </div>
+          )}
+        </div>
 
-          {mutation.isPending && (
-            <div className="space-y-2">
-              <div className="space-y-1">
-                <div
-                  role="progressbar"
-                  aria-label="Upload progress"
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-valuenow={roundedProgress}
-                  className="h-1.5 overflow-hidden rounded-full bg-muted"
-                >
-                  <div
-                    className="h-full w-full origin-left bg-primary transition-transform duration-200 ease-[var(--motion-ease-standard)]"
-                    style={{ transform: `scaleX(${progress / 100})` }}
-                  />
-                </div>
-                <p
-                  className="flex items-center gap-1 text-xs text-muted-foreground"
-                  role="status"
-                  aria-live="polite"
-                >
-                  <Loader2 className="size-3 animate-spin" aria-hidden="true" />
-                  {cancelling
-                    ? "Cancelling upload..."
-                    : `Uploading... ${roundedProgress}%`}
-                </p>
-              </div>
+        {phase === "uploading" && (
+          <div className="space-y-2">
+            <div
+              role="progressbar"
+              aria-label="Upload progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={roundedProgress}
+              className="h-1.5 overflow-hidden rounded-full bg-muted"
+            >
+              <div
+                className="h-full w-full origin-left bg-primary transition-transform duration-200 ease-[var(--motion-ease-standard)]"
+                style={{ transform: `scaleX(${roundedProgress / 100})` }}
+              />
+            </div>
+            <p
+              className="flex items-center gap-1.5 text-xs text-muted-foreground"
+              role="status"
+              aria-live="polite"
+            >
+              <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+              {cancelling
+                ? "Cancelling upload…"
+                : `Uploading… ${roundedProgress}%`}
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleCancel}
+              disabled={cancelling}
+              className="w-full"
+            >
+              <Ban className="size-3.5" aria-hidden="true" />
+              {cancelling ? "Cancelling…" : "Cancel upload"}
+            </Button>
+          </div>
+        )}
+
+        {phase === "uploaded" && (
+          <div
+            className="flex items-center gap-1.5 text-sm text-success"
+            role="status"
+            aria-live="polite"
+          >
+            <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+            File uploaded — attach the details and submit.
+          </div>
+        )}
+
+        {phase === "error" && error && (
+          <div className="space-y-3">
+            <p
+              className="flex items-start gap-1.5 text-sm text-destructive"
+              role="alert"
+            >
+              <AlertCircle
+                className="mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span>{error}</span>
+            </p>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => void startUpload(file)}
+                className="w-full sm:flex-1"
+              >
+                <RotateCcw className="size-3.5" aria-hidden="true" />
+                Try again
+              </Button>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={handleCancel}
-                disabled={cancelling}
-                className="w-full"
+                onClick={handleClear}
+                className="w-full sm:flex-1"
               >
-                <Ban className="size-3.5" aria-hidden="true" />
-                {cancelling ? "Cancelling..." : "Cancel upload"}
+                <Upload className="size-3.5" aria-hidden="true" />
+                Choose another file
               </Button>
             </div>
-          )}
-
-          {mutation.isSuccess && (
-            <div className="flex items-center gap-1 text-sm text-success" role="status">
-              <CheckCircle2 className="size-4" aria-hidden="true" />
-              Uploaded successfully
-            </div>
-          )}
-
-          {uploadError && (
-            <div className="flex items-center gap-1 text-sm text-destructive" role="alert">
-              <AlertCircle className="size-4" aria-hidden="true" />
-              {uploadError}
-            </div>
-          )}
-
-          {!mutation.isPending && !mutation.isSuccess && (
-            <Button type="button" size="lg" onClick={handleUpload} className="w-full">
-              <Upload data-icon="inline-start" className="size-4" aria-hidden="true" />
-              {uploadError ? "Try upload again" : "Upload File"}
-            </Button>
-          )}
-        </div>
-      )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

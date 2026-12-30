@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  canPreviewInDialog,
   getDownloadUrl,
   getFileId,
   getPreviewUrl,
@@ -107,6 +108,18 @@ describe("googleDrive link parsing", () => {
       `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(docxUrl)}`
     );
     expect(getDownloadUrl(docxUrl)).toBe(docxUrl);
+  });
+
+  test("opens direct ImageKit files in a new tab instead of an iframe dialog", () => {
+    expect(
+      canPreviewInDialog("https://ik.imagekit.io/punotes/file.pdf")
+    ).toBe(false);
+    expect(
+      canPreviewInDialog("https://ik.imagekit.io/punotes/Unit_3.docx")
+    ).toBe(true);
+    expect(
+      canPreviewInDialog("https://drive.google.com/file/d/abc123/view")
+    ).toBe(true);
   });
 
   test("allows Google Drive/Docs and ImageKit hosts only", () => {

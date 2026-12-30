@@ -38,11 +38,11 @@ export default async function Page() {
             <CardContent className="space-y-6 p-6 sm:p-8">
               <Alert variant="warning">
                 <Shield />
-                <AlertTitle>Admin approval required</AlertTitle>
+                <AlertTitle>Uploads go live immediately</AlertTitle>
                 <AlertDescription>
-                  All uploaded content goes through an admin verification
-                  process before being published. You&apos;ll receive a
-                  notification once your submission is reviewed.
+                  As an admin, files you upload here are published to the
+                  library right away. Double-check the branch, semester and
+                  file before uploading.
                 </AlertDescription>
               </Alert>
 
@@ -103,7 +103,7 @@ export default async function Page() {
 
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Clock className="size-4" aria-hidden="true" />
-                <span>Average approval time: 24–48 hours</span>
+                <span>File size is detected automatically — no need to type it.</span>
               </div>
             </CardContent>
           </Card>

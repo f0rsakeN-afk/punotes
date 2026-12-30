@@ -14,14 +14,18 @@ async function postPYQ(data: PyqInput) {
   });
 }
 
-export function usePostPYQ() {
+export function usePostPYQ(options?: { silent?: boolean }) {
   return useMutation({
     mutationFn: postPYQ,
     onSuccess: (data) => {
-      toast.success(data?.message || "PYQs uploaded successfully.");
+      if (!options?.silent) {
+        toast.success(data?.message || "PYQs uploaded successfully.");
+      }
     },
     onError: (error) => {
-      toast.error(error.message || "Failed to submit PYQs.");
+      if (!options?.silent) {
+        toast.error(error.message || "Failed to submit PYQs.");
+      }
     },
   });
 }

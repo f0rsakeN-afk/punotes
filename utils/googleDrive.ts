@@ -158,6 +158,15 @@ export const getPreviewUrl = (url: string): string => {
   return url;
 };
 
+/**
+ * Whether a URL can be embedded in the preview dialog. Direct PDF/DOCX files
+ * (such as ImageKit uploads) are blocked in iframes by some browsers (e.g.
+ * Brave Shields / strict PDF viewers), so those should open in a new tab.
+ */
+export const canPreviewInDialog = (url: string): boolean => {
+  return parseGoogleLink(url) !== null || isOfficeDocumentUrl(url);
+};
+
 export const getDownloadUrl = (url: string): string => {
   return parseGoogleLink(url)?.downloadUrl ?? url;
 };
