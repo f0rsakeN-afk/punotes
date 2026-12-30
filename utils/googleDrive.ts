@@ -10,6 +10,18 @@ export interface GoogleLink {
 const GOOGLE_DRIVE_HOST = "drive.google.com";
 const GOOGLE_DOCS_HOST = "docs.google.com";
 const IMAGEKIT_HOST = "ik.imagekit.io";
+const OFFICE_VIEWER_URL = "https://view.officeapps.live.com/op/embed.aspx?src=";
+const OFFICE_EXTENSIONS = new Set([
+  "doc",
+  "docx",
+  "docm",
+  "xls",
+  "xlsx",
+  "xlsm",
+  "ppt",
+  "pptx",
+  "pptm",
+]);
 const ID_PATTERN = /^[A-Za-z0-9_-]+$/;
 const DRIVE_FILE_PATH = /^\/file\/d\/([^/]+)(?:\/|$)/;
 const DOCS_PATH =
@@ -122,8 +134,28 @@ export const getFileId = (url: string): string | null => {
   return parseGoogleLink(url)?.id ?? null;
 };
 
+function isOfficeDocumentUrl(url: string): boolean {
+  try {
+    const { pathname } = new URL(url);
+    const extension = pathname.slice(pathname.lastIndexOf(".") + 1).toLowerCase();
+    return pathname.includes(".") && OFFICE_EXTENSIONS.has(extension);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Return an embeddable preview URL. Google links use their native preview,
+ * hosted Office files use the Office Online viewer (browsers cannot render
+ * DOCX/XLSX/PPTX directly), and other files (e.g. ImageKit PDFs) load directly.
+ */
 export const getPreviewUrl = (url: string): string => {
-  return parseGoogleLink(url)?.previewUrl ?? url;
+  const googleLink = parseGoogleLink(url);
+  if (googleLink) return googleLink.previewUrl;
+  if (isOfficeDocumentUrl(url)) {
+    return `${OFFICE_VIEWER_URL}${encodeURIComponent(url)}`;
+  }
+  return url;
 };
 
 export const getDownloadUrl = (url: string): string => {

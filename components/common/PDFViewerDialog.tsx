@@ -88,7 +88,7 @@ function PreviewFrame({
           key={attempt}
           src={previewUrl}
           title={`${title} preview`}
-          aria-label={`PDF preview: ${title}`}
+          aria-label={`Document preview: ${title}`}
           className="h-full w-full border-0"
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
@@ -175,7 +175,7 @@ export function PDFViewerDialog({
               {title}
             </DialogTitle>
             <DialogDescription className="sr-only">
-              PDF preview for {title}
+              Document preview for {title}
             </DialogDescription>
             <a
               href={url}

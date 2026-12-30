@@ -27,7 +27,7 @@ const SECURITY_HEADERS: Record<string, string> = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
   // CSP aligned with next.config.ts – allow Stack Auth, Stripe, Drive framing
   "Content-Security-Policy":
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.vercel.app https://*.stack-auth.com https://js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.vercel.app https://*.neon.tech https://*.stack-auth.com https://api.stack-auth.com https://api1.stack-auth.com https://api2.stack-auth.com https://r.stack-auth.com https://ik.imagekit.io https://*.imagekit.io; frame-src 'self' https://js.stripe.com https://drive.google.com https://docs.google.com https://*.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.vercel.app https://*.stack-auth.com https://js.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.vercel.app https://*.neon.tech https://*.stack-auth.com https://api.stack-auth.com https://api1.stack-auth.com https://api2.stack-auth.com https://r.stack-auth.com https://ik.imagekit.io https://*.imagekit.io; frame-src 'self' https://js.stripe.com https://drive.google.com https://docs.google.com https://*.google.com https://*.officeapps.live.com https://ik.imagekit.io https://*.imagekit.io; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
 };
 
 function applySecurityHeaders(response: NextResponse) {

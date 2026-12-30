@@ -101,6 +101,12 @@ describe("googleDrive link parsing", () => {
     expect(getFileId(imagekitUrl)).toBeNull();
     expect(getPreviewUrl(imagekitUrl)).toBe(imagekitUrl);
     expect(getDownloadUrl(imagekitUrl)).toBe(imagekitUrl);
+
+    const docxUrl = "https://ik.imagekit.io/punotes/Unit_3.docx?updatedAt=1";
+    expect(getPreviewUrl(docxUrl)).toBe(
+      `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(docxUrl)}`
+    );
+    expect(getDownloadUrl(docxUrl)).toBe(docxUrl);
   });
 
   test("allows Google Drive/Docs and ImageKit hosts only", () => {
