@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { LazyToaster } from "@/components/shared/LazyToaster";
+import Script from "next/script";
 import { caveat, hankenGrotesk } from "@/lib/fonts";
 
 export const viewport: Viewport = {
@@ -175,6 +176,15 @@ export default function RootLayout({
           {children}
           <LazyToaster />
         </ThemeProvider>
+        {process.env.NEXT_PUBLIC_ADSENSE_CLIENT && (
+          <Script
+            id="adsense"
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${process.env.NEXT_PUBLIC_ADSENSE_CLIENT}`}
+            crossOrigin="anonymous"
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );
