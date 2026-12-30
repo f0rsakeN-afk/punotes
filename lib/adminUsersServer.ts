@@ -2,49 +2,24 @@ import "server-only";
 
 import type { Prisma } from "@/app/generated/prisma/client";
 import prisma from "@/lib/prisma";
+import { cacheGet, cacheSet } from "@/lib/cache";
 import {
+  ADMIN_USER_SELECT,
   ADMIN_USERS_DEFAULT_PAGE_SIZE,
   ADMIN_USERS_MAX_PAGE,
   ADMIN_USERS_MAX_PAGE_SIZE,
   ADMIN_USERS_MAX_SEARCH_LENGTH,
+  DIRECTORY_USER_SELECT,
+  USERS_DIRECTORY_CACHE_TTL,
+  parseCachedUsersDirectoryPage,
   serializeAdminUsers,
   serializeDirectoryUsers,
+  usersDirectoryCacheKey,
   type AdminUserView,
   type AdminUsersQuery,
   type DirectoryUserView,
+  type UsersDirectoryPage,
 } from "@/lib/adminUsers";
-
-// Admin listing: only safe fields are ever selected from Postgres. Emails,
-// Stack IDs, internal user IDs, home layout data, and moderator IDs are
-// deliberately excluded.
-export const ADMIN_USER_SELECT = {
-  displayName: true,
-  profileImageUrl: true,
-  role: true,
-  status: true,
-  createdAt: true,
-  lastSeenAt: true,
-  suspendedAt: true,
-  suspendedUntil: true,
-} as const satisfies Prisma.UserSelect;
-
-// Non-admin listing: even narrower select — moderation fields never leave DB.
-export const DIRECTORY_USER_SELECT = {
-  displayName: true,
-  profileImageUrl: true,
-} as const satisfies Prisma.UserSelect;
-
-export interface UsersDirectoryPagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
-export interface UsersDirectoryPage<T extends DirectoryUserView = DirectoryUserView> {
-  data: T[];
-  pagination: UsersDirectoryPagination;
-}
 
 type UsersDirectoryOptions = Partial<AdminUsersQuery> & {
   isAdmin: boolean;
@@ -87,6 +62,30 @@ export async function getUsersDirectory({
           .slice(0, ADMIN_USERS_MAX_SEARCH_LENGTH)
       : "";
 
+  const cacheKey = usersDirectoryCacheKey({
+    isAdmin,
+    page: safePage,
+    limit: safeLimit,
+    search: safeSearch,
+    role: isAdmin ? role : undefined,
+    status: isAdmin ? status : undefined,
+  });
+
+  // Redis cache is namespaced by viewer scope (admin vs directory) and query.
+  // Cached payloads are validated/re-sanitized before use.
+  const cached = parseCachedUsersDirectoryPage(
+    await cacheGet<unknown>(cacheKey),
+    isAdmin
+  );
+  if (
+    cached &&
+    cached.pagination.page === safePage &&
+    cached.pagination.limit === safeLimit &&
+    cached.data.length <= safeLimit
+  ) {
+    return cached as UsersDirectoryPage<DirectoryUserView | AdminUserView>;
+  }
+
   const where: Prisma.UserWhereInput = {};
   if (safeSearch) {
     // Search by display name only — never email, Stack ID, or internal ID.
@@ -125,7 +124,7 @@ export async function getUsersDirectory({
     ? serializeAdminUsers(rows)
     : serializeDirectoryUsers(rows);
 
-  return {
+  const response = {
     data,
     pagination: {
       page: safePage,
@@ -134,4 +133,7 @@ export async function getUsersDirectory({
       totalPages: Math.ceil(total / safeLimit),
     },
   } as UsersDirectoryPage<DirectoryUserView | AdminUserView>;
+
+  await cacheSet(cacheKey, response, { expire: USERS_DIRECTORY_CACHE_TTL });
+  return response;
 }

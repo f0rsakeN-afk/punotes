@@ -89,7 +89,7 @@ export function AccountMenu({
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
-          <Link href="/admin/users" className="cursor-pointer">
+          <Link href="/users" className="cursor-pointer">
             <UsersIcon data-icon="inline-start" className="size-4" />
             All Users
           </Link>

@@ -8,7 +8,7 @@ import { sanitizeError, ERROR_MESSAGES } from "@/lib/sanitizeError";
 const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" } as const;
 
 /**
- * GET /api/admin/users
+ * GET /api/users
  * Signed-in active users: safe display name + avatar directory.
  * Admins: additionally get role, status, and moderation timestamps/filters.
  * Never returns emails, Stack IDs, internal IDs, or moderation notes.

@@ -67,7 +67,7 @@ export function MobileMenuSheet({
     displayUser?.profileImageUrl
   );
   const visibleExtraItems = displayUser
-    ? [...mobileExtraItems, { name: "All Users", route: "/admin/users" }]
+    ? [...mobileExtraItems, { name: "All Users", route: "/users" }]
     : mobileExtraItems;
 
   return (

@@ -24,7 +24,7 @@ export default function AdminError({
       message={message || "Could not load this admin page. Please try again."}
       digest={error.digest}
       onRetry={reset}
-      onHome={() => router.push("/admin")}
+      onHome={() => router.push("/")}
     />
   );
 }

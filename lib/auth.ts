@@ -16,7 +16,10 @@ import {
   sanitizeDisplayName,
   sanitizeProfileImageUrl,
 } from "@/lib/userProfile";
-import { invalidatePublicContributorContent } from "@/lib/contentCache";
+import {
+  invalidatePublicContributorContent,
+  invalidateUsersDirectoryCache,
+} from "@/lib/contentCache";
 
 export type CachedDbUser = CachedUser;
 
@@ -157,7 +160,10 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
             invalidateUserCache(stackUser.id),
             invalidateUserProfileCache(stackUser.id),
             ...(profileChanged
-              ? [invalidatePublicContributorContent()]
+              ? [
+                  invalidatePublicContributorContent(),
+                  invalidateUsersDirectoryCache(),
+                ]
               : []),
           ])
         )
@@ -249,6 +255,7 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
     cacheSet(buildCacheKey("profile", stackUser.id), safeProfile, {
       expire: 600,
     }),
+    invalidateUsersDirectoryCache(),
     ...(safeProfile.displayName || safeProfile.profileImageUrl
       ? [invalidatePublicContributorContent()]
       : []),

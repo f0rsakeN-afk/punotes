@@ -160,6 +160,17 @@ interface AdminUsersClientProps {
   isAdmin: boolean;
 }
 
+function getRequestKey(
+  page: number,
+  search: string,
+  isAdmin: boolean,
+  role: "all" | AdminUserRole,
+  status: "all" | AdminUserStatus,
+  refreshKey: number
+): string {
+  return `${page}|${search}|${isAdmin ? role : "all"}|${isAdmin ? status : "all"}|${refreshKey}`;
+}
+
 export default function AdminUsersClient({
   initialUsers,
   initialTotal,
@@ -181,7 +192,9 @@ export default function AdminUsersClient({
   const [role, setRole] = useState<"all" | AdminUserRole>("all");
   const [status, setStatus] = useState<"all" | AdminUserStatus>("all");
   const [refreshKey, setRefreshKey] = useState(0);
-  const didMount = useRef(false);
+  const lastRequestedKey = useRef(
+    getRequestKey(1, "", isAdmin, "all", "all", 0)
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -192,10 +205,19 @@ export default function AdminUsersClient({
   }, [searchInput]);
 
   useEffect(() => {
-    if (!didMount.current) {
-      didMount.current = true;
-      return;
-    }
+    const requestKey = getRequestKey(
+      page,
+      debouncedSearch,
+      isAdmin,
+      role,
+      status,
+      refreshKey
+    );
+    // Skip the initial render (and StrictMode re-run) because the server
+    // already provided page 1. Compare against the last emitted request key
+    // so returning to the default query after filtering still refetches.
+    if (requestKey === lastRequestedKey.current) return;
+    lastRequestedKey.current = requestKey;
 
     const controller = new AbortController();
     let active = true;
@@ -214,7 +236,7 @@ export default function AdminUsersClient({
 
       try {
         const payload = await apiFetch<unknown>(
-          `/api/admin/users?${params.toString()}`,
+          `/api/users?${params.toString()}`,
           { signal: controller.signal, cache: "no-store" }
         );
         if (!active) return;

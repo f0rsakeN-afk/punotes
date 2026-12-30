@@ -1,14 +1,49 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+  ADMIN_USER_SELECT,
   ADMIN_USERS_DEFAULT_PAGE_SIZE,
   ADMIN_USERS_UNNAMED,
+  DIRECTORY_USER_SELECT,
   parseAdminUsersQuery,
+  parseCachedUsersDirectoryPage,
   serializeAdminUser,
   serializeAdminUsers,
   serializeDirectoryUser,
   serializeDirectoryUsers,
+  usersDirectoryCacheKey,
 } from "@/lib/adminUsers";
+
+describe("database field allow-lists", () => {
+  test("never selects emails, Stack IDs, internal IDs, or moderation internals", () => {
+    const sensitiveKeys = [
+      "email",
+      "stackID",
+      "id",
+      "homeLayout",
+      "suspendedBy",
+      "suspensionReason",
+    ];
+    const directoryKeys = Object.keys(DIRECTORY_USER_SELECT).sort();
+    const adminKeys = Object.keys(ADMIN_USER_SELECT).sort();
+
+    expect(directoryKeys).toEqual(["displayName", "profileImageUrl"]);
+    expect(adminKeys).toEqual([
+      "createdAt",
+      "displayName",
+      "lastSeenAt",
+      "profileImageUrl",
+      "role",
+      "status",
+      "suspendedAt",
+      "suspendedUntil",
+    ]);
+    for (const key of sensitiveKeys) {
+      expect(directoryKeys).not.toContain(key);
+      expect(adminKeys).not.toContain(key);
+    }
+  });
+});
 
 describe("user directory serialization", () => {
   test("copies only safe public fields for non-admin viewers", () => {
@@ -178,6 +213,128 @@ describe("user directory serialization", () => {
   });
 });
 
+describe("users directory cache", () => {
+  test("separates admin and directory scopes and normalizes queries", () => {
+    const base = { page: 1, limit: 20, search: "Sita" };
+    const adminKey = usersDirectoryCacheKey({ ...base, isAdmin: true });
+    const directoryKey = usersDirectoryCacheKey({ ...base, isAdmin: false });
+
+    expect(adminKey).toContain("users:directory:v1:admin:");
+    expect(directoryKey).toContain("users:directory:v1:directory:");
+    expect(adminKey).not.toBe(directoryKey);
+    expect(
+      usersDirectoryCacheKey({ ...base, isAdmin: true, search: "  sita  " })
+    ).toBe(adminKey);
+    expect(
+      usersDirectoryCacheKey({ ...base, isAdmin: true, role: "ADMIN" })
+    ).not.toBe(adminKey);
+    expect(
+      usersDirectoryCacheKey({ ...base, isAdmin: false, role: "ADMIN" })
+    ).toBe(directoryKey);
+    expect(
+      usersDirectoryCacheKey({ ...base, isAdmin: true, search: "" })
+    ).not.toBe(
+      usersDirectoryCacheKey({ ...base, isAdmin: true, search: "-" })
+    );
+    expect(
+      usersDirectoryCacheKey({ ...base, isAdmin: true, search: "a:b" })
+    ).toContain("a%3ab");
+  });
+
+  test("validates and re-sanitizes cached admin payloads", () => {
+    const cached = parseCachedUsersDirectoryPage(
+      {
+        data: [
+          {
+            displayName: " Sita Sharma ",
+            profileImageUrl: "https://example.com/sita.png",
+            role: "ADMIN",
+            status: "ACTIVE",
+            createdAt: "2026-01-02T03:04:05.000Z",
+            lastSeenAt: "2026-02-03T04:05:06.000Z",
+            suspendedAt: null,
+            suspendedUntil: null,
+            email: "sita@example.com",
+            id: "cuid-secret",
+          },
+        ],
+        pagination: {
+          page: 1,
+          limit: 20,
+          total: 1,
+          totalPages: 1,
+        },
+      },
+      true
+    );
+
+    expect(cached).not.toBeNull();
+    expect(cached?.data[0]).toEqual({
+      displayName: "Sita Sharma",
+      profileImageUrl: "https://example.com/sita.png",
+      role: "ADMIN",
+      status: "ACTIVE",
+      createdAt: "2026-01-02T03:04:05.000Z",
+      lastSeenAt: "2026-02-03T04:05:06.000Z",
+      suspendedAt: null,
+      suspendedUntil: null,
+    });
+    expect(JSON.stringify(cached)).not.toContain("sita@example.com");
+    expect(JSON.stringify(cached)).not.toContain("cuid-secret");
+  });
+
+  test("drops admin-only fields when a cached payload is read for normal users", () => {
+    const cached = parseCachedUsersDirectoryPage(
+      {
+        data: [
+          {
+            displayName: "Sita Sharma",
+            profileImageUrl: "https://example.com/sita.png",
+            role: "ADMIN",
+            status: "BANNED",
+            createdAt: "2026-01-02T03:04:05.000Z",
+            lastSeenAt: "2026-02-03T04:05:06.000Z",
+            suspendedAt: "2026-03-01T00:00:00.000Z",
+            suspendedUntil: "2026-04-01T00:00:00.000Z",
+          },
+        ],
+        pagination: { page: 1, limit: 20, total: 1, totalPages: 1 },
+      },
+      false
+    );
+
+    expect(cached?.data[0]).toEqual({
+      displayName: "Sita Sharma",
+      profileImageUrl: "https://example.com/sita.png",
+    });
+    expect(Object.keys(cached?.data[0] ?? {}).sort()).toEqual([
+      "displayName",
+      "profileImageUrl",
+    ]);
+  });
+
+  test("treats malformed cached payloads as misses", () => {
+    const validPagination = { page: 1, limit: 20, total: 1, totalPages: 1 };
+    for (const value of [
+      null,
+      "bad",
+      {},
+      { data: "not-array", pagination: validPagination },
+      { data: [], pagination: null },
+      { data: [], pagination: { ...validPagination, page: 0 } },
+      { data: [], pagination: { ...validPagination, limit: 101 } },
+      { data: [], pagination: { ...validPagination, total: -1 } },
+      { data: [null], pagination: validPagination },
+      {
+        data: Array.from({ length: 101 }, () => ({ displayName: "User" })),
+        pagination: validPagination,
+      },
+    ]) {
+      expect(parseCachedUsersDirectoryPage(value, true)).toBeNull();
+    }
+  });
+});
+
 describe("parseAdminUsersQuery", () => {
   test("applies safe defaults", () => {
     const parsed = parseAdminUsersQuery(new URLSearchParams());
@@ -209,6 +366,27 @@ describe("parseAdminUsersQuery", () => {
       role: "ADMIN",
       status: "SUSPENDED",
     });
+  });
+
+  test("ignores unrelated query parameters instead of passing them through", () => {
+    const parsed = parseAdminUsersQuery(
+      new URLSearchParams({
+        search: "Sita",
+        email: "sita@example.com",
+        stackID: "stack-secret",
+        id: "cuid-secret",
+      })
+    );
+    expect(parsed.success).toBe(true);
+    if (!parsed.success) return;
+    expect(parsed.data).toEqual({
+      page: 1,
+      limit: ADMIN_USERS_DEFAULT_PAGE_SIZE,
+      search: "Sita",
+    });
+    expect(JSON.stringify(parsed.data)).not.toContain("sita@example.com");
+    expect(JSON.stringify(parsed.data)).not.toContain("stack-secret");
+    expect(JSON.stringify(parsed.data)).not.toContain("cuid-secret");
   });
 
   test("rejects out-of-range, non-numeric, and unknown query values", () => {

@@ -72,7 +72,7 @@ const releases: Release[] = [
         icon: ShieldCheck,
         title: "Emails and internal IDs stay server-side",
         description:
-          "Emails, Stack IDs, and internal Prisma user IDs are excluded from user-facing and admin payloads, unsafe avatar links are dropped, email-like display names are hidden, and admin directory responses are rate-limited and never cached.",
+          "Emails, Stack IDs, and internal Prisma user IDs are excluded from user-facing and admin payloads, unsafe avatar links are dropped, email-like display names are hidden, and directory responses are rate-limited with private, no-store headers.",
       },
     ],
   },
