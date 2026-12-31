@@ -81,7 +81,7 @@ const releases: Release[] = [
         icon: ShieldCheck,
         title: "Private and validated by default",
         description:
-          "Request and event APIs are CSRF-protected, rate-limited, body-limited, and return private, no-store responses. Zero-result queries strip unsafe characters and email-like text, and public responses never expose requester or internal identifiers.",
+          "Request and event APIs are CSRF-protected, rate-limited, body-limited, and return private, no-store responses. Zero-result queries strip unsafe characters and email-like text, public responses never expose requester or internal identifiers, and a daily cleanup job removes usage events after 90 days and resolved requests after 180 days.",
       },
     ],
   },

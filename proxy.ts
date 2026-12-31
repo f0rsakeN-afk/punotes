@@ -18,6 +18,7 @@ const PRIVATE_ROUTE_PREFIXES = [
   "/api/reports",
   "/api/admin",
   "/api/resource-requests",
+  "/api/cron",
 ];
 
 const SECURITY_HEADERS: Record<string, string> = {

@@ -72,7 +72,7 @@ NEXT_PUBLIC_STACK_PUBLISHABLE_CLIENT_KEY=
 STACK_SECRET_SERVER_KEY=
 ```
 
-Optional (features degrade gracefully or are feature-gated): `IMAGEKIT_*`, `GITHUB_*`, `REVALIDATE_SECRET`, `ANALYTICS_SALT`, `BACKEND_URL`. See `example.env` for the full list with comments.
+Optional (features degrade gracefully or are feature-gated): `IMAGEKIT_*`, `GITHUB_*`, `REVALIDATE_SECRET`, `CRON_SECRET`, `ANALYTICS_SALT`, `BACKEND_URL`. See `example.env` for the full list with comments.
 
 Make sure PostgreSQL and Redis are running and accessible.
 
@@ -105,6 +105,15 @@ Stack Auth is the source of truth for sign-ups; the site's user counts read the 
 ```bash
 bun --env-file=.env.local scripts/sync-stack-users.ts --dry-run
 bun --env-file=.env.local scripts/sync-stack-users.ts
+```
+
+### Data retention cleanup
+
+Usage events older than 90 days and fulfilled/declined resource requests older than 180 days are pruned by a daily Vercel Cron job (`vercel.json` → `/api/cron/retention`, authenticated with `CRON_SECRET`). Open requests are never auto-deleted. Self-hosted deployments can run the same cleanup manually or from a system cron:
+
+```bash
+bun --env-file=.env.local scripts/prune-retention.ts --dry-run
+bun --env-file=.env.local scripts/prune-retention.ts
 ```
 
 ---
