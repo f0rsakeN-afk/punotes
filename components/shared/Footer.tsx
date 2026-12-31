@@ -27,6 +27,7 @@ const resources = [
   { title: "Syllabus", href: "/syllabus" },
   { title: "Past Questions", href: "/pyqs" },
   { title: "Share Resources", href: "/share" },
+  { title: "Request a Resource", href: "/requests" },
 ];
 
 const company = [

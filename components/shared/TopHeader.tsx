@@ -46,6 +46,7 @@ const navItems = [
 const mobileExtraItems = [
   { name: "My Favorites", route: "/favorites" },
   { name: "My Submissions", route: "/submissions" },
+  { name: "Request a Resource", route: "/requests" },
   { name: "Feedback", route: "/feedback" },
 ];
 

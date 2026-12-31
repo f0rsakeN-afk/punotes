@@ -16,6 +16,8 @@ const PRIVATE_ROUTE_PREFIXES = [
   "/api/public-links",
   "/api/audit-logs",
   "/api/reports",
+  "/api/admin",
+  "/api/resource-requests",
 ];
 
 const SECURITY_HEADERS: Record<string, string> = {

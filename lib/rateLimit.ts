@@ -143,4 +143,10 @@ export const rateLimiters = {
 
   // Report exports.
   reports: createRateLimiter(60 * 1000, 20, "reports"),
+
+  // Public resource requests: 10 per 10 minutes per IP.
+  requests: createRateLimiter(10 * 60 * 1000, 10, "requests"),
+
+  // Lightweight interaction events: 120 per minute per IP.
+  events: createRateLimiter(60 * 1000, 120, "events"),
 };

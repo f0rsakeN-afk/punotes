@@ -11,6 +11,11 @@ import {
 import { shellButtonClass } from "@/components/shared/shellStyles";
 import { HomeQuickCount } from "@/components/home/HomeQuickCount";
 import { HomeAnalyticsSection } from "@/components/home/HomeAnalyticsSection";
+import { MySemesterSection } from "@/components/home/MySemesterSection";
+import { getCurrentUser } from "@/lib/auth";
+import { studyPreferenceFromUser } from "@/lib/academicOptions";
+import { getMySemesterOverview } from "@/lib/resourceRequestsServer";
+import type { MySemesterOverview } from "@/lib/resourceRequests";
 import {
   getAboutStats,
   getHomeVisitStats,
@@ -256,10 +261,21 @@ export async function HomeSections() {
   // Content counts and visit totals are cached independently (1h vs 5min) and
   // fetched together. Content counts are reused for the analytics strip so the
   // user and anonymous-session queries only run once per request.
-  const [stats, visits] = await Promise.all([
+  const [stats, visits, currentUser] = await Promise.all([
     getAboutStats(),
     getHomeVisitStats(),
+    getCurrentUser(),
   ]);
+
+  const preference = studyPreferenceFromUser(currentUser);
+  let semesterOverview: MySemesterOverview | null = null;
+  if (preference) {
+    try {
+      semesterOverview = await getMySemesterOverview(preference);
+    } catch (error) {
+      console.error("Error loading My Semester overview:", error);
+    }
+  }
 
   const analytics: HomeAnalyticsData | null = visits
     ? {
@@ -278,6 +294,11 @@ export async function HomeSections() {
   return (
     <div>
       <HeroSection />
+      <MySemesterSection
+        signedIn={Boolean(currentUser)}
+        initialPreference={preference}
+        initialOverview={semesterOverview}
+      />
       <QuickAccessSection stats={stats} />
       <ContributeSection />
       <FeaturesSection />

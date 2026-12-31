@@ -24,9 +24,11 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { RESOURCE_TYPE_SINGULAR_LABEL } from "@/lib/resourceMeta";
+import { requestHrefForPreference } from "@/lib/academicOptions";
 import type { PublicUserProfile } from "@/lib/userProfile";
 import { ContributorBadge } from "@/components/shared/ContributorBadge";
 
@@ -431,16 +433,28 @@ function SearchDialogBody({
                 . Try a branch like Computer or BCA.
               </p>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={clearSearch}
-              className="gap-1.5"
-            >
-              <XIcon className="size-3.5" />
-              Clear search
-            </Button>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <Button asChild variant="outline" size="sm" className="gap-1.5">
+                <Link
+                  href={requestHrefForPreference({
+                    subject: query.trim().slice(0, 100),
+                  })}
+                  onClick={() => onOpenChange(false)}
+                >
+                  Request this resource
+                </Link>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={clearSearch}
+                className="gap-1.5"
+              >
+                <XIcon className="size-3.5" />
+                Clear search
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="space-y-0.5">

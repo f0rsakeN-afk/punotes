@@ -68,6 +68,9 @@ const actionColors: Record<string, string> = {
   USER_UNBAN: "bg-success/10 text-success",
   PUBLIC_LINK_APPROVE: "bg-success/10 text-success",
   PUBLIC_LINK_REJECT: "bg-destructive/10 text-destructive",
+  RESOURCE_REQUEST_FULFILL: "bg-success/10 text-success",
+  RESOURCE_REQUEST_DECLINE: "bg-destructive/10 text-destructive",
+  RESOURCE_REQUEST_REOPEN: "bg-info/10 text-info",
 };
 
 const actionLabels: Record<string, string> = {
@@ -78,6 +81,9 @@ const actionLabels: Record<string, string> = {
   USER_UNBAN: "User Unbanned",
   PUBLIC_LINK_APPROVE: "Public Link Approved",
   PUBLIC_LINK_REJECT: "Public Link Rejected",
+  RESOURCE_REQUEST_FULFILL: "Resource Request Fulfilled",
+  RESOURCE_REQUEST_DECLINE: "Resource Request Declined",
+  RESOURCE_REQUEST_REOPEN: "Resource Request Reopened",
 };
 
 const SEARCH_DEBOUNCE_MS = 350;
@@ -195,6 +201,15 @@ export default function AuditLogsClient({
                     </SelectItem>
                     <SelectItem value="PUBLIC_LINK_REJECT">
                       Public Link Rejected
+                    </SelectItem>
+                    <SelectItem value="RESOURCE_REQUEST_FULFILL">
+                      Resource Request Fulfilled
+                    </SelectItem>
+                    <SelectItem value="RESOURCE_REQUEST_DECLINE">
+                      Resource Request Declined
+                    </SelectItem>
+                    <SelectItem value="RESOURCE_REQUEST_REOPEN">
+                      Resource Request Reopened
                     </SelectItem>
                   </SelectGroup>
                 </SelectContent>

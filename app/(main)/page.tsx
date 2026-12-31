@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { HomeSections } from "@/components/home/HomeSections";
 
-// Refresh server-rendered stats/analytics every 5 minutes.
-export const revalidate = 300;
+// Stats and analytics remain cached independently via unstable_cache; the
+// page reads the optional session to render the signed-in My Semester summary.
 
 export const metadata: Metadata = {
   title: "Purbanchal University Notes, Syllabus & PYQs",

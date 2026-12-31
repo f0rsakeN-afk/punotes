@@ -40,6 +40,7 @@ interface MobileUser {
 const adminItems: AdminNavItem[] = [
   { name: "Upload Resources", route: "/contribute", icon: UploadIcon },
   { name: "Review Links", route: "/admin/public-links", icon: ShieldIcon },
+  { name: "Resource Requests", route: "/admin/requests", icon: ShieldIcon },
   { name: "Audit Logs", route: "/admin/audit-logs", icon: ShieldIcon },
 ];
 

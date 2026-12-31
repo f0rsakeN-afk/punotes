@@ -2,11 +2,14 @@ import type { LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import {
   Accessibility,
+  BarChart3,
   BookOpen,
   CheckCircle2,
   FileText,
   Activity,
+  ClipboardList,
   Filter,
+  GraduationCap,
   Link2,
   LayoutGrid,
   Monitor,
@@ -48,13 +51,47 @@ type Release = {
 
 const releases: Release[] = [
   {
+    version: "v2.4.0",
+    date: "2026-12-30",
+    dateLabel: "December 30, 2026",
+    title: "Your semester, resource requests, and demand insights",
+    description:
+      "Save your semester to your account, ask for resources the library is missing, and give admins a private view of what students actually need.",
+    latest: true,
+    changes: [
+      {
+        icon: GraduationCap,
+        title: "My Semester, saved to your account",
+        description:
+          "Signed-in students can save their branch and semester to their account. The home page then shows matching counts and the latest notes, with no localStorage involved, and preferences can be changed at any time.",
+      },
+      {
+        icon: ClipboardList,
+        title: "Request missing resources",
+        description:
+          "A public request form lets anyone ask for notes, syllabus, or past questions, pre-filled from the page you were browsing. Admins can review requests, mark them fulfilled or declined, reopen them, and keep a full audit trail.",
+      },
+      {
+        icon: BarChart3,
+        title: "Demand insights for admins",
+        description:
+          "Admins can see the most requested subjects and normalized zero-result searches alongside preview, copy, share, and outbound-open counts. Client events are verified against real resources so branch and semester data stays accurate.",
+      },
+      {
+        icon: ShieldCheck,
+        title: "Private and validated by default",
+        description:
+          "Request and event APIs are CSRF-protected, rate-limited, body-limited, and return private, no-store responses. Zero-result queries strip unsafe characters and email-like text, and public responses never expose requester or internal identifiers.",
+      },
+    ],
+  },
+  {
     version: "v2.3.0",
     date: "2026-12-30",
     dateLabel: "December 30, 2026",
     title: "Contributor profiles and a privacy-first member directory",
     description:
       "Contributors are credited across the app, and signed-in members get a secure All Users directory with strict data minimization.",
-    latest: true,
     changes: [
       {
         icon: Sparkles,

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Download, Link2, Check, MessageCircle, Mail } from "lucide-react";
 import type { ComponentType } from "react";
 import { copyTextToClipboard } from "@/lib/clipboard";
+import { trackUsageEvent, type UsageTracking } from "@/lib/usageClient";
 
 function FacebookIcon({ className }: { className?: string }) {
   return (
@@ -30,9 +31,10 @@ interface ShareQRDialogProps {
   title: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  tracking?: UsageTracking;
 }
 
-export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogProps) {
+export function ShareQRDialog({ url, title, open, onOpenChange, tracking }: ShareQRDialogProps) {
   const [copied, setCopied] = useState(false);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const qrId = useId();
@@ -79,6 +81,7 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
       return;
     }
     setCopied(true);
+    if (tracking) trackUsageEvent("COPY_LINK", tracking);
     if (resetTimerRef.current !== null) clearTimeout(resetTimerRef.current);
     resetTimerRef.current = setTimeout(() => {
       resetTimerRef.current = null;
@@ -145,6 +148,9 @@ export function ShareQRDialog({ url, title, open, onOpenChange }: ShareQRDialogP
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => {
+                  if (tracking) trackUsageEvent("OUTBOUND_OPEN", tracking);
+                }}
                 className="flex min-h-11 flex-col items-center justify-center gap-1.5 rounded-lg border border-transparent p-2.5 text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
               >
                 <social.icon className="size-4" aria-hidden="true" />

@@ -1,6 +1,10 @@
 import { getRedis } from './redis';
 import prisma from '@/lib/prisma';
 import { buildCacheKey } from './cacheKey';
+import {
+  normalizeAcademicBranch,
+  normalizeAcademicSemester,
+} from '@/lib/academicOptions';
 
 export { buildCacheKey };
 
@@ -23,6 +27,8 @@ export interface CachedUser {
   suspendedUntil: string | null;
   displayName: string | null;
   profileImageUrl: string | null;
+  preferredBranch: string | null;
+  preferredSemester: string | null;
 }
 
 const userSelect = {
@@ -34,6 +40,8 @@ const userSelect = {
   suspendedUntil: true,
   displayName: true,
   profileImageUrl: true,
+  preferredBranch: true,
+  preferredSemester: true,
 } as const;
 
 export async function cacheGet<T>(key: string): Promise<T | null> {
@@ -201,6 +209,10 @@ export async function getCachedUser(stackID: string): Promise<CachedUser | null>
       ...cached,
       displayName: cached.displayName ?? null,
       profileImageUrl: cached.profileImageUrl ?? null,
+      // Older cached rows predate study preferences. Normalize on read so a
+      // stale cache entry can never inject unknown values into the UI.
+      preferredBranch: normalizeAcademicBranch(cached.preferredBranch),
+      preferredSemester: normalizeAcademicSemester(cached.preferredSemester),
     };
   }
 
@@ -219,6 +231,8 @@ export async function getCachedUser(stackID: string): Promise<CachedUser | null>
     suspendedUntil: user.suspendedUntil ? user.suspendedUntil.toISOString() : null,
     displayName: user.displayName,
     profileImageUrl: user.profileImageUrl,
+    preferredBranch: normalizeAcademicBranch(user.preferredBranch),
+    preferredSemester: normalizeAcademicSemester(user.preferredSemester),
   };
 
   await cacheSet(cacheKey, serialized, { expire: USER_CACHE_TTL });
@@ -234,6 +248,8 @@ export function normalizeCachedUser(user: {
   suspendedUntil: Date | string | null;
   displayName: string | null;
   profileImageUrl: string | null;
+  preferredBranch?: string | null;
+  preferredSemester?: string | null;
 }): CachedUser {
   return {
     id: user.id,
@@ -247,6 +263,8 @@ export function normalizeCachedUser(user: {
         : user.suspendedUntil,
     displayName: user.displayName ?? null,
     profileImageUrl: user.profileImageUrl ?? null,
+    preferredBranch: normalizeAcademicBranch(user.preferredBranch),
+    preferredSemester: normalizeAcademicSemester(user.preferredSemester),
   };
 }
 

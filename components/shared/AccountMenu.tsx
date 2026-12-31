@@ -83,6 +83,12 @@ export function AccountMenu({
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
+          <Link href="/requests" className="cursor-pointer">
+            <FileTextIcon data-icon="inline-start" className="size-4" />
+            Request a Resource
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
           <Link href="/feedback" className="cursor-pointer">
             <MessageSquareIcon data-icon="inline-start" className="size-4" />
             Feedback
@@ -110,6 +116,12 @@ export function AccountMenu({
               <Link href="/admin/public-links" className="cursor-pointer">
                 <ShieldIcon data-icon="inline-start" className="size-4" />
                 Review Links
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link href="/admin/requests" className="cursor-pointer">
+                <ShieldIcon data-icon="inline-start" className="size-4" />
+                Resource Requests
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>

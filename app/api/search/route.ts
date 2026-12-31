@@ -11,6 +11,7 @@ import {
   type SearchResult,
 } from "@/lib/searchHelpers";
 import { attachPublicContributorsToResults } from "@/lib/publicLinks";
+import { normalizeSearchQuery } from "@/lib/usageEvents";
 import { z } from "zod";
 
 export type { SearchResult };
@@ -29,6 +30,19 @@ interface CachedSearchResponse {
 
 const RESULTS_LIMIT = 20;
 const SEARCH_CACHE_TTL = 600;
+
+async function recordZeroResultSearch(query: string): Promise<void> {
+  const normalized = normalizeSearchQuery(query);
+  if (!normalized) return;
+  try {
+    await prisma.usageEvent.create({
+      data: { type: "SEARCH_ZERO_RESULT", query: normalized },
+    });
+  } catch (error) {
+    // Demand analytics must never break public search.
+    console.error("Failed to record zero-result search:", sanitizeError(error));
+  }
+}
 
 /**
  * Cached search payloads are runtime JSON and may come from older versions of
@@ -116,6 +130,9 @@ export async function GET(req: NextRequest) {
       await cacheGet<unknown>(queryCacheKey)
     );
     if (queryCached) {
+      if (queryCached.total === 0) {
+        await recordZeroResultSearch(query);
+      }
       const results = await attachPublicContributorsToResults(
         queryCached.results
       );
@@ -281,6 +298,9 @@ export async function GET(req: NextRequest) {
     await cacheSet(queryCacheKey, cachedPayload, { expire: SEARCH_CACHE_TTL });
 
     const results = await attachPublicContributorsToResults(baseResults);
+    if (total === 0) {
+      await recordZeroResultSearch(query);
+    }
 
     return NextResponse.json(
       { results, total, cached: false },

@@ -17,6 +17,7 @@ import {
   getPreviewUrl,
   getFileId,
 } from "@/utils/googleDrive";
+import { trackUsageEvent, type UsageTracking } from "@/lib/usageClient";
 
 const IFRAME_LOAD_TIMEOUT_MS = 12000;
 
@@ -24,14 +25,17 @@ interface PDFViewerDialogProps {
   url: string;
   title: string;
   buttonClassName?: string;
+  tracking?: UsageTracking;
 }
 
 function PreviewFrame({
   previewUrl,
   title,
+  tracking,
 }: {
   previewUrl: string;
   title: string;
+  tracking?: UsageTracking;
 }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -81,7 +85,14 @@ function PreviewFrame({
               Try again
             </Button>
             <Button type="button" size="sm" asChild>
-              <a href={previewUrl} target="_blank" rel="noopener noreferrer">
+              <a
+                href={previewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  if (tracking) trackUsageEvent("OUTBOUND_OPEN", tracking);
+                }}
+              >
                 Open in new tab
               </a>
             </Button>
@@ -107,6 +118,7 @@ export function PDFViewerDialog({
   url,
   title,
   buttonClassName,
+  tracking,
 }: PDFViewerDialogProps) {
   // Drive files mirror the open state into `?preview=<fileId>` so the preview
   // can be linked to and closed with the browser back button. Other URLs keep
@@ -124,6 +136,7 @@ export function PDFViewerDialog({
   const open = fileId !== null ? queryOpen : localOpen;
 
   const handleOpen = () => {
+    if (tracking) trackUsageEvent("RESOURCE_PREVIEW", tracking);
     if (fileId) {
       const params = new URLSearchParams(searchParams.toString());
       params.set("preview", fileId);
@@ -161,6 +174,9 @@ export function PDFViewerDialog({
           rel="noopener noreferrer"
           aria-label={`Open ${title} in a new tab`}
           title="Opens in a new tab"
+          onClick={() => {
+            if (tracking) trackUsageEvent("RESOURCE_PREVIEW", tracking);
+          }}
         >
           <ExternalLink
             data-icon="inline-start"
@@ -212,6 +228,9 @@ export function PDFViewerDialog({
               href={url}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => {
+                if (tracking) trackUsageEvent("OUTBOUND_OPEN", tracking);
+              }}
               className="mr-8 flex min-h-9 shrink-0 items-center gap-1.5 rounded-sm text-xs text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-0"
             >
               <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -219,7 +238,11 @@ export function PDFViewerDialog({
             </a>
           </DialogHeader>
 
-          <PreviewFrame previewUrl={previewUrl} title={title} />
+          <PreviewFrame
+            previewUrl={previewUrl}
+            title={title}
+            tracking={tracking}
+          />
         </DialogContent>
       </Dialog>
     </>

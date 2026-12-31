@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 import { useFavorites } from "@/hooks/useFavorites";
+import { trackUsageEvent, type UsageTracking } from "@/lib/usageClient";
 
 const ShareQRDialog = dynamic(
   () =>
@@ -86,7 +87,13 @@ export function FavoriteButton({
 }
 
 /** Copy the raw resource URL to the clipboard. */
-export function CopyLinkButton({ url }: { url: string }) {
+export function CopyLinkButton({
+  url,
+  tracking,
+}: {
+  url: string;
+  tracking?: UsageTracking;
+}) {
   const [copied, setCopied] = useState(false);
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -108,6 +115,7 @@ export function CopyLinkButton({ url }: { url: string }) {
       return;
     }
     setCopied(true);
+    if (tracking) trackUsageEvent("COPY_LINK", tracking);
     if (resetTimerRef.current !== null) clearTimeout(resetTimerRef.current);
     resetTimerRef.current = setTimeout(() => {
       resetTimerRef.current = null;
@@ -135,7 +143,15 @@ export function CopyLinkButton({ url }: { url: string }) {
 }
 
 /** Open the QR / social share dialog for a resource. */
-export function ShareButton({ url, title }: { url: string; title: string }) {
+export function ShareButton({
+  url,
+  title,
+  tracking,
+}: {
+  url: string;
+  title: string;
+  tracking?: UsageTracking;
+}) {
   const [qrOpen, setQrOpen] = useState(false);
   const [qrMounted, setQrMounted] = useState(false);
 
@@ -150,6 +166,7 @@ export function ShareButton({ url, title }: { url: string; title: string }) {
           e.stopPropagation();
           setQrMounted(true);
           setQrOpen(true);
+          if (tracking) trackUsageEvent("SHARE_CLICK", tracking);
         }}
         title="Share"
         aria-label="Share"
@@ -163,6 +180,7 @@ export function ShareButton({ url, title }: { url: string; title: string }) {
           title={title}
           open={qrOpen}
           onOpenChange={setQrOpen}
+          tracking={tracking}
         />
       )}
     </>

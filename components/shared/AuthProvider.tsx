@@ -8,11 +8,16 @@ import {
   useMemo,
   useState,
 } from "react";
+import {
+  normalizeStudyPreference,
+  type StudyPreference,
+} from "@/lib/academicOptions";
 
 export interface SessionUser {
   displayName: string | null;
   profileImageUrl: string | null;
   isAdmin: boolean;
+  preferences: StudyPreference | null;
 }
 
 interface AuthState {
@@ -20,6 +25,8 @@ interface AuthState {
   user: SessionUser | null | undefined;
   isLoading: boolean;
   signOut: () => void;
+  /** Keep client session state in sync after a server-backed preference save. */
+  updatePreferences: (preferences: StudyPreference | null) => void;
 }
 
 type IdleWindow = Window & {
@@ -34,7 +41,33 @@ const AuthContext = createContext<AuthState>({
   user: undefined,
   isLoading: true,
   signOut: () => {},
+  updatePreferences: () => {},
 });
+
+function normalizeSessionUser(value: unknown): SessionUser | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  const rawPreferences =
+    record.preferences && typeof record.preferences === "object"
+      ? (record.preferences as Record<string, unknown>)
+      : null;
+
+  return {
+    displayName:
+      typeof record.displayName === "string" ? record.displayName : null,
+    profileImageUrl:
+      typeof record.profileImageUrl === "string"
+        ? record.profileImageUrl
+        : null,
+    isAdmin: record.isAdmin === true,
+    preferences: rawPreferences
+      ? normalizeStudyPreference(
+          rawPreferences.branch,
+          rawPreferences.semester
+        )
+      : null,
+  };
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<SessionUser | null | undefined>(undefined);
@@ -56,8 +89,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signal: controller.signal,
       })
         .then((res) => (res.ok ? res.json() : { user: null }))
-        .then((data: { user?: SessionUser | null }) => {
-          if (!cancelled) setUser(data.user ?? null);
+        .then((data: { user?: unknown }) => {
+          if (!cancelled) setUser(normalizeSessionUser(data.user));
         })
         .catch(() => {
           if (!cancelled) setUser(null);
@@ -88,9 +121,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     window.location.replace("/handler/sign-out");
   }, []);
 
+  const updatePreferences = useCallback(
+    (preferences: StudyPreference | null) => {
+      setUser((current) => {
+        if (!current) return current;
+        return {
+          ...current,
+          preferences: preferences
+            ? normalizeStudyPreference(preferences.branch, preferences.semester)
+            : null,
+        };
+      });
+    },
+    []
+  );
+
   const value = useMemo<AuthState>(
-    () => ({ user, isLoading: user === undefined, signOut }),
-    [user, signOut]
+    () => ({
+      user,
+      isLoading: user === undefined,
+      signOut,
+      updatePreferences,
+    }),
+    [user, signOut, updatePreferences]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

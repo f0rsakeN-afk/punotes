@@ -20,6 +20,8 @@ model User {
   displayName     String?
   profileImageUrl String?
   homeLayout      Json?
+  preferredBranch   String?
+  preferredSemester String?
 
   // Suspension fields
   suspendedAt      DateTime?
@@ -33,6 +35,8 @@ model User {
   visits             Visit[]
   auditLogsPerformed AuditLog[] @relation("AuditLogsPerformed")
   auditLogsReceived  AuditLog[] @relation("AuditLogsReceived")
+  resourceRequests   ResourceRequest[]
+  usageEvents        UsageEvent[]
 }
 
 model Syllabus {
@@ -177,6 +181,51 @@ model Visit {
   @@index([path, createdAt])
 }
 
+model ResourceRequest {
+  id             String                @id @default(cuid())
+  branch         String
+  semester       String
+  type           PublicLinkType
+  subject        String?
+  note           String?
+  status         ResourceRequestStatus @default(OPEN)
+  resolutionNote String?
+  userId         String?
+  resolvedBy     String?
+  resolvedAt     DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+
+  requester User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([branch, semester])
+  @@index([type])
+  @@index([subject])
+  @@index([createdAt])
+  @@index([userId])
+}
+
+model UsageEvent {
+  id           String          @id @default(cuid())
+  type         UsageEventType
+  resourceType PublicLinkType?
+  resourceId   String?
+  branch       String?
+  semester     String?
+  query        String?
+  userId       String?
+  createdAt    DateTime        @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([type, createdAt])
+  @@index([resourceType, resourceId])
+  @@index([branch, semester])
+  @@index([createdAt])
+  @@index([userId])
+}
+
 model AuditLog {
   id          String      @id @default(cuid())
   action      AuditAction
@@ -279,4 +328,22 @@ enum AuditAction {
   USER_UNBAN
   PUBLIC_LINK_APPROVE
   PUBLIC_LINK_REJECT
+  RESOURCE_REQUEST_FULFILL
+  RESOURCE_REQUEST_DECLINE
+  RESOURCE_REQUEST_REOPEN
+}
+
+enum ResourceRequestStatus {
+  OPEN
+  FULFILLED
+  DECLINED
+}
+
+enum UsageEventType {
+  SHARE_CLICK
+  COPY_LINK
+  RESOURCE_PREVIEW
+  OUTBOUND_OPEN
+  SEARCH_ZERO_RESULT
+  RESOURCE_REQUEST
 }

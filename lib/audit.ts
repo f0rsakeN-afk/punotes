@@ -12,6 +12,9 @@ export const AUDIT_ACTIONS = [
   "USER_UNBAN",
   "PUBLIC_LINK_APPROVE",
   "PUBLIC_LINK_REJECT",
+  "RESOURCE_REQUEST_FULFILL",
+  "RESOURCE_REQUEST_DECLINE",
+  "RESOURCE_REQUEST_REOPEN",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

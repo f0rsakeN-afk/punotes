@@ -6,6 +6,7 @@ import {
   sanitizeDisplayName,
   sanitizeProfileImageUrl,
 } from "@/lib/userProfile";
+import { studyPreferenceFromUser } from "@/lib/academicOptions";
 
 const NO_STORE = { "Cache-Control": "private, no-store" };
 
@@ -49,6 +50,7 @@ export async function GET(req: Request) {
             sanitizeProfileImageUrl(session.stackUser.profileImageUrl) ??
             sanitizeProfileImageUrl(data?.profileImageUrl),
           isAdmin: data?.role === "ADMIN",
+          preferences: studyPreferenceFromUser(data),
         },
       },
       { status: 200, headers: NO_STORE }

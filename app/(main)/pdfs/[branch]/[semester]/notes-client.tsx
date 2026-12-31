@@ -24,6 +24,12 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { formatFileSize, formatResourceDate } from "@/lib/resourceMeta";
 import type { PublicUserProfile } from "@/lib/userProfile";
 import {
+  normalizeAcademicBranch,
+  normalizeAcademicSemester,
+  requestHrefForPreference,
+} from "@/lib/academicOptions";
+import { trackUsageEvent } from "@/lib/usageClient";
+import {
   ResourceCard,
   ResourceGrid,
   ResourceSkeleton,
@@ -130,6 +136,21 @@ export function SearchNotesClient({
       return matchesQuery && matchesSubject;
     });
   }, [initialData, deferredQuery, activeSubject, subjectLabels]);
+
+  const canonicalBranch = normalizeAcademicBranch(
+    decodedBranch.replace(/-/g, " ")
+  );
+  const canonicalSemester = normalizeAcademicSemester(semester);
+  const requestSubject = (
+    query.trim() ||
+    (activeSubject ? (subjectLabels.get(activeSubject) ?? "") : "")
+  ).slice(0, 100);
+  const requestHref = requestHrefForPreference({
+    ...(canonicalBranch ? { branch: canonicalBranch } : {}),
+    ...(canonicalSemester ? { semester: canonicalSemester } : {}),
+    type: "NOTES",
+    ...(requestSubject ? { subject: requestSubject } : {}),
+  });
 
   const handleGatedAction = (e: React.MouseEvent) => {
     if (!user && !authLoading) {
@@ -246,10 +267,17 @@ export function SearchNotesClient({
               ? "Nothing matches your current search and filters."
               : "Notes for this semester will appear here once they are uploaded."
           }
+          actionLabel="Request this resource"
+          actionHref={requestHref}
         />
       ) : (
         <ResourceGrid>
-          {filtered.map((note) => (
+          {filtered.map((note) => {
+            const tracking = {
+              resourceType: "NOTES" as const,
+              resourceId: note.id,
+            };
+            return (
             <ResourceCard
               key={note.id}
               icon={FileText}
@@ -284,19 +312,30 @@ export function SearchNotesClient({
                     </div>
                   ) : user ? (
                     <>
-                      <PDFViewerDialog url={note.url} title={note.name} />
+                      <PDFViewerDialog
+                        url={note.url}
+                        title={note.name}
+                        tracking={tracking}
+                      />
                       <Button variant="outline" size="sm" className="h-9 sm:h-8" asChild>
                         <a
                           href={getDownloadUrl(note.url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           download
+                          onClick={() =>
+                            trackUsageEvent("OUTBOUND_OPEN", tracking)
+                          }
                         >
                           Download
                         </a>
                       </Button>
-                      <CopyLinkButton url={note.url} />
-                      <ShareButton url={note.url} title={note.name} />
+                      <CopyLinkButton url={note.url} tracking={tracking} />
+                      <ShareButton
+                        url={note.url}
+                        title={note.name}
+                        tracking={tracking}
+                      />
                     </>
                   ) : (
                     <>
@@ -318,7 +357,8 @@ export function SearchNotesClient({
                 </div>
               }
             />
-          ))}
+            );
+          })}
         </ResourceGrid>
       )}
     </>

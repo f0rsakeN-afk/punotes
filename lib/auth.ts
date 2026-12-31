@@ -183,6 +183,8 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
       suspendedUntil: true,
       displayName: true,
       profileImageUrl: true,
+      preferredBranch: true,
+      preferredSemester: true,
     },
   });
   if (existing) {
@@ -211,6 +213,8 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
         suspendedUntil: true,
         displayName: true,
         profileImageUrl: true,
+        preferredBranch: true,
+        preferredSemester: true,
       },
     })
     .catch(async (error: unknown) => {
@@ -232,6 +236,8 @@ export async function ensureUserExists(): Promise<CachedDbUser | null> {
             suspendedUntil: true,
             displayName: true,
             profileImageUrl: true,
+            preferredBranch: true,
+            preferredSemester: true,
           },
         });
       }

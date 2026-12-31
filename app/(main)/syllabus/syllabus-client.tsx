@@ -21,6 +21,8 @@ import { SearchInput } from "@/components/shared/SearchInput";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { formatFileSize, formatResourceDate } from "@/lib/resourceMeta";
 import type { PublicUserProfile } from "@/lib/userProfile";
+import { requestHrefForPreference } from "@/lib/academicOptions";
+import { trackUsageEvent } from "@/lib/usageClient";
 
 const PDFViewerDialog = dynamic(
   () => import("@/components/common/PDFViewerDialog").then((m) => m.PDFViewerDialog),
@@ -90,10 +92,17 @@ export function SearchSyllabusClient({
               ? `Nothing matches “${query}”. Try a different semester or branch.`
               : "Syllabus files will appear here once they are uploaded."
           }
+          actionLabel="Request syllabus"
+          actionHref={requestHrefForPreference({ type: "SYLLABUS" })}
         />
       ) : (
         <ResourceGrid>
-          {filtered.map((el) => (
+          {filtered.map((el) => {
+            const tracking = {
+              resourceType: "SYLLABUS" as const,
+              resourceId: el.id,
+            };
+            return (
             <ResourceCard
               key={el.id}
               icon={BookOpen}
@@ -112,6 +121,7 @@ export function SearchSyllabusClient({
                   <PDFViewerDialog
                     url={el.url}
                     title={`Semester ${el.semester} · ${el.branch}`}
+                    tracking={tracking}
                   />
                   <Button variant="outline" size="sm" className="h-9 sm:h-8" asChild>
                     <a
@@ -119,19 +129,24 @@ export function SearchSyllabusClient({
                       target="_blank"
                       rel="noopener noreferrer"
                       download
+                      onClick={() =>
+                        trackUsageEvent("OUTBOUND_OPEN", tracking)
+                      }
                     >
                       Download
                     </a>
                   </Button>
-                  <CopyLinkButton url={el.url} />
+                  <CopyLinkButton url={el.url} tracking={tracking} />
                   <ShareButton
                     url={el.url}
                     title={`Semester ${el.semester} · ${el.branch}`}
+                    tracking={tracking}
                   />
                 </>
               }
             />
-          ))}
+            );
+          })}
         </ResourceGrid>
       )}
     </>
