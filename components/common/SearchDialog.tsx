@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
+import { OPEN_SEARCH_EVENT } from "@/lib/searchEvents";
 
 type SearchDialogPanelComponent = ComponentType<{
   open: boolean;
@@ -93,8 +94,19 @@ export function SearchDialog({ children }: { children: ReactNode }) {
         setOpen((current) => !current);
       }
     };
+    const handleOpenSearch = () => {
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) {
+        return;
+      }
+      prefetchPanel();
+      setOpen(true);
+    };
     window.addEventListener("keydown", handleKeydown);
-    return () => window.removeEventListener("keydown", handleKeydown);
+    window.addEventListener(OPEN_SEARCH_EVENT, handleOpenSearch);
+    return () => {
+      window.removeEventListener("keydown", handleKeydown);
+      window.removeEventListener(OPEN_SEARCH_EVENT, handleOpenSearch);
+    };
   }, [open, prefetchPanel]);
 
   const handleOpenChange = useCallback(

@@ -138,7 +138,7 @@ export function InstallPrompt() {
             type="button"
             onClick={handleDismiss}
             aria-label="Dismiss install prompt"
-            className="-mt-1 -mr-1 grid size-9 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+            className="-mt-1 -mr-1 grid size-11 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:size-9"
           >
             <XIcon className="size-4" aria-hidden="true" />
           </button>
@@ -147,14 +147,14 @@ export function InstallPrompt() {
           <button
             type="button"
             onClick={handleInstall}
-            className={shellButtonClass({ size: "sm", className: "flex-1" })}
+            className={shellButtonClass({ size: "sm", className: "h-11 flex-1 sm:h-9" })}
           >
             Install
           </button>
           <button
             type="button"
             onClick={handleDismiss}
-            className={shellButtonClass({ variant: "ghost", size: "sm" })}
+            className={shellButtonClass({ variant: "ghost", size: "sm", className: "h-11 sm:h-9" })}
           >
             Not now
           </button>

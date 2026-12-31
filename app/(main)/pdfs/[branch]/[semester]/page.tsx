@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { getCachedOrSet, buildCacheKey } from "@/lib/cache";
@@ -110,7 +111,9 @@ export default async function NotesPage({
   return (
     <QueryProvider>
       <FavoritesProvider>
-        <NotesClient initialData={notesData} />
+        <Suspense fallback={null}>
+            <NotesClient initialData={notesData} />
+          </Suspense>
       </FavoritesProvider>
     </QueryProvider>
   );

@@ -19,12 +19,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { format, subDays } from "date-fns";
-import { AlertCircle, Download, RefreshCw } from "lucide-react";
+import {
+  AlertCircle,
+  CalendarDays,
+  Download,
+  RefreshCw,
+} from "lucide-react";
+import { toast } from "react-hot-toast";
 import { apiFetch } from "@/lib/apiClient";
 import { ChartsWrapper, ChartLoading } from "./ChartsWrapper";
+import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 
 type Period = "daily" | "weekly" | "monthly";
+
+const RANGE_PRESETS = [
+  { label: "7 days", days: 7 },
+  { label: "30 days", days: 30 },
+  { label: "90 days", days: 90 },
+] as const;
+
+function dateInputValue(daysAgo: number) {
+  return format(subDays(new Date(), daysAgo), "yyyy-MM-dd");
+}
 
 function SummaryStat({ label, value }: { label: string; value: number }) {
   return (
@@ -71,11 +88,10 @@ export default function ReportsClient() {
   const [period, setPeriod] = useState<Period>("daily");
   const [report, setReport] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [startDate, setStartDate] = useState(
-    format(subDays(new Date(), 30), "yyyy-MM-dd")
-  );
-  const [endDate, setEndDate] = useState(format(new Date(), "yyyy-MM-dd"));
+  const [startDate, setStartDate] = useState(dateInputValue(29));
+  const [endDate, setEndDate] = useState(dateInputValue(0));
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -114,9 +130,18 @@ export default function ReportsClient() {
     setRefreshKey((key) => key + 1);
   };
 
+  const applyPreset = (days: number) => {
+    setLoading(true);
+    setError(null);
+    setStartDate(dateInputValue(days - 1));
+    setEndDate(dateInputValue(0));
+    setRefreshKey((key) => key + 1);
+  };
+
   const exportCSV = async () => {
+    if (exporting) return;
+    setExporting(true);
     try {
-      setError(null);
       const params = new URLSearchParams({
         period,
         startDate,
@@ -141,10 +166,16 @@ export default function ReportsClient() {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
+      toast.success("CSV report downloaded");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to export CSV");
+      toast.error(err instanceof Error ? err.message : "Failed to export CSV");
+    } finally {
+      setExporting(false);
     }
   };
+
+  const presetActive = (days: number) =>
+    startDate === dateInputValue(days - 1) && endDate === dateInputValue(0);
 
   return (
     <div className="space-y-8">
@@ -159,9 +190,34 @@ export default function ReportsClient() {
           <CardDescription>Configure the report parameters</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-xs font-medium text-muted-foreground">
+              Quick range
+            </span>
+            {RANGE_PRESETS.map((preset) => (
+              <Button
+                key={preset.days}
+                type="button"
+                size="sm"
+                variant={presetActive(preset.days) ? "default" : "outline"}
+                className="h-11 sm:h-8"
+                aria-pressed={presetActive(preset.days)}
+                onClick={() => applyPreset(preset.days)}
+              >
+                <CalendarDays className="size-3.5" aria-hidden="true" />
+                {preset.label}
+              </Button>
+            ))}
+          </div>
+
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             <div className="space-y-2">
-              <label htmlFor="report-period" className="text-sm font-medium text-foreground">Period</label>
+              <label
+                htmlFor="report-period"
+                className="text-sm font-medium text-foreground"
+              >
+                Period
+              </label>
               <Select
                 value={period}
                 onValueChange={(value) => {
@@ -170,7 +226,7 @@ export default function ReportsClient() {
                   setPeriod(value as Period);
                 }}
               >
-                <SelectTrigger id="report-period" className="w-full">
+                <SelectTrigger id="report-period" className="h-11 w-full sm:h-9">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -182,12 +238,18 @@ export default function ReportsClient() {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="report-start" className="text-sm font-medium text-foreground">Start Date</label>
+              <label
+                htmlFor="report-start"
+                className="text-sm font-medium text-foreground"
+              >
+                Start Date
+              </label>
               <Input
                 id="report-start"
                 type="date"
                 value={startDate}
                 max={endDate}
+                className="h-11 sm:h-9"
                 onChange={(e) => {
                   setLoading(true);
                   setError(null);
@@ -197,12 +259,18 @@ export default function ReportsClient() {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="report-end" className="text-sm font-medium text-foreground">End Date</label>
+              <label
+                htmlFor="report-end"
+                className="text-sm font-medium text-foreground"
+              >
+                End Date
+              </label>
               <Input
                 id="report-end"
                 type="date"
                 value={endDate}
                 min={startDate}
+                className="h-11 sm:h-9"
                 onChange={(e) => {
                   setLoading(true);
                   setError(null);
@@ -215,16 +283,24 @@ export default function ReportsClient() {
               <Button
                 type="button"
                 onClick={exportCSV}
-                disabled={loading || !report}
+                disabled={loading || exporting || !report}
                 size="lg"
-                className="w-full"
+                className="h-11 w-full sm:h-10"
               >
-                <Download
-                  data-icon="inline-start"
-                  className="size-4"
-                  aria-hidden="true"
-                />
-                Export CSV
+                {exporting ? (
+                  <RefreshCw
+                    data-icon="inline-start"
+                    className="size-4 animate-spin"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <Download
+                    data-icon="inline-start"
+                    className="size-4"
+                    aria-hidden="true"
+                  />
+                )}
+                {exporting ? "Exporting..." : "Export CSV"}
               </Button>
             </div>
           </div>
@@ -241,7 +317,7 @@ export default function ReportsClient() {
               type="button"
               size="sm"
               variant="outline"
-              className="h-9 sm:h-8"
+              className="h-11 sm:h-8"
               onClick={reloadReport}
             >
               <RefreshCw className="size-3.5" aria-hidden="true" />
@@ -259,10 +335,19 @@ export default function ReportsClient() {
           {report ? (
             <>
               <SummaryStat label="Visits" value={report.summary.totalVisits} />
-              <SummaryStat label="Unique Visitors" value={report.summary.uniqueVisitors} />
-              <SummaryStat label="Active Users" value={report.summary.activeUsers} />
+              <SummaryStat
+                label="Unique Visitors"
+                value={report.summary.uniqueVisitors}
+              />
+              <SummaryStat
+                label="Active Users"
+                value={report.summary.activeUsers}
+              />
               <SummaryStat label="New Users" value={report.summary.newUsers} />
-              <SummaryStat label="Submissions" value={report.summary.newSubmissions} />
+              <SummaryStat
+                label="Submissions"
+                value={report.summary.newSubmissions}
+              />
             </>
           ) : (
             Array.from({ length: 5 }).map((_, i) => (
@@ -289,9 +374,22 @@ export default function ReportsClient() {
             ) : loading ? (
               <ChartLoading />
             ) : (
-              <p className="py-12 text-center text-muted-foreground">
-                No data available for this period
-              </p>
+              <EmptyState
+                icon={<CalendarDays className="size-5" aria-hidden="true" />}
+                title="No data available for this period"
+                description="Try a wider date range or reset to the last 30 days."
+                action={
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-11 sm:h-8"
+                    onClick={() => applyPreset(30)}
+                  >
+                    Reset to last 30 days
+                  </Button>
+                }
+              />
             )}
           </CardContent>
         </Card>

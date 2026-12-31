@@ -18,6 +18,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { apiFetch } from "@/lib/apiClient";
+import { formatDateTime, formatDisplayDate } from "@/lib/dates";
 import { RESOURCE_TYPE_LABEL } from "@/lib/resourceMeta";
 import {
   getProfileInitials,
@@ -109,7 +110,7 @@ function Pagination({
           type="button"
           size="sm"
           variant="outline"
-          className="h-9 sm:h-8"
+          className="h-11 sm:h-8"
           onClick={() => onChange(page - 1)}
           disabled={page <= 1}
         >
@@ -119,7 +120,7 @@ function Pagination({
           type="button"
           size="sm"
           variant="outline"
-          className="h-9 sm:h-8"
+          className="h-11 sm:h-8"
           onClick={() => onChange(page + 1)}
           disabled={page >= totalPages}
         >
@@ -133,9 +134,11 @@ function Pagination({
 export default function PublicLinksClient({
   pendingLinks,
   reviewedLinks,
+  reviewedTotal,
 }: {
   pendingLinks: PublicLink[];
   reviewedLinks: PublicLink[];
+  reviewedTotal: number;
 }) {
   const [pending, setPending] = useState(pendingLinks);
   const [reviewed, setReviewed] = useState(reviewedLinks);
@@ -277,7 +280,7 @@ export default function PublicLinksClient({
                                 />
                               ) : null;
                             })()}
-                            <h3 className="min-w-0 flex-1 truncate font-heading font-semibold text-foreground">
+                            <h3 className="min-w-0 flex-1 break-words font-heading font-semibold text-foreground">
                               {link.title}
                             </h3>
                             <Badge variant="outline" className="shrink-0">
@@ -289,14 +292,14 @@ export default function PublicLinksClient({
                             {link.year ? ` · ${link.year}` : ""}
                           </p>
                           {link.description && (
-                            <p className="mb-2 text-sm text-muted-foreground">
+                            <p className="mb-2 text-sm break-words text-muted-foreground">
                               {link.description}
                             </p>
                           )}
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                             <SubmitterLabel submitter={link.submitter} />
                             <span>·</span>
-                            <span>{new Date(link.createdAt).toLocaleDateString()}</span>
+                            <span>{formatDisplayDate(link.createdAt)}</span>
                           </div>
                         </div>
                         <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-stretch">
@@ -304,7 +307,7 @@ export default function PublicLinksClient({
                             href={link.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-0"
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-8"
                           >
                             <ExternalLink className="size-3.5" aria-hidden="true" />
                             View Link
@@ -313,7 +316,7 @@ export default function PublicLinksClient({
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-9 text-success hover:bg-success/10 sm:h-8"
+                            className="h-11 text-success hover:bg-success/10 sm:h-8"
                             onClick={() => openReview(link, "APPROVED")}
                             disabled={processing === link.id}
                           >
@@ -324,7 +327,7 @@ export default function PublicLinksClient({
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-9 text-destructive hover:bg-destructive/10 sm:h-8"
+                            className="h-11 text-destructive hover:bg-destructive/10 sm:h-8"
                             onClick={() => openReview(link, "REJECTED")}
                             disabled={processing === link.id}
                           >
@@ -356,6 +359,13 @@ export default function PublicLinksClient({
             />
           ) : (
             <>
+              {reviewedTotal > reviewedLinks.length ? (
+                <p className="mb-4 text-xs text-muted-foreground">
+                  Showing the latest {reviewedLinks.length} of {reviewedTotal}{" "}
+                  reviewed submissions. Older decisions are hidden from this
+                  view.
+                </p>
+              ) : null}
               <div className="space-y-4">
                 {visibleReviewed.map((link) => (
                   <Card key={link.id} className="py-0">
@@ -372,7 +382,7 @@ export default function PublicLinksClient({
                                 />
                               ) : null;
                             })()}
-                            <h3 className="min-w-0 flex-1 truncate font-heading font-semibold text-foreground">
+                            <h3 className="min-w-0 flex-1 break-words font-heading font-semibold text-foreground">
                               {link.title}
                             </h3>
                             <Badge
@@ -387,7 +397,7 @@ export default function PublicLinksClient({
                             {link.year ? ` · ${link.year}` : ""}
                           </p>
                           {link.adminNotes && (
-                            <p className="mb-2 text-sm italic text-muted-foreground">
+                            <p className="mb-2 text-sm break-words italic text-muted-foreground">
                               Admin note: {link.adminNotes}
                             </p>
                           )}
@@ -395,7 +405,10 @@ export default function PublicLinksClient({
                             <SubmitterLabel submitter={link.submitter} />
                             <span>·</span>
                             <span>
-                              {new Date(link.createdAt).toLocaleDateString()}
+                              {formatDisplayDate(link.createdAt)}
+                              {link.reviewedAt
+                                ? ` · Reviewed ${formatDateTime(link.reviewedAt)}`
+                                : ""}
                             </span>
                           </div>
                         </div>
@@ -403,7 +416,7 @@ export default function PublicLinksClient({
                           href={link.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-0"
+                          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-sm text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-8"
                         >
                           <ExternalLink className="size-3.5" aria-hidden="true" />
                           View Link
@@ -469,6 +482,7 @@ export default function PublicLinksClient({
               variant="outline"
               onClick={() => setReviewTarget(null)}
               disabled={processing !== null}
+              className="h-11 sm:h-8"
             >
               Cancel
             </Button>
@@ -477,6 +491,7 @@ export default function PublicLinksClient({
               variant={reviewTarget?.status === "REJECTED" ? "destructive" : "default"}
               onClick={handleReview}
               disabled={processing !== null}
+              className="h-11 sm:h-8"
             >
               {processing !== null
                 ? "Saving..."

@@ -64,28 +64,51 @@ export function MySemesterSection({
   );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    branch?: string;
+    semester?: string;
+  }>({});
   const [isRefreshing, startRefresh] = useTransition();
 
   const startEditing = useCallback(() => {
     setBranch(preference?.branch ?? "");
     setSemester(preference?.semester ?? "");
     setError(null);
+    setFieldErrors({});
     setEditing(true);
   }, [preference]);
 
   const cancelEditing = useCallback(() => {
     setEditing(false);
     setError(null);
+    setFieldErrors({});
   }, []);
 
   const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
     const parsed = preferencesSchema.safeParse({ branch, semester });
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Select a branch and semester");
+      const nextErrors: { branch?: string; semester?: string } = {};
+      for (const issue of parsed.error.issues) {
+        const field = issue.path[0];
+        if (field === "branch" && !nextErrors.branch) {
+          nextErrors.branch = issue.message;
+        }
+        if (field === "semester" && !nextErrors.semester) {
+          nextErrors.semester = issue.message;
+        }
+      }
+      setFieldErrors(nextErrors);
+      setError(
+        nextErrors.branch ||
+          nextErrors.semester ||
+          parsed.error.issues[0]?.message ||
+          "Select a branch and semester"
+      );
       return;
     }
 
+    setFieldErrors({});
     setSaving(true);
     setError(null);
     try {
@@ -204,13 +227,28 @@ export function MySemesterSection({
             <form onSubmit={handleSave} className="mt-5 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="my-semester-branch">Branch</Label>
+                  <Label htmlFor="my-semester-branch">
+                    Branch <span className="text-destructive" aria-hidden="true">*</span>
+                  </Label>
                   <Select
                     value={branch || undefined}
-                    onValueChange={setBranch}
+                    onValueChange={(value) => {
+                      setBranch(value);
+                      setFieldErrors((prev) =>
+                        prev.branch ? { ...prev, branch: undefined } : prev
+                      );
+                    }}
                     disabled={saving}
                   >
-                    <SelectTrigger id="my-semester-branch" className="w-full">
+                    <SelectTrigger
+                      id="my-semester-branch"
+                      className="h-11 w-full sm:h-10"
+                      aria-required="true"
+                      aria-invalid={!!fieldErrors.branch}
+                      aria-describedby={
+                        fieldErrors.branch ? "my-semester-branch-error" : undefined
+                      }
+                    >
                       <SelectValue placeholder="Select branch" />
                     </SelectTrigger>
                     <SelectContent>
@@ -223,17 +261,40 @@ export function MySemesterSection({
                       </SelectGroup>
                     </SelectContent>
                   </Select>
+                  {fieldErrors.branch ? (
+                    <p
+                      id="my-semester-branch-error"
+                      role="alert"
+                      className="text-sm text-destructive"
+                    >
+                      {fieldErrors.branch}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="my-semester-semester">Semester</Label>
+                  <Label htmlFor="my-semester-semester">
+                    Semester <span className="text-destructive" aria-hidden="true">*</span>
+                  </Label>
                   <Select
                     value={semester || undefined}
-                    onValueChange={setSemester}
+                    onValueChange={(value) => {
+                      setSemester(value);
+                      setFieldErrors((prev) =>
+                        prev.semester ? { ...prev, semester: undefined } : prev
+                      );
+                    }}
                     disabled={saving}
                   >
                     <SelectTrigger
                       id="my-semester-semester"
-                      className="w-full"
+                      className="h-11 w-full sm:h-10"
+                      aria-required="true"
+                      aria-invalid={!!fieldErrors.semester}
+                      aria-describedby={
+                        fieldErrors.semester
+                          ? "my-semester-semester-error"
+                          : undefined
+                      }
                     >
                       <SelectValue placeholder="Select semester" />
                     </SelectTrigger>
@@ -247,6 +308,15 @@ export function MySemesterSection({
                       </SelectGroup>
                     </SelectContent>
                   </Select>
+                  {fieldErrors.semester ? (
+                    <p
+                      id="my-semester-semester-error"
+                      role="alert"
+                      className="text-sm text-destructive"
+                    >
+                      {fieldErrors.semester}
+                    </p>
+                  ) : null}
                 </div>
               </div>
 
@@ -257,7 +327,7 @@ export function MySemesterSection({
               ) : null}
 
               <div className="flex flex-wrap items-center gap-2">
-                <Button type="submit" disabled={saving}>
+                <Button type="submit" disabled={saving} className="h-11 sm:h-10">
                   {saving ? (
                     <LoaderCircleIcon
                       data-icon="inline-start"
@@ -272,6 +342,7 @@ export function MySemesterSection({
                     variant="outline"
                     onClick={cancelEditing}
                     disabled={saving}
+                    className="h-11 sm:h-10"
                   >
                     Cancel
                   </Button>
@@ -281,7 +352,7 @@ export function MySemesterSection({
                     ...(branch ? { branch: branch as StudyPreference["branch"] } : {}),
                     ...(semester ? { semester: semester as StudyPreference["semester"] } : {}),
                   })}
-                  className="ml-auto text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                  className="inline-flex min-h-11 items-center text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline sm:ml-auto sm:min-h-8"
                 >
                   Can&apos;t find a resource? Request it
                 </Link>
@@ -342,6 +413,7 @@ export function MySemesterSection({
                 type="button"
                 variant="outline"
                 size="sm"
+                className="h-11 sm:h-8"
                 onClick={startEditing}
                 disabled={isRefreshing}
               >
@@ -405,7 +477,7 @@ export function MySemesterSection({
                   </h3>
                   <Link
                     href={requestHrefForPreference(preference)}
-                    className="text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                    className="inline-flex min-h-11 items-center text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline sm:min-h-8"
                   >
                     Request a resource
                   </Link>

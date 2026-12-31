@@ -11,6 +11,7 @@ import { ContributorBadge } from "./ContributorBadge";
  * Keeps icon, title, meta and action rows aligned across pages.
  */
 export function ResourceCard({
+  id,
   icon: Icon = FileText,
   title,
   subtitle,
@@ -20,7 +21,9 @@ export function ResourceCard({
   actions,
   className,
   titleClassName,
+  highlighted = false,
 }: {
+  id?: string;
   icon?: LucideIcon;
   title: React.ReactNode;
   subtitle?: React.ReactNode;
@@ -30,11 +33,19 @@ export function ResourceCard({
   actions?: React.ReactNode;
   className?: string;
   titleClassName?: string;
+  highlighted?: boolean;
 }) {
+  const titleText = typeof title === "string" ? title : undefined;
+  const subtitleText = typeof subtitle === "string" ? subtitle : undefined;
+
   return (
     <article
+      id={id}
+      data-highlighted={highlighted || undefined}
       className={cn(
-        "group flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-xs transition-[border-color,box-shadow] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm",
+        "group flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-xs transition-[border-color,box-shadow,background-color] duration-200 ease-[var(--motion-ease-standard)] hover:border-foreground/15 hover:shadow-sm",
+        highlighted &&
+          "border-primary/60 bg-primary/[0.04] ring-2 ring-primary/50 ring-offset-2 ring-offset-background",
         className
       )}
     >
@@ -48,14 +59,20 @@ export function ResourceCard({
         <div className="min-w-0 flex-1">
           <h3
             className={cn(
-              "truncate font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground",
+              "line-clamp-2 font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground",
               titleClassName
             )}
+            title={titleText}
           >
             {title}
           </h3>
           {subtitle ? (
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">{subtitle}</p>
+            <p
+              className="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
+              title={subtitleText}
+            >
+              {subtitle}
+            </p>
           ) : null}
         </div>
         {topRight ? (

@@ -1,3 +1,4 @@
+import type { Prisma } from "@/app/generated/prisma/client";
 import prisma from "./prisma";
 import {
   toSafeUserSummary,
@@ -108,12 +109,15 @@ export async function getAuditLogs({
   page = 1,
   limit = 20,
   action,
+  search,
   userId,
   performedBy,
 }: {
   page?: number;
   limit?: number;
   action?: string;
+  /** Match either the acting admin or the target user by display name. */
+  search?: string;
   userId?: string;
   performedBy?: string;
 } = {}) {
@@ -121,14 +125,24 @@ export async function getAuditLogs({
   const safeLimit = Math.min(100, Math.max(1, Math.floor(limit)));
   const skip = (safePage - 1) * safeLimit;
 
-  const where: {
-    action?: AuditAction;
-    targetUser?: string;
-    performedBy?: string;
-  } = {};
+  const where: Prisma.AuditLogWhereInput = {};
   if (action && isAuditAction(action)) where.action = action;
   if (userId) where.targetUser = userId;
   if (performedBy) where.performedBy = performedBy;
+  if (search) {
+    where.OR = [
+      {
+        admin: {
+          is: { displayName: { contains: search, mode: "insensitive" } },
+        },
+      },
+      {
+        target: {
+          is: { displayName: { contains: search, mode: "insensitive" } },
+        },
+      },
+    ];
+  }
 
   const [rawLogs, total] = await Promise.all([
     prisma.auditLog.findMany({

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { getCachedOrSet } from "@/lib/cache";
@@ -88,7 +89,9 @@ export default async function PyqsPage() {
 
       <QueryProvider>
         <FavoritesProvider>
-          <PyqsClient initialData={pyqsData} />
+          <Suspense fallback={null}>
+            <PyqsClient initialData={pyqsData} />
+          </Suspense>
         </FavoritesProvider>
       </QueryProvider>
     </>

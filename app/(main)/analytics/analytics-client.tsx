@@ -9,6 +9,7 @@ import {
   Eye,
   FileText,
   Ghost,
+  LayoutGrid,
   RefreshCw,
   ScrollText,
   TrendingDown,
@@ -17,26 +18,103 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
 import type { AnalyticsData } from "./analytics-charts";
 
-// Reserve the same 2-column chart grid as the loaded charts so swapping in
-// Recharts never shifts the cards below.
-function AnalyticsChartsSkeleton() {
+// Reserve the same chart grid as the loaded charts so swapping in the chart
+// bundle never shifts the cards below.
+function ChartCardSkeleton({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <Skeleton className="col-span-full h-[360px] rounded-xl lg:col-span-2" />
+    <Card className={className}>
+      <CardHeader>
+        <Skeleton className="h-5 w-40" />
+        <Skeleton className="mt-1 h-4 w-64 max-w-full" />
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  );
+}
+
+function ChartLegendSkeleton() {
+  return (
+    <div className="mt-3 flex flex-wrap justify-center gap-x-2 gap-y-1">
       {Array.from({ length: 3 }).map((_, i) => (
-        <Skeleton key={i} className="h-[360px] rounded-xl" />
+        <div key={i} className="flex items-center gap-1.5 px-1.5 py-0.5">
+          <Skeleton className="size-2 rounded-full" />
+          <Skeleton className="h-3 w-16" />
+        </div>
       ))}
     </div>
   );
 }
 
-// Recharts is heavy (~100KB+) - load it only when charts scroll into view.
+function DonutCardSkeleton({ className }: { className?: string }) {
+  return (
+    <ChartCardSkeleton className={className}>
+      <div className="flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-8">
+        <Skeleton className="aspect-square w-full max-w-[200px] shrink-0 rounded-full" />
+        <div className="w-full max-w-[220px] space-y-2">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="flex items-center gap-2 px-2 py-1.5">
+              <Skeleton className="size-2 rounded-full" />
+              <Skeleton className="h-3 flex-1" />
+              <Skeleton className="h-3 w-10" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </ChartCardSkeleton>
+  );
+}
+
+function AnalyticsChartsSkeleton() {
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <ChartCardSkeleton className="col-span-full lg:col-span-2">
+        <Skeleton className="h-[260px] w-full" />
+        <ChartLegendSkeleton />
+      </ChartCardSkeleton>
+
+      <ChartCardSkeleton>
+        <Skeleton className="h-[260px] w-full" />
+        <ChartLegendSkeleton />
+      </ChartCardSkeleton>
+
+      <ChartCardSkeleton>
+        <Skeleton className="h-[260px] w-full" />
+        <div className="mt-4 space-y-2.5 border-t border-border pt-4">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="flex items-start justify-between gap-3">
+              <div className="flex min-w-0 flex-1 items-start gap-2">
+                <Skeleton className="mt-0.5 h-3 w-4 shrink-0" />
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              </div>
+              <Skeleton className="mt-0.5 h-4 w-10 shrink-0" />
+            </div>
+          ))}
+        </div>
+      </ChartCardSkeleton>
+
+      <DonutCardSkeleton />
+      <DonutCardSkeleton />
+      <DonutCardSkeleton className="lg:col-span-2" />
+    </div>
+  );
+}
+
+// The chart bundle is heavy - load it only on the analytics page.
 const AnalyticsCharts = dynamic(
   () => import("./analytics-charts").then((mod) => mod.AnalyticsCharts),
   {
@@ -126,14 +204,14 @@ export default function AnalyticsClient() {
       <div className="space-y-8">
         <PageHeader title="Analytics" description="Track site performance and engagement." />
 
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, i) => (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, i) => (
             <StatCardSkeleton key={i} />
           ))}
         </div>
 
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {Array.from({ length: 5 }).map((_, i) => (
             <StatCardSkeleton key={i} />
           ))}
         </div>
@@ -196,7 +274,7 @@ export default function AnalyticsClient() {
       <PageHeader title="Analytics" description="Track site performance and engagement." />
 
       {/* Overview Stats */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         <StatCard
           title="Total Views"
           value={data.overview.totalVisits.toLocaleString()}
@@ -210,10 +288,44 @@ export default function AnalyticsClient() {
           trendValue={`${data.overview.growth7Days >= 0 ? "+" : ""}${data.overview.growth7Days}%`}
         />
         <StatCard
+          title="30-Day Views"
+          value={data.overview.visits30Days.toLocaleString()}
+          icon={Clock}
+          trend={data.overview.growth30Days >= 0 ? "up" : "down"}
+          trendValue={`${data.overview.growth30Days >= 0 ? "+" : ""}${data.overview.growth30Days}%`}
+        />
+        <StatCard
           title="Unique Visitors (7d)"
           value={data.overview.uniqueVisitors7Days.toLocaleString()}
           icon={Users}
         />
+        <StatCard
+          title="Unique Visitors (30d)"
+          value={data.overview.uniqueVisitors30Days.toLocaleString()}
+          icon={Users}
+        />
+        <StatCard
+          title="Avg. Views / Visitor (30d)"
+          value={data.overview.avgViewsPerVisitor30Days.toLocaleString(
+            "en-US",
+            { maximumFractionDigits: 1 }
+          )}
+          icon={Eye}
+        />
+        <StatCard
+          title="Active Users (30d)"
+          value={data.overview.activeUsers30Days.toLocaleString()}
+          icon={Users}
+        />
+        <StatCard
+          title="Pages Visited (30d)"
+          value={data.overview.pagesTracked30Days.toLocaleString()}
+          icon={LayoutGrid}
+        />
+      </div>
+
+      {/* Content & Community Stats */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         <StatCard
           title="Registered Users"
           value={data.content.totalUsers.toLocaleString()}
@@ -228,10 +340,6 @@ export default function AnalyticsClient() {
           }
           icon={Ghost}
         />
-      </div>
-
-      {/* Content Stats */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
           title="Notes"
           value={data.content.totalNotes.toLocaleString()}
@@ -247,14 +355,9 @@ export default function AnalyticsClient() {
           value={data.content.totalPYQ.toLocaleString()}
           icon={ScrollText}
         />
-        <StatCard
-          title="Pending Submissions"
-          value={data.content.pendingSubmissions.toLocaleString()}
-          icon={Clock}
-        />
       </div>
 
-      {/* Charts - heavy recharts bundle loads on demand */}
+      {/* Charts load on demand */}
       <AnalyticsCharts data={data} />
     </div>
   );

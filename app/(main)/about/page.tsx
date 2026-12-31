@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     "PuNotes Team",
     "PU Student Initiative",
     "Study Materials Nepal",
-    "f0rsaken-afk",
+    "f0rsakeN-afk",
     "naresh rajbanshi",
   ],
   authors: [{ name: "Naresh Rajbanshi", url: "https://nareshrajbanshi.com.np" }],
@@ -47,11 +47,11 @@ export default async function About() {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Naresh Rajbanshi",
-    alternateName: "f0rsaken-afk",
+    alternateName: "f0rsakeN-afk",
     url: "https://nareshrajbanshi.com.np",
     image: "https://avatars.githubusercontent.com/u/125626718?v=4",
     sameAs: [
-      "https://github.com/f0rsaken-afk",
+      "https://github.com/f0rsakeN-afk",
       "https://nareshrajbanshi.com.np",
     ],
     description:
@@ -79,7 +79,7 @@ export default async function About() {
         name: "How can I contribute?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Head to the share page to submit notes, syllabus, or past questions. Your contributions go live after admin review and help hundreds of PU students.",
+          text: "Head to the Share Resources page to submit notes, syllabus, or past questions. Your contributions go live after admin review and help hundreds of PU students.",
         },
       },
       {
@@ -111,7 +111,15 @@ export default async function About() {
         name: "How long does it take for my submission to be approved?",
         acceptedAnswer: {
           "@type": "Answer",
-          text: "Submissions typically take 24-48 hours for review. Our admin team reviews all contributions to ensure quality.",
+          text: "Submissions typically take 24–48 hours for review. Our admin team reviews all contributions to ensure quality.",
+        },
+      },
+      {
+        "@type": "Question",
+        name: "Can I ask for a resource that isn't on the site?",
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: "Yes. Use the Requests page to ask for notes, syllabus, or past questions by branch and semester. Admins review requests and publish resources when they become available.",
         },
       },
     ],

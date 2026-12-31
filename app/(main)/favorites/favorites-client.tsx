@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Star, FileText, BookOpen, ScrollText, Plus, FolderOpen, Folder, Trash2, Check, GripVertical } from "lucide-react";
+import { Star, FileText, BookOpen, ScrollText, Plus, FolderOpen, Folder, Trash2, Check, GripVertical, ExternalLink } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
-  RESOURCE_TYPE_HREF,
   RESOURCE_TYPE_LABEL,
   type ResourceType,
 } from "@/lib/resourceMeta";
@@ -34,6 +33,11 @@ import { toast } from "react-hot-toast";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { formatDisplayDate } from "@/lib/dates";
+import {
+  favoriteFallbackMeta,
+  type Favorite,
+} from "@/lib/favorites";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { FilterChip } from "@/components/shared/FilterChip";
 import { ResourceSkeleton } from "@/components/shared/ResourceCard";
@@ -48,13 +52,6 @@ import {
   useDraggable,
 } from "@dnd-kit/core";
 import type { DragStartEvent } from "@dnd-kit/core";
-
-interface Favorite {
-  id: string;
-  type: "NOTES" | "SYLLABUS" | "PYQ";
-  itemId: string;
-  createdAt: string;
-}
 
 interface Collection {
   id: string;
@@ -132,11 +129,22 @@ function DraggableFavorite({
               <TypeIcon className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground">
-                {RESOURCE_TYPE_LABEL[favorite.type]}
+              <h3
+                className="line-clamp-2 font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground"
+                title={favorite.meta.title}
+              >
+                {favorite.meta.title}
               </h3>
+              {favorite.meta.subtitle ? (
+                <p
+                  className="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
+                  title={favorite.meta.subtitle}
+                >
+                  {favorite.meta.subtitle}
+                </p>
+              ) : null}
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Saved {new Date(favorite.createdAt).toLocaleDateString()}
+                Saved {formatDisplayDate(favorite.createdAt)}
               </p>
             </div>
             <Badge variant="secondary" className="shrink-0">
@@ -150,7 +158,10 @@ function DraggableFavorite({
             )}
           >
             <Button size="sm" asChild>
-              <Link href={RESOURCE_TYPE_HREF[favorite.type]}>Browse</Link>
+              <Link href={favorite.meta.href}>
+                Open
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+              </Link>
             </Button>
             {onAddToCollection && collections && collections.length > 0 && (
               <DropdownMenu>
@@ -401,18 +412,29 @@ export default function FavoritesClient({
           }[];
         };
       }>(`/api/collections/${encodeURIComponent(collection.id)}`);
-      const items = detail.data.items.map((item) => ({
-        // Collection items are addressed by their Favorite row id.
-        id:
-          item.favoriteId ??
-          favorites.find(
-            (f) => f.type === item.type && f.itemId === item.itemId
-          )?.id ??
-          item.id,
-        type: item.type as "NOTES" | "SYLLABUS" | "PYQ",
-        itemId: item.itemId,
-        createdAt: item.addedAt,
-      }));
+      const favoriteByKey = new Map(
+        favorites.map((favorite) => [
+          `${favorite.type}:${favorite.itemId}`,
+          favorite,
+        ])
+      );
+      const items = detail.data.items.map((item) => {
+        const type = item.type as "NOTES" | "SYLLABUS" | "PYQ";
+        const matchingFavorite = favoriteByKey.get(`${type}:${item.itemId}`);
+        return {
+          // Collection items are addressed by their Favorite row id.
+          id:
+            item.favoriteId ??
+            matchingFavorite?.id ??
+            item.id,
+          type,
+          itemId: item.itemId,
+          createdAt: item.addedAt,
+          meta:
+            matchingFavorite?.meta ??
+            favoriteFallbackMeta(type, item.itemId),
+        };
+      });
       setCollectionItems(items);
     } catch {
       toast.error("Failed to load collection");
@@ -757,11 +779,22 @@ export default function FavoritesClient({
                           <TypeIcon className="size-4" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h3 className="font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground">
-                            {RESOURCE_TYPE_LABEL[fav.type]}
+                          <h3
+                            className="line-clamp-2 font-heading text-[0.95rem] leading-snug font-semibold tracking-tight text-foreground"
+                            title={fav.meta.title}
+                          >
+                            {fav.meta.title}
                           </h3>
+                          {fav.meta.subtitle ? (
+                            <p
+                              className="mt-0.5 line-clamp-2 text-xs text-muted-foreground"
+                              title={fav.meta.subtitle}
+                            >
+                              {fav.meta.subtitle}
+                            </p>
+                          ) : null}
                           <p className="mt-0.5 text-xs text-muted-foreground">
-                            Added {new Date(fav.createdAt).toLocaleDateString()}
+                            Added {formatDisplayDate(fav.createdAt)}
                           </p>
                         </div>
                         <Badge variant="secondary" className="shrink-0">
@@ -769,6 +802,12 @@ export default function FavoritesClient({
                         </Badge>
                       </div>
                       <div className="mt-3 ml-12 flex flex-wrap items-center gap-2">
+                        <Button size="sm" asChild>
+                          <Link href={fav.meta.href}>
+                            Open
+                            <ExternalLink className="size-3.5" aria-hidden="true" />
+                          </Link>
+                        </Button>
                         <Button
                           size="sm"
                           variant="ghost"
@@ -896,7 +935,10 @@ export default function FavoritesClient({
             <CardContent className="p-3">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <GripVertical className="size-4" aria-hidden="true" />
-                Dragging...
+                <span className="line-clamp-1">
+                  {favorites.find((f) => f.itemId === activeDragId)?.meta.title ??
+                    "Dragging..."}
+                </span>
               </div>
             </CardContent>
           </Card>

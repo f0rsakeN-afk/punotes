@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { formatDisplayDate } from "@/lib/dates";
 
 interface Submission {
   id: string;
@@ -89,7 +90,7 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
                     <div className="min-w-0 flex-1">
                       <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                         <div className="min-w-0">
-                          <h3 className="truncate font-heading text-[0.95rem] font-semibold tracking-tight text-foreground">
+                          <h3 className="break-words font-heading text-[0.95rem] font-semibold tracking-tight text-foreground">
                             {submission.title}
                           </h3>
                           <p className="mt-0.5 text-sm text-muted-foreground">
@@ -114,17 +115,13 @@ export default function SubmissionsClient({ initialData }: SubmissionsClientProp
                       )}
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-xs text-muted-foreground">
-                          Submitted {new Date(submission.createdAt).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
+                          Submitted {formatDisplayDate(submission.createdAt)}
                         </span>
                         <a
                           href={submission.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex min-h-9 items-center gap-1 rounded-sm text-sm text-primary outline-none transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-0"
+                          className="inline-flex min-h-11 items-center gap-1 rounded-sm text-sm text-primary outline-none transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-8"
                         >
                           View Link
                           <ExternalLink className="size-3.5" aria-hidden="true" />

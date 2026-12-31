@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import {
+  BarChart3Icon,
+  ClipboardListIcon,
   FileTextIcon,
+  HistoryIcon,
+  Link2Icon,
   LogOutIcon,
   MessageSquareIcon,
-  ShieldIcon,
   StarIcon,
   UploadIcon,
   UsersIcon,
@@ -113,20 +116,26 @@ export function AccountMenu({
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
+              <Link href="/admin/reports" className="cursor-pointer">
+                <BarChart3Icon data-icon="inline-start" className="size-4" />
+                Usage Reports
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
               <Link href="/admin/public-links" className="cursor-pointer">
-                <ShieldIcon data-icon="inline-start" className="size-4" />
+                <Link2Icon data-icon="inline-start" className="size-4" />
                 Review Links
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/admin/requests" className="cursor-pointer">
-                <ShieldIcon data-icon="inline-start" className="size-4" />
+                <ClipboardListIcon data-icon="inline-start" className="size-4" />
                 Resource Requests
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/admin/audit-logs" className="cursor-pointer">
-                <ShieldIcon data-icon="inline-start" className="size-4" />
+                <HistoryIcon data-icon="inline-start" className="size-4" />
                 Audit Logs
               </Link>
             </DropdownMenuItem>

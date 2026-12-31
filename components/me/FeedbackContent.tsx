@@ -2,6 +2,7 @@ import { useGetFeedbackData } from "@/services/feedback";
 import { DialogDescription, DialogHeader, DialogTitle } from "../ui/dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Loader } from "lucide-react";
+import { formatDateTime } from "@/lib/dates";
 import { ScrollArea } from "../ui/scroll-area";
 import {
   getProfileInitials,
@@ -69,6 +70,14 @@ export default function FeedbackContent() {
                       </AvatarFallback>
                     </Avatar>
                     <span>by {name}</span>
+                    {item.createdAt ? (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <time dateTime={item.createdAt}>
+                          {formatDateTime(item.createdAt)}
+                        </time>
+                      </>
+                    ) : null}
                   </div>
                 </li>
               );

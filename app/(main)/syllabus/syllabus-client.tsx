@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { FileSearch, BookOpen, Eye } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { getDownloadUrl } from "@/utils/googleDrive";
 import { toOrdinalWord } from "@/utils/toOrdinalWord";
 import {
@@ -23,6 +25,7 @@ import { formatFileSize, formatResourceDate } from "@/lib/resourceMeta";
 import type { PublicUserProfile } from "@/lib/userProfile";
 import { requestHrefForPreference } from "@/lib/academicOptions";
 import { trackUsageEvent } from "@/lib/usageClient";
+import { resourceElementId, useFocusTarget } from "@/hooks/useFocusTarget";
 
 const PDFViewerDialog = dynamic(
   () => import("@/components/common/PDFViewerDialog").then((m) => m.PDFViewerDialog),
@@ -59,6 +62,7 @@ export function SearchSyllabusClient({
   isLoading?: boolean;
 }) {
   const [query, setQuery] = useState("");
+  const focusHighlightId = useFocusTarget();
 
   const filtered = initialData.filter((el) =>
     `${toOrdinalWord(Number(el.semester))} ${el.semester} ${el.branch} ${formatFileSize(el.fileSize)}`
@@ -92,8 +96,24 @@ export function SearchSyllabusClient({
               ? `Nothing matches “${query}”. Try a different semester or branch.`
               : "Syllabus files will appear here once they are uploaded."
           }
-          actionLabel="Request syllabus"
-          actionHref={requestHrefForPreference({ type: "SYLLABUS" })}
+          action={
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {query ? (
+                <Button type="button" size="sm" onClick={() => setQuery("")}>
+                  Clear search
+                </Button>
+              ) : null}
+              <Button
+                asChild
+                size="sm"
+                variant={query ? "outline" : "default"}
+              >
+                <Link href={requestHrefForPreference({ type: "SYLLABUS" })}>
+                  Request syllabus
+                </Link>
+              </Button>
+            </div>
+          }
         />
       ) : (
         <ResourceGrid>
@@ -105,6 +125,8 @@ export function SearchSyllabusClient({
             return (
             <ResourceCard
               key={el.id}
+              id={resourceElementId(el.id)}
+              highlighted={focusHighlightId === el.id}
               icon={BookOpen}
               title={`Semester ${el.semester}`}
               subtitle={el.branch}
@@ -149,6 +171,10 @@ export function SearchSyllabusClient({
           })}
         </ResourceGrid>
       )}
+
+      {!isLoading && filtered.length > 0 ? (
+        <AdSlot placement="listing" className="mt-10" />
+      ) : null}
     </>
   );
 }

@@ -24,11 +24,11 @@ import {
   AlertCircle,
   ChevronDown,
   ChevronUp,
-  Loader2,
   RotateCw,
 } from "lucide-react";
-import { format } from "date-fns";
 import { apiFetch } from "@/lib/apiClient";
+import { formatDateTime } from "@/lib/dates";
+import { EmptyState } from "@/components/shared/EmptyState";
 import {
   getProfileInitials,
   sanitizeDisplayName,
@@ -86,6 +86,44 @@ const actionLabels: Record<string, string> = {
   RESOURCE_REQUEST_REOPEN: "Resource Request Reopened",
 };
 
+const detailLabels: Record<string, string> = {
+  publicLinkId: "Public link ID",
+  publishedId: "Published resource ID",
+  adminNotes: "Admin notes",
+  resolutionNote: "Resolution note",
+  previousStatus: "Previous status",
+  fromRole: "Previous role",
+  toRole: "New role",
+  userId: "User ID",
+};
+
+function formatDetailLabel(key: string): string {
+  if (detailLabels[key]) return detailLabels[key];
+  return key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .replace(/^./, (char) => char.toUpperCase());
+}
+
+function formatDetailValue(value: unknown): string {
+  if (value == null) return "—";
+  if (typeof value === "string") return value.trim() || "—";
+  if (typeof value === "number" || typeof value === "boolean") {
+    return String(value);
+  }
+  if (Array.isArray(value)) {
+    return value.length > 0 ? value.map(formatDetailValue).join(", ") : "—";
+  }
+  if (typeof value === "object") {
+    const entries = Object.entries(value as Record<string, unknown>);
+    if (entries.length === 0) return "—";
+    return entries
+      .map(([nestedKey, nestedValue]) => `${formatDetailLabel(nestedKey)}: ${formatDetailValue(nestedValue)}`)
+      .join(" · ");
+  }
+  return String(value);
+}
+
 const SEARCH_DEBOUNCE_MS = 350;
 
 export default function AuditLogsClient({
@@ -131,7 +169,7 @@ export default function AuditLogsClient({
         limit: String(limit),
       });
       if (action !== "all") params.set("action", action);
-      if (debouncedSearch) params.set("userId", debouncedSearch);
+      if (debouncedSearch) params.set("search", debouncedSearch);
 
       try {
         const data = await apiFetch<AuditLogsResponse>(
@@ -161,6 +199,13 @@ export default function AuditLogsClient({
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const retry = () => setRefreshKey((key) => key + 1);
+  const hasFilters = action !== "all" || searchUser.trim().length > 0;
+  const clearFilters = () => {
+    setAction("all");
+    setSearchUser("");
+    setDebouncedSearch("");
+    setPage(1);
+  };
 
   return (
     <div className="space-y-8">
@@ -218,16 +263,24 @@ export default function AuditLogsClient({
 
             <div className="space-y-2">
               <label htmlFor="audit-user-search" className="text-sm font-medium text-foreground">
-                Search User ID
+                Search admin or target
               </label>
               <Input
                 id="audit-user-search"
-                placeholder="Enter user ID to filter..."
+                type="search"
+                placeholder="Search by display name…"
                 value={searchUser}
                 onChange={(event) => setSearchUser(event.target.value)}
               />
             </div>
           </div>
+          {hasFilters ? (
+            <div className="flex justify-end">
+              <Button type="button" variant="outline" size="sm" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
 
@@ -259,17 +312,39 @@ export default function AuditLogsClient({
               </Button>
             </div>
           ) : loading ? (
-            <div
-              role="status"
-              className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground"
-            >
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-              Loading audit logs...
+            <div role="status" aria-live="polite" className="space-y-4">
+              <span className="sr-only">Loading audit logs…</span>
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div
+                  key={index}
+                  aria-hidden="true"
+                  className="flex animate-pulse items-start gap-3 rounded-lg border border-border p-4"
+                >
+                  <div className="size-9 shrink-0 rounded-full bg-muted sm:size-10" />
+                  <div className="min-w-0 flex-1 space-y-2.5">
+                    <div className="h-3.5 w-2/3 rounded bg-muted" />
+                    <div className="h-3 w-1/3 rounded bg-muted" />
+                  </div>
+                  <div className="size-8 shrink-0 rounded-md bg-muted" />
+                </div>
+              ))}
             </div>
           ) : logs.length === 0 ? (
-            <div role="status" className="py-10 text-center text-sm text-muted-foreground">
-              No audit logs found
-            </div>
+            <EmptyState
+              title="No audit logs found"
+              description={
+                hasFilters
+                  ? "Nothing matches these filters. Try another action or display name."
+                  : "Administrative actions will appear here once they are recorded."
+              }
+              action={
+                hasFilters ? (
+                  <Button type="button" size="sm" onClick={clearFilters}>
+                    Clear filters
+                  </Button>
+                ) : undefined
+              }
+            />
           ) : (
             <div className="space-y-4">
               {logs.map((log) => {
@@ -350,7 +425,7 @@ export default function AuditLogsClient({
                           {log.action}
                         </Badge>
                         <span className="text-xs text-muted-foreground sm:text-sm">
-                          {format(new Date(log.createdAt), "PPP p")}
+                          {formatDateTime(log.createdAt)}
                         </span>
                       </div>
                     </div>
@@ -380,9 +455,24 @@ export default function AuditLogsClient({
                   {/* Details */}
                   {expandedId === log.id && log.details && (
                     <div className="mt-4 border-t border-border pt-4">
-                      <div className="overflow-auto rounded-lg border border-border bg-muted/40 p-3 font-mono text-sm">
-                        <pre>{JSON.stringify(log.details, null, 2)}</pre>
-                      </div>
+                      {Object.keys(log.details).length > 0 ? (
+                        <dl className="grid gap-x-4 gap-y-2 rounded-lg border border-border bg-muted/40 p-3 text-sm sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)]">
+                          {Object.entries(log.details).map(([key, value]) => (
+                            <div key={key} className="contents">
+                              <dt className="font-medium text-muted-foreground">
+                                {formatDetailLabel(key)}
+                              </dt>
+                              <dd className="min-w-0 break-words whitespace-pre-wrap text-foreground">
+                                {formatDetailValue(value)}
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : (
+                        <p className="text-sm text-muted-foreground">
+                          No additional details were recorded for this action.
+                        </p>
+                      )}
                     </div>
                   )}
                 </div>

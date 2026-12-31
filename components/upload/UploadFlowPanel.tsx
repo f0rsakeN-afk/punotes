@@ -80,12 +80,12 @@ export default function UploadFlowPanel({
             type="button"
             variant="outline"
             onClick={onReset}
-            className="w-full sm:flex-1"
+            className="h-11 w-full sm:h-10 sm:flex-1"
           >
             Upload another
           </Button>
           <DialogClose asChild>
-            <Button type="button" className="w-full sm:flex-1">
+            <Button type="button" className="h-11 w-full sm:h-10 sm:flex-1">
               Done
             </Button>
           </DialogClose>
@@ -127,7 +127,7 @@ export default function UploadFlowPanel({
             size="icon-xs"
             onClick={onClear}
             aria-label="Remove selected file"
-            className="size-9 shrink-0 sm:size-8"
+            className="size-11 shrink-0 sm:size-9"
           >
             <X className="size-4" aria-hidden="true" />
           </Button>
@@ -166,7 +166,7 @@ export default function UploadFlowPanel({
               size="sm"
               onClick={onCancel}
               disabled={cancelling}
-              className="-mr-1 h-7 px-2 text-xs"
+              className="-mr-1 h-11 px-2 text-xs sm:h-8"
             >
               {cancelling ? "Cancelling…" : "Cancel"}
             </Button>
@@ -204,7 +204,7 @@ export default function UploadFlowPanel({
               type="button"
               size="sm"
               onClick={onRetry}
-              className="w-full sm:flex-1"
+              className="h-11 w-full sm:h-10 sm:flex-1"
             >
               <RotateCcw className="size-3.5" aria-hidden="true" />
               Try upload again
@@ -214,7 +214,7 @@ export default function UploadFlowPanel({
               variant="outline"
               size="sm"
               onClick={onClear}
-              className="w-full sm:flex-1"
+              className="h-11 w-full sm:h-10 sm:flex-1"
             >
               <Upload className="size-3.5" aria-hidden="true" />
               Choose another file

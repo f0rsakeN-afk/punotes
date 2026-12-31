@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { LogInIcon, LogOutIcon, ShieldIcon, UploadIcon } from "./ClientIcons";
+import {
+  BarChart3Icon,
+  ClipboardListIcon,
+  HistoryIcon,
+  Link2Icon,
+  LogInIcon,
+  LogOutIcon,
+  UploadIcon,
+} from "./ClientIcons";
 import type { ComponentType, SVGProps } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -38,10 +46,11 @@ interface MobileUser {
 }
 
 const adminItems: AdminNavItem[] = [
+  { name: "Usage Reports", route: "/admin/reports", icon: BarChart3Icon },
+  { name: "Review Links", route: "/admin/public-links", icon: Link2Icon },
+  { name: "Resource Requests", route: "/admin/requests", icon: ClipboardListIcon },
+  { name: "Audit Logs", route: "/admin/audit-logs", icon: HistoryIcon },
   { name: "Upload Resources", route: "/contribute", icon: UploadIcon },
-  { name: "Review Links", route: "/admin/public-links", icon: ShieldIcon },
-  { name: "Resource Requests", route: "/admin/requests", icon: ShieldIcon },
-  { name: "Audit Logs", route: "/admin/audit-logs", icon: ShieldIcon },
 ];
 
 export function MobileMenuSheet({

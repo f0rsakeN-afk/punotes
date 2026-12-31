@@ -43,6 +43,7 @@ export default function UploadReadme() {
 
   const form = useForm<ReadmeInput>({
     resolver: zodResolver(readmeSchema),
+    mode: "onTouched",
     defaultValues: {
       semester: "1",
       branch: BranchEnum.options[0],
@@ -70,7 +71,7 @@ export default function UploadReadme() {
       <DialogHeader>
         <DialogTitle>Upload Markdown README</DialogTitle>
         <DialogDescription>
-          Create and upload a markdown page for students.
+          Create and upload a markdown page for students. All fields are required.
         </DialogDescription>
       </DialogHeader>
 
@@ -82,13 +83,13 @@ export default function UploadReadme() {
               name="semester"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Semester</FormLabel>
+                  <FormLabel>Semester <span className="text-destructive" aria-hidden="true">*</span></FormLabel>
                   <FormControl>
                     <Select
                       onValueChange={field.onChange}
                       value={field.value?.toString()}
                     >
-                      <SelectTrigger aria-label="Select semester" className="w-full">
+                      <SelectTrigger aria-label="Select semester" className="h-11 w-full sm:h-10">
                         <SelectValue placeholder="Select a semester" />
                       </SelectTrigger>
                       <SelectContent>
@@ -110,10 +111,10 @@ export default function UploadReadme() {
               name="branch"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Branch</FormLabel>
+                  <FormLabel>Branch <span className="text-destructive" aria-hidden="true">*</span></FormLabel>
                   <FormControl>
                     <Select onValueChange={field.onChange} value={field.value}>
-                      <SelectTrigger aria-label="Select branch" className="w-full">
+                      <SelectTrigger aria-label="Select branch" className="h-11 w-full sm:h-10">
                         <SelectValue placeholder="Select a branch" />
                       </SelectTrigger>
                       <SelectContent>
@@ -136,9 +137,9 @@ export default function UploadReadme() {
             name="title"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Page Title</FormLabel>
+                <FormLabel>Page Title <span className="text-destructive" aria-hidden="true">*</span></FormLabel>
                 <FormControl>
-                  <Input placeholder="Enter readme title" {...field} />
+                  <Input placeholder="Enter readme title" className="h-11 sm:h-10" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -150,7 +151,7 @@ export default function UploadReadme() {
             name="content"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Markdown Content</FormLabel>
+                <FormLabel>Markdown Content <span className="text-destructive" aria-hidden="true">*</span></FormLabel>
                 <FormControl>
                   <Textarea
                     className="min-h-[200px] font-mono text-sm"
@@ -166,7 +167,7 @@ export default function UploadReadme() {
           <Button
             type="submit"
             size="lg"
-            className="w-full"
+            className="h-11 w-full sm:h-10"
             disabled={isPending}
           >
             {isPending ? (

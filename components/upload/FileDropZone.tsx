@@ -191,7 +191,7 @@ export default function FileDropZone({
               size="icon-xs"
               onClick={handleClear}
               aria-label="Remove selected file"
-              className="size-9 shrink-0 sm:size-8"
+              className="size-11 shrink-0 sm:size-9"
             >
               <X className="size-4" aria-hidden="true" />
             </Button>
@@ -229,7 +229,7 @@ export default function FileDropZone({
               size="sm"
               onClick={handleCancel}
               disabled={cancelling}
-              className="w-full"
+              className="h-11 w-full sm:h-10"
             >
               <Ban className="size-3.5" aria-hidden="true" />
               {cancelling ? "Cancelling…" : "Cancel upload"}

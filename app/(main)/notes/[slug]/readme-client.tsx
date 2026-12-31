@@ -7,11 +7,13 @@ import {
   User,
 } from "lucide-react";
 
+import { AdSlot } from "@/components/ads/AdSlot";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { formatDisplayDate } from "@/lib/dates";
 import type { ReadmeRecord } from "@/lib/readme";
 import MarkdownRenderer from "./markdown-renderer";
 import { RefreshButton } from "./refresh-button";
@@ -115,17 +117,11 @@ export default function ReadmeClient({
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <User className="size-4" aria-hidden="true" />
-            <span>By PuNotes Admin</span>
+            <span>Community-contributed</span>
           </div>
           <div className="flex items-center gap-2">
             <Calendar className="size-4" aria-hidden="true" />
-            <span>
-              {new Date(readme.createdAt).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
-            </span>
+<span>{formatDisplayDate(readme.createdAt)}</span>
           </div>
         </div>
       </div>
@@ -138,9 +134,27 @@ export default function ReadmeClient({
         </CardContent>
       </Card>
 
+      <AdSlot placement="article" />
+
       <div className="mt-8 border-t border-line pt-6 text-center">
         <p className="text-sm text-muted-foreground">
-          Found an error? Let us know via the feedback page or contribute to the repository.
+          Found an error?{" "}
+          <Link
+            href="/feedback"
+            className="rounded-sm font-medium text-foreground underline underline-offset-2 transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            Send feedback
+          </Link>{" "}
+          or{" "}
+          <a
+            href="https://github.com/f0rsakeN-afk/punotes"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-sm font-medium text-foreground underline underline-offset-2 transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            contribute on GitHub
+          </a>
+          .
         </p>
       </div>
     </div>

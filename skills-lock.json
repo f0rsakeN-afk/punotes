@@ -55,6 +55,34 @@
       "source": "emilkowalski/skills",
       "sourceType": "github"
     },
+    "bklit-ui": {
+      "commit": "a71feb4cd05a830388902c2e16de6d6e0a2345ec",
+      "computedHash": "95e68b21f8b9227f54017cd9d292f391d3f0bce92a847de6d4f7c5f28cb518ff",
+      "skillPath": "skills/bklit-ui/SKILL.md",
+      "source": "bklit/bklit-ui",
+      "sourceType": "github"
+    },
+    "bklit-ui-design": {
+      "commit": "a71feb4cd05a830388902c2e16de6d6e0a2345ec",
+      "computedHash": "804d28d780e92150c409abdf461222dcb4f49b5f267d007013ac22023cb3bd80",
+      "skillPath": "skills/bklit-ui-design/SKILL.md",
+      "source": "bklit/bklit-ui",
+      "sourceType": "github"
+    },
+    "bklit-ui-migrate": {
+      "commit": "a71feb4cd05a830388902c2e16de6d6e0a2345ec",
+      "computedHash": "62e832652c0c63acb22d633410ce230ee31eb3aadafb2cc6bd4c787dff415986",
+      "skillPath": "skills/bklit-ui-migrate/SKILL.md",
+      "source": "bklit/bklit-ui",
+      "sourceType": "github"
+    },
+    "bklit-ui-vocabulary": {
+      "commit": "a71feb4cd05a830388902c2e16de6d6e0a2345ec",
+      "computedHash": "58684e4b2cd7e31d5ec35525d5cd1c1b7ee0db33aab5dba100235ef0eb461a29",
+      "skillPath": "skills/bklit-ui-vocabulary/SKILL.md",
+      "source": "bklit/bklit-ui",
+      "sourceType": "github"
+    },
     "break-ui": {
       "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "computedHash": "90992bd71726c52f6c5e06291c8784c13e52f048519b82666fe1350b6b233767",

@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { FileSearch, ScrollText, Eye } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { getDownloadUrl } from "@/utils/googleDrive";
 import { toOrdinalWord } from "@/utils/toOrdinalWord";
 import {
@@ -24,6 +26,7 @@ import { formatFileSize, formatResourceDate } from "@/lib/resourceMeta";
 import type { PublicUserProfile } from "@/lib/userProfile";
 import { requestHrefForPreference } from "@/lib/academicOptions";
 import { trackUsageEvent } from "@/lib/usageClient";
+import { resourceElementId, useFocusTarget } from "@/hooks/useFocusTarget";
 
 const PDFViewerDialog = dynamic(
   () => import("@/components/common/PDFViewerDialog").then((m) => m.PDFViewerDialog),
@@ -61,6 +64,7 @@ export function SearchPYQClient({
   isLoading?: boolean;
 }) {
   const [query, setQuery] = useState("");
+  const focusHighlightId = useFocusTarget();
 
   const filtered = initialData.filter((el) =>
     `${toOrdinalWord(Number(el.semester))} ${el.semester} ${el.branch} ${formatFileSize(el.fileSize)} ${el.year}`
@@ -94,8 +98,24 @@ export function SearchPYQClient({
               ? `Nothing matches “${query}”. Try a different year, semester or branch.`
               : "Past question papers will appear here once they are uploaded."
           }
-          actionLabel="Request past questions"
-          actionHref={requestHrefForPreference({ type: "PYQ" })}
+          action={
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {query ? (
+                <Button type="button" size="sm" onClick={() => setQuery("")}>
+                  Clear search
+                </Button>
+              ) : null}
+              <Button
+                asChild
+                size="sm"
+                variant={query ? "outline" : "default"}
+              >
+                <Link href={requestHrefForPreference({ type: "PYQ" })}>
+                  Request past questions
+                </Link>
+              </Button>
+            </div>
+          }
         />
       ) : (
         <ResourceGrid>
@@ -107,6 +127,8 @@ export function SearchPYQClient({
             return (
             <ResourceCard
               key={el.id}
+              id={resourceElementId(el.id)}
+              highlighted={focusHighlightId === el.id}
               icon={ScrollText}
               title={`Semester ${el.semester}`}
               subtitle={el.branch}
@@ -158,6 +180,10 @@ export function SearchPYQClient({
           })}
         </ResourceGrid>
       )}
+
+      {!isLoading && filtered.length > 0 ? (
+        <AdSlot placement="listing" className="mt-10" />
+      ) : null}
     </>
   );
 }

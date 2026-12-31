@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     "Contribute Study Materials",
     "Share PYQs Purbanchal",
     "Upload Syllabus Nepal",
-    "f0rsaken-afk",
+    "f0rsakeN-afk",
   ],
   alternates: { canonical: "/share" },
   openGraph: {

@@ -37,6 +37,7 @@ export default function Feedback() {
 
   const form = useForm({
     resolver: zodResolver(feedbackSchema),
+    mode: "onTouched",
     defaultValues: {
       email: "",
       name: prefilledName,
@@ -93,6 +94,22 @@ export default function Feedback() {
         />
       </div>
 
+      {sendFeedbackMutation.isSuccess ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mx-auto mb-4 flex max-w-xl items-start gap-3 rounded-xl border border-success/30 bg-success/5 p-4 text-sm"
+        >
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+          <div>
+            <p className="font-medium text-foreground">Thanks for your feedback!</p>
+            <p className="mt-0.5 text-muted-foreground">
+              Your message has been received. We read every submission.
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
@@ -105,6 +122,7 @@ export default function Feedback() {
               <FormItem>
                 <FormLabel className="flex items-center gap-2 text-sm font-medium">
                   <Mail className="size-4 text-primary" aria-hidden="true" /> Email Address
+                  <span className="text-destructive" aria-hidden="true">*</span>
                 </FormLabel>
                 <FormControl>
                   <Input
@@ -112,6 +130,7 @@ export default function Feedback() {
                     autoComplete="email"
                     {...field}
                     type="email"
+                    className="h-11 sm:h-10"
                   />
                 </FormControl>
                 <FormMessage />
@@ -129,6 +148,7 @@ export default function Feedback() {
               <FormItem>
                 <FormLabel className="flex items-center gap-2 text-sm font-medium">
                   <User className="size-4 text-primary" aria-hidden="true" /> Full Name
+                  <span className="text-destructive" aria-hidden="true">*</span>
                 </FormLabel>
                 <FormControl>
                   <Input
@@ -137,6 +157,7 @@ export default function Feedback() {
                     autoComplete="name"
                     {...field}
                     placeholder={isLoading ? "Checking your account..." : "Your name"}
+                    className="h-11 sm:h-10"
                   />
                 </FormControl>
                 <FormMessage />
@@ -151,6 +172,7 @@ export default function Feedback() {
               <FormItem>
                 <FormLabel className="flex items-center gap-2 text-sm font-medium">
                   <MessageCircle className="size-4 text-primary" aria-hidden="true" /> Your Message
+                  <span className="text-destructive" aria-hidden="true">*</span>
                 </FormLabel>
                 <FormControl>
                   <Textarea
@@ -170,7 +192,7 @@ export default function Feedback() {
           <Button
             type="submit"
             size="lg"
-            className="w-full cursor-pointer gap-2"
+            className="h-11 w-full cursor-pointer gap-2 sm:h-10"
             disabled={sendFeedbackMutation.isPending}
             aria-describedby="feedback-status"
           >

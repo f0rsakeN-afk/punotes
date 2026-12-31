@@ -40,6 +40,8 @@ export function formatFileSize(value: string | null | undefined): string {
   return trimmed;
 }
 
+import { formatDisplayDate } from "@/lib/dates";
+
 export function formatResourceDate(value: string | Date): string {
-  return new Date(value).toLocaleDateString();
+  return formatDisplayDate(value);
 }

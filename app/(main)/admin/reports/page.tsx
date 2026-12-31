@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import ReportsClient from "./reports-client";
+import { AdminNav } from "@/components/shared/AdminNav";
 
 export const metadata: Metadata = {
   title: "Usage Reports | Admin",
@@ -15,5 +16,10 @@ export default async function ReportsPage() {
     redirect("/");
   }
 
-  return <ReportsClient />;
+  return (
+    <>
+      <AdminNav className="mb-6" />
+      <ReportsClient />
+    </>
+  );
 }

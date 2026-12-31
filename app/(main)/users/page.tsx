@@ -5,6 +5,7 @@ import { ADMIN_USERS_DEFAULT_PAGE_SIZE } from "@/lib/adminUsers";
 import { getUsersDirectory } from "@/lib/adminUsersServer";
 import { PageHeader } from "@/components/shared/PageHeader";
 import AdminUsersClient from "./admin-users-client";
+import { AdminNav } from "@/components/shared/AdminNav";
 
 export const metadata: Metadata = {
   title: "All Users",
@@ -40,6 +41,7 @@ export default async function AdminUsersPage() {
 
   return (
     <div className="space-y-8">
+      {isAdmin ? <AdminNav /> : null}
       <PageHeader
         title="All Users"
         description={

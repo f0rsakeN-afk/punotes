@@ -1,116 +1,167 @@
 "use client";
 
+import { curveMonotoneX } from "d3-shape";
+import { Bar } from "@/components/charts/bar";
+import { BarChart } from "@/components/charts/bar-chart";
+import { BarXAxis } from "@/components/charts/bar-x-axis";
+import { Grid } from "@/components/charts/grid";
 import {
-  LineChart,
-  Line,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
   Legend,
-  ResponsiveContainer,
-} from "recharts";
+  LegendItem,
+  LegendLabel,
+  LegendMarker,
+} from "@/components/charts/legend";
+import { Line, LineChart } from "@/components/charts/line-chart";
+import { ChartTooltip } from "@/components/charts/tooltip";
+import { XAxis } from "@/components/charts/x-axis";
+import { YAxis } from "@/components/charts/y-axis";
 import type { ReportChartDatum } from "./ChartsWrapper";
 
 interface ChartsProps {
   data: ReportChartDatum[];
 }
 
-const tick = { fontSize: 12, fill: "var(--muted-foreground)" };
-const tooltipContentStyle = {
-  background: "var(--popover)",
-  border: "1px solid var(--border)",
-  borderRadius: "var(--radius)",
-  color: "var(--popover-foreground)",
-  fontSize: "0.75rem",
-  boxShadow: "var(--shadow-lg)",
-};
-const tooltipLabelStyle = { color: "var(--foreground)" };
-const legendStyle = { fontSize: 12, color: "var(--muted-foreground)" };
+const lineSeries = [
+  { key: "visits", label: "Visits", color: "var(--chart-1)" },
+  { key: "uniqueVisitors", label: "Unique Visitors", color: "var(--chart-5)" },
+  { key: "activeUsers", label: "Active Users", color: "var(--chart-3)" },
+] as const;
 
-function ChartTable({ data, label }: { data: ReportChartDatum[]; label: string }) {
-  return (
-    <table className="sr-only">
-      <caption>{label}</caption>
-      <thead>
-        <tr>
-          <th scope="col">Date</th>
-          <th scope="col">Visits</th>
-          <th scope="col">Unique visitors</th>
-          <th scope="col">Active users</th>
-          <th scope="col">New users</th>
-        </tr>
-      </thead>
-      <tbody>
-        {data.map((row) => (
-          <tr key={row.date}>
-            <th scope="row">{row.date}</th>
-            <td>{row.visits}</td>
-            <td>{row.uniqueVisitors}</td>
-            <td>{row.activeUsers}</td>
-            <td>{row.newUsers}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
+const barSeries = [
+  { key: "activeUsers", label: "Active Users", color: "var(--chart-1)" },
+  { key: "newUsers", label: "New Users", color: "var(--chart-5)" },
+] as const;
+
+const lineLegendItems = lineSeries.map((series) => ({
+  label: series.label,
+  color: series.color,
+  value: 0,
+}));
+
+const barLegendItems = barSeries.map((series) => ({
+  label: series.label,
+  color: series.color,
+  value: 0,
+}));
+
+const formatCount = (value: number) =>
+  Math.round(value).toLocaleString("en-US");
+
+const legendClass =
+  "mt-3 flex-row flex-wrap justify-center gap-x-2 gap-y-1";
+const legendItemClass = "flex items-center gap-1.5 px-1.5 py-0.5";
+
+// The API returns YYYY-MM-DD keys; parse as local days so ticks never shift.
+function parseChartDate(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return null;
+  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function withLocalDates(data: ReportChartDatum[]) {
+  return data.flatMap((row) => {
+    const date = parseChartDate(row.date);
+    return date ? [{ ...row, date }] : [];
+  });
 }
 
 export function LineChartComponent({ data }: ChartsProps) {
+  const rows = withLocalDates(data);
+
   return (
-    <>
-      <figure aria-label="Visits and activity trend over time">
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={data} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-            <XAxis
-              dataKey="date"
-              tick={tick}
-              stroke="var(--border)"
-              angle={-45}
-              textAnchor="end"
-              height={80}
-            />
-            <YAxis tick={tick} stroke="var(--border)" allowDecimals={false} />
-            <Tooltip contentStyle={tooltipContentStyle} labelStyle={tooltipLabelStyle} />
-            <Legend wrapperStyle={legendStyle} />
-            <Line type="monotone" dot={false} dataKey="visits" stroke="var(--chart-1)" name="Visits" strokeWidth={2} />
-            <Line type="monotone" dot={false} dataKey="uniqueVisitors" stroke="var(--chart-5)" name="Unique Visitors" strokeWidth={2} />
-            <Line type="monotone" dot={false} dataKey="activeUsers" stroke="var(--chart-3)" name="Active Users" strokeWidth={2} />
-          </LineChart>
-        </ResponsiveContainer>
-      </figure>
-      <ChartTable data={data} label="Visits and activity trend data" />
-    </>
+    <figure className="w-full" aria-label="Visits and activity trend over time">
+      <LineChart
+        className="h-[300px]"
+        data={rows}
+        accessibility={{
+          label: "Visits and activity trend over time",
+          names: {
+            visits: "Visits",
+            uniqueVisitors: "Unique visitors",
+            activeUsers: "Active users",
+          },
+          formatValue: formatCount,
+        }}
+      >
+        <Grid horizontal strokeDasharray="3,3" />
+        {lineSeries.map((series) => (
+          <Line
+            key={series.key}
+            curve={curveMonotoneX}
+            dataKey={series.key}
+            fadeEdges={false}
+            stroke={series.color}
+            strokeWidth={2}
+          />
+        ))}
+        <XAxis />
+        <YAxis formatValue={formatCount} />
+        <ChartTooltip
+          rows={(point) =>
+            lineSeries.map((series) => ({
+              color: series.color,
+              label: series.label,
+              value: formatCount(Number(point[series.key] ?? 0)),
+            }))
+          }
+        />
+      </LineChart>
+      <Legend className={legendClass} items={lineLegendItems}>
+        <LegendItem className={legendItemClass}>
+          <LegendMarker className="size-2" />
+          <LegendLabel className="text-xs" />
+        </LegendItem>
+      </Legend>
+    </figure>
   );
 }
 
 export function BarChartComponent({ data }: ChartsProps) {
+  const rows = withLocalDates(data);
+
   return (
-    <>
-      <figure aria-label="User growth over time">
-        <ResponsiveContainer width="100%" height={300}>
-          <BarChart data={data} accessibilityLayer>
-            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-            <XAxis
-              dataKey="date"
-              tick={tick}
-              stroke="var(--border)"
-              angle={-45}
-              textAnchor="end"
-              height={80}
-            />
-            <YAxis tick={tick} stroke="var(--border)" allowDecimals={false} />
-            <Tooltip contentStyle={tooltipContentStyle} labelStyle={tooltipLabelStyle} />
-            <Legend wrapperStyle={legendStyle} />
-            <Bar dataKey="activeUsers" fill="var(--chart-1)" name="Active Users" />
-            <Bar dataKey="newUsers" fill="var(--chart-5)" name="New Users" />
-          </BarChart>
-        </ResponsiveContainer>
-      </figure>
-      <ChartTable data={data} label="User growth data" />
-    </>
+    <figure className="w-full" aria-label="User growth over time">
+      <BarChart
+        className="h-[300px]"
+        data={rows}
+        xDataKey="date"
+        accessibility={{
+          label: "User growth over time",
+          names: {
+            activeUsers: "Active users",
+            newUsers: "New users",
+          },
+          formatValue: formatCount,
+        }}
+      >
+        <Grid horizontal strokeDasharray="3,3" />
+        {barSeries.map((series) => (
+          <Bar
+            key={series.key}
+            dataKey={series.key}
+            fill={series.color}
+            lineCap="butt"
+          />
+        ))}
+        <BarXAxis maxLabels={{ base: 3, sm: 5, lg: 6 }} />
+        <YAxis formatValue={formatCount} />
+        <ChartTooltip
+          rows={(point) =>
+            barSeries.map((series) => ({
+              color: series.color,
+              label: series.label,
+              value: formatCount(Number(point[series.key] ?? 0)),
+            }))
+          }
+        />
+      </BarChart>
+      <Legend className={legendClass} items={barLegendItems}>
+        <LegendItem className={legendItemClass}>
+          <LegendMarker className="size-2" />
+          <LegendLabel className="text-xs" />
+        </LegendItem>
+      </Legend>
+    </figure>
   );
 }

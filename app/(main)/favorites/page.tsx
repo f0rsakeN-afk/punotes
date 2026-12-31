@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionIdentity } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { enrichFavorites } from "@/lib/favoritesServer";
 import FavoritesClient from "./favorites-client";
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export default async function FavoritesPage() {
   // Server-render initial data alongside auth: eliminates the
   // auth -> skeleton -> client-fetch waterfall (and a 2nd Stack
   // verification inside /api/favorites + /api/collections).
-  const [favorites, collections] = await Promise.all([
+  const [favoriteRows, collections] = await Promise.all([
     prisma.favorite.findMany({
       where: { userId },
       select: { id: true, type: true, itemId: true, createdAt: true },
@@ -37,12 +38,11 @@ export default async function FavoritesPage() {
     }),
   ]);
 
+  const favorites = await enrichFavorites(favoriteRows);
+
   return (
     <FavoritesClient
-      initialFavorites={favorites.map((f) => ({
-        ...f,
-        createdAt: f.createdAt.toISOString(),
-      }))}
+      initialFavorites={favorites}
       initialCollections={collections.map((c) => ({
         id: c.id,
         name: c.name,

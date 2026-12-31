@@ -158,7 +158,8 @@ export default function UploadSyllabus() {
         <DialogTitle>Upload Syllabus</DialogTitle>
         <DialogDescription>
           Drop the syllabus file first — we&apos;ll fill in the semester and
-          branch from its name. Edit anything before publishing.
+          branch from its name. All fields are required; edit anything before
+          publishing.
         </DialogDescription>
       </DialogHeader>
 
@@ -177,7 +178,7 @@ export default function UploadSyllabus() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
-                        Semester
+                        Semester <span className="text-destructive" aria-hidden="true">*</span>
                         {autoFields.semester && <AutoBadge />}
                       </FormLabel>
                       <FormControl>
@@ -191,7 +192,7 @@ export default function UploadSyllabus() {
                         >
                           <SelectTrigger
                             aria-label="Select semester"
-                            className="w-full"
+                            className="h-11 w-full sm:h-10"
                           >
                             <SelectValue placeholder="Select semester" />
                           </SelectTrigger>
@@ -215,7 +216,7 @@ export default function UploadSyllabus() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
-                        Branch
+                        Branch <span className="text-destructive" aria-hidden="true">*</span>
                         {autoFields.branch && <AutoBadge />}
                       </FormLabel>
                       <FormControl>
@@ -229,7 +230,7 @@ export default function UploadSyllabus() {
                         >
                           <SelectTrigger
                             aria-label="Select branch"
-                            className="w-full"
+                            className="h-11 w-full sm:h-10"
                           >
                             <SelectValue placeholder="Select branch" />
                           </SelectTrigger>

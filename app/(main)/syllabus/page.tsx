@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Metadata } from "next";
 import prisma from "@/lib/prisma";
 import { getCachedOrSet } from "@/lib/cache";
@@ -86,7 +87,9 @@ export default async function SyllabusPage() {
 
       <QueryProvider>
         <FavoritesProvider>
-          <SyllabusClient initialData={syllabusData} />
+          <Suspense fallback={null}>
+            <SyllabusClient initialData={syllabusData} />
+          </Suspense>
         </FavoritesProvider>
       </QueryProvider>
     </>

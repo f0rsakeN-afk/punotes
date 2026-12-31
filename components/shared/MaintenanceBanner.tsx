@@ -34,10 +34,10 @@ export function MaintenanceBanner() {
       <Container className="relative flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 border-b border-warning/25 py-2 pr-12 text-center text-xs xl:border-x xl:border-line sm:text-sm">
         <span className="inline-flex min-w-[15.16rem] items-center gap-1.5 font-medium text-warning sm:min-w-[17.5rem]">
           <AlertTriangleIcon className="size-4 shrink-0" aria-hidden="true" />
-          This site is no longer actively maintained.
+          PuNotes is community-maintained.
         </span>
         <span className="text-muted-foreground">
-          Help keep it alive by{" "}
+          Help keep it growing by{" "}
           <Link
             href="/share"
             className="rounded-sm font-medium text-foreground underline underline-offset-2 transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"

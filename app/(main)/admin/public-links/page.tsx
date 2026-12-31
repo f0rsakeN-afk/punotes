@@ -7,6 +7,7 @@ import {
   serializeAdminPublicLinks,
 } from "@/lib/publicLinks";
 import PublicLinksClient from "./public-links-client";
+import { AdminNav } from "@/components/shared/AdminNav";
 
 export const metadata: Metadata = {
   title: "Public Link Submissions | Admin",
@@ -21,7 +22,7 @@ export default async function PublicLinksPage() {
     redirect("/");
   }
 
-  const [pendingLinks, reviewedLinks] = await Promise.all([
+  const [pendingLinks, reviewedLinks, reviewedTotal] = await Promise.all([
     prisma.publicLink.findMany({
       where: { status: "PENDING" },
       orderBy: { createdAt: "desc" },
@@ -33,6 +34,9 @@ export default async function PublicLinksPage() {
       take: 50,
       select: ADMIN_PUBLIC_LINK_SELECT,
     }),
+    prisma.publicLink.count({
+      where: { status: { in: ["APPROVED", "REJECTED"] } },
+    }),
   ]);
 
   const [serializedPending, serializedReviewed] = await Promise.all([
@@ -41,9 +45,13 @@ export default async function PublicLinksPage() {
   ]);
 
   return (
-    <PublicLinksClient
-      pendingLinks={serializedPending}
-      reviewedLinks={serializedReviewed}
-    />
+    <>
+      <AdminNav className="mb-6" />
+      <PublicLinksClient
+        pendingLinks={serializedPending}
+        reviewedLinks={serializedReviewed}
+        reviewedTotal={reviewedTotal}
+      />
+    </>
   );
 }

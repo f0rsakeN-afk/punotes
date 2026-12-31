@@ -6,6 +6,7 @@ import {
   getDemandSummary,
 } from "@/lib/resourceRequestsServer";
 import AdminRequestsClient from "./admin-requests-client";
+import { AdminNav } from "@/components/shared/AdminNav";
 
 export const metadata: Metadata = {
   title: "Resource Requests | Admin",
@@ -25,10 +26,13 @@ export default async function AdminRequestsPage() {
   ]);
 
   return (
-    <AdminRequestsClient
+    <>
+      <AdminNav className="mb-6" />
+      <AdminRequestsClient
       initialOpen={queue.open}
       initialResolved={queue.resolved}
-      initialDemand={demand}
-    />
+        initialDemand={demand}
+      />
+    </>
   );
 }

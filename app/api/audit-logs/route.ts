@@ -50,6 +50,7 @@ export async function GET(request: NextRequest) {
     if (rawAction && !isAuditAction(rawAction)) {
       return NextResponse.json({ error: "Invalid action filter" }, { status: 400 });
     }
+    const search = searchParams.get("search")?.trim().slice(0, 100) || undefined;
     const userId = searchParams.get("userId")?.slice(0, 100) || undefined;
     const performedBy = searchParams.get("performedBy")?.slice(0, 100) || undefined;
 
@@ -57,6 +58,7 @@ export async function GET(request: NextRequest) {
       page,
       limit,
       action: rawAction,
+      search,
       userId,
       performedBy,
     });

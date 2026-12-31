@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { getAuditLogs } from "@/lib/audit";
 import AuditLogsClient from "./audit-logs-client";
+import { AdminNav } from "@/components/shared/AdminNav";
 
 export const metadata: Metadata = {
   title: "Audit Logs",
@@ -26,6 +27,8 @@ export default async function AuditLogsPage() {
 
   return (
     <>
+      <AdminNav className="mb-6" />
+
       {/* Header */}
       <div className="mb-8">
         <PageHeader

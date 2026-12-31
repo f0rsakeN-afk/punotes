@@ -43,7 +43,7 @@ const legal = [
 ];
 
 const linkClass =
-  "inline-flex min-h-8 items-center rounded-sm text-sm text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40";
+  "inline-flex min-h-11 items-center rounded-sm text-sm text-muted-foreground transition-colors duration-150 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-8";
 
 const footerInner = "mx-auto w-full";
 
@@ -97,7 +97,7 @@ export default function Footer() {
             <div className="flex flex-col items-start sm:flex-row sm:items-center sm:gap-5 md:flex-col md:items-start md:gap-0">
               <Link
                 href="/"
-                className="mb-4 inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:mb-0 sm:shrink-0 md:mb-4"
+                className="mb-3 inline-flex min-h-11 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring/40 sm:mb-0 sm:min-h-0 sm:shrink-0 md:mb-4"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized 1 KB static logo avoids shipping the Next Image runtime */}
                 <img
@@ -122,7 +122,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="PuNotes on GitHub"
-                className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-2xs transition-colors outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-2xs transition-colors outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40 sm:size-10"
               >
                 <GithubIcon className="size-4" />
               </a>
@@ -143,9 +143,9 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Company */}
+          {/* More */}
           <div>
-            <h2 className="eyebrow mb-3 text-muted-foreground">Company</h2>
+            <h2 className="eyebrow mb-3 text-muted-foreground">More</h2>
             <ul className="space-y-0.5">
               {company.map(({ title, href }) => (
                 <li key={title}>
@@ -187,7 +187,7 @@ export default function Footer() {
                 href="https://nareshrajbanshi.com.np"
                 target="_blank"
                 rel="author noopener"
-                className="rounded-sm font-medium text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
+                className="inline-flex min-h-11 items-center rounded-sm font-medium text-foreground transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-0"
               >
                 Naresh Rajbanshi
               </a>{" "}
@@ -196,7 +196,7 @@ export default function Footer() {
                 href="https://github.com/f0rsakeN-afk"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-sm transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+                className="inline-flex min-h-11 items-center rounded-sm transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-0"
               >
                 GitHub
               </a>{" "}

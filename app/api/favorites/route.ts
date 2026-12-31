@@ -9,56 +9,8 @@ import { validateCsrf } from "@/lib/csrf";
 import { readLimitedJson } from "@/lib/requestLimits";
 import { sanitizeError, ERROR_MESSAGES } from "@/lib/sanitizeError";
 
-type FavoriteType = "NOTES" | "SYLLABUS" | "PYQ";
-
-interface Favorite {
-  id: string;
-  type: FavoriteType;
-  itemId: string;
-  createdAt: string;
-}
-
-function normalizeFavorite(value: unknown): Favorite | null {
-  if (!value || typeof value !== "object") return null;
-  const record = value as Record<string, unknown>;
-  if (
-    typeof record.id !== "string" ||
-    typeof record.itemId !== "string" ||
-    (record.type !== "NOTES" &&
-      record.type !== "SYLLABUS" &&
-      record.type !== "PYQ")
-  ) {
-    return null;
-  }
-  const createdAt =
-    record.createdAt instanceof Date
-      ? record.createdAt.toISOString()
-      : typeof record.createdAt === "string"
-        ? record.createdAt
-        : null;
-  if (!createdAt) return null;
-  return {
-    id: record.id,
-    type: record.type,
-    itemId: record.itemId,
-    createdAt,
-  };
-}
-
-/**
- * Normalize cached/DB rows to an explicit public allow-list so legacy cache
- * entries can never leak the internal userId (Stack ID) to the client.
- */
-function normalizeFavorites(value: unknown): Favorite[] | null {
-  if (!Array.isArray(value)) return null;
-  const normalized: Favorite[] = [];
-  for (const item of value) {
-    const favorite = normalizeFavorite(item);
-    if (!favorite) return null;
-    normalized.push(favorite);
-  }
-  return normalized;
-}
+import { normalizeFavorites } from "@/lib/favorites";
+import { enrichFavorite, enrichFavorites } from "@/lib/favoritesServer";
 
 const favoriteSchema = z.object({
   type: z.enum(["NOTES", "SYLLABUS", "PYQ"]),
@@ -99,14 +51,7 @@ export async function GET() {
       select: { id: true, type: true, itemId: true, createdAt: true },
       orderBy: { createdAt: "desc" },
     });
-    const safeFavorites =
-      normalizeFavorites(favorites) ??
-      favorites.map((favorite) => ({
-        id: favorite.id,
-        type: favorite.type,
-        itemId: favorite.itemId,
-        createdAt: favorite.createdAt.toISOString(),
-      }));
+    const safeFavorites = await enrichFavorites(favorites);
 
     await cacheSet(cacheKey, safeFavorites, { expire: FAVORITES_CACHE_TTL });
 
@@ -199,10 +144,14 @@ export async function POST(req: NextRequest) {
       },
       select: { id: true, type: true, itemId: true, createdAt: true },
     });
+    const safeFavorite = await enrichFavorite(favorite);
 
     await cacheDelete(favoritesCacheKey(userId));
 
-    return NextResponse.json({ message: "Added to favorites", favorited: true, data: favorite }, { status: 201 });
+    return NextResponse.json(
+      { message: "Added to favorites", favorited: true, data: safeFavorite },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Error adding favorite:", sanitizeError(error));
     return NextResponse.json({ error: ERROR_MESSAGES.SERVER_ERROR }, { status: 500 });

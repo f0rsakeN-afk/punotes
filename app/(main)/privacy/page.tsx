@@ -3,6 +3,7 @@ import {
   BarChart3,
   ClipboardList,
   Clock,
+  Cookie,
   Eye,
   Lock,
   Shield,
@@ -48,6 +49,11 @@ const sections: LegalSection[] = [
     icon: Users,
     title: "Sharing of Information",
     body: "We do not sell or share personal information publicly. We use service providers needed to operate PuNotes, such as authentication, database hosting, and infrastructure providers, and may disclose information when required by law. Your data is kept confidential and is only used to improve your experience on PuNotes.",
+  },
+  {
+    icon: Cookie,
+    title: "Advertising and Cookies",
+    body: "We use Google AdSense to display advertisements on public content pages such as the home page, resource listings, and note articles. Google and its partners may use cookies or similar technologies to serve ads based on your prior visits to this or other websites. These ads help cover hosting costs; we do not show ad units on admin tools, sign-in prompts, forms, favorites, or resource request pages. You can manage personalized advertising in your Google Ads Settings or opt out of personalized ads from third-party vendors at aboutads.info. You can also control or clear cookies through your browser settings.",
   },
   {
     icon: Shield,

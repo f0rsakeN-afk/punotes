@@ -13,6 +13,9 @@ import { MAX_UPLOAD_SIZE_MB } from "@/lib/uploadLimits";
 
 import { AboutStats } from "./about-stats";
 
+const faqLinkClass =
+  "rounded-sm font-medium text-primary underline decoration-primary/30 underline-offset-4 outline-none transition-colors hover:decoration-primary/60 focus-visible:ring-2 focus-visible:ring-ring/40";
+
 const faqs = [
   {
     q: "What is PuNotes?",
@@ -20,7 +23,16 @@ const faqs = [
   },
   {
     q: "How can I contribute?",
-    a: "Head to the Share page to submit notes, syllabus, or past questions. Your contributions go live after admin review and help hundreds of PU students.",
+    a: (
+      <>
+        Head to{" "}
+        <Link href="/share" className={faqLinkClass}>
+          Share Resources
+        </Link>{" "}
+        to submit notes, syllabus, or past questions. Your contributions go live
+        after admin review and help hundreds of PU students.
+      </>
+    ),
   },
   {
     q: "Is it free?",
@@ -44,11 +56,35 @@ const faqs = [
   },
   {
     q: "How long does it take for my submission to be approved?",
-    a: "Submissions typically take 24-48 hours for review. Please be patient, our admin team reviews all contributions to ensure quality.",
+    a: "Submissions typically take 24–48 hours for review. Please be patient, our admin team reviews all contributions to ensure quality.",
   },
   {
     q: "Can I delete or edit my submissions?",
-    a: "Currently, you cannot edit submissions once approved. If you need to remove duplicate or incorrect content, please contact an admin through the feedback page.",
+    a: (
+      <>
+        Currently, you cannot edit submissions once approved. If you need to
+        remove duplicate or incorrect content, please contact an admin through
+        the{" "}
+        <Link href="/feedback" className={faqLinkClass}>
+          Feedback page
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    q: "Can I ask for a resource that isn't on the site?",
+    a: (
+      <>
+        Yes. Use the{" "}
+        <Link href="/requests" className={faqLinkClass}>
+          Requests page
+        </Link>{" "}
+        to ask for notes, syllabus, or past questions by branch and semester.
+        Admins review requests and publish resources when they become
+        available.
+      </>
+    ),
   },
   {
     q: "My file won't upload. What should I do?",
@@ -189,7 +225,7 @@ export default async function AboutPage() {
               </h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-[0.95rem]">
                 PuNotes exists so that no PU student has to hunt for notes the
-                night before an exam. It stays free, ad-free, and shaped around
+                night before an exam. It stays free and shaped around
                 what students actually need.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-5">
@@ -206,7 +242,7 @@ export default async function AboutPage() {
                   />
                 </a>
                 <a
-                  href="https://github.com/f0rsaken-afk"
+                  href="https://github.com/f0rsakeN-afk"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-foreground underline decoration-line decoration-1 underline-offset-4 transition-colors duration-200 outline-none hover:text-primary hover:decoration-primary/40 focus-visible:ring-2 focus-visible:ring-ring/40"

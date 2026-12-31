@@ -88,11 +88,12 @@ function writeCachedResults(key: string, results: SearchResult[]) {
 }
 
 function getResultHref(result: SearchResult) {
+  const focus = `focus=${encodeURIComponent(result.id)}`;
   if (result.type === "NOTES") {
-    return `/pdfs/${encodeURIComponent(result.branch)}/${result.semester}`;
+    return `/pdfs/${encodeURIComponent(result.branch)}/${encodeURIComponent(result.semester)}?${focus}`;
   }
-  if (result.type === "SYLLABUS") return "/syllabus";
-  return "/pyqs";
+  if (result.type === "SYLLABUS") return `/syllabus?${focus}`;
+  return `/pyqs?${focus}`;
 }
 
 export function SearchDialogPanel({

@@ -80,7 +80,7 @@ function DialogContent({
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-2 right-2 h-9 w-9"
+              className="absolute top-2 right-2 h-11 w-11 sm:h-9 sm:w-9"
               size="icon"
               aria-label="Close"
             >

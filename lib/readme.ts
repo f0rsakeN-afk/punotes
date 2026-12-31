@@ -1,7 +1,7 @@
 import prisma from "@/lib/prisma";
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
-const GITHUB_OWNER = process.env.GITHUB_OWNER || "f0rsaken-afk";
+const GITHUB_OWNER = process.env.GITHUB_OWNER || "f0rsakeN-afk";
 const GITHUB_REPO = process.env.GITHUB_REPO || "punotes-content";
 
 const GITHUB_TIMEOUT_MS = 8000;

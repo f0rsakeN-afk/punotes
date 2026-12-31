@@ -49,7 +49,7 @@ export default function UploadSubmitArea({
       <Button
         type="submit"
         size="lg"
-        className="w-full"
+        className="h-11 w-full sm:h-10"
         disabled={uploading || submitting}
         aria-busy={uploading || submitting}
       >

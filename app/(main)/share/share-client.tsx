@@ -54,6 +54,7 @@ type ResourceType = keyof typeof TYPE_OPTIONS;
 export default function ShareClient({ branches, stats }: ShareClientProps) {
   const { user, isLoading: authLoading } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [uploadMethod, setUploadMethod] = useState<"link" | "upload">("link");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [form, setForm] = useState({
@@ -76,6 +77,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitted(false);
 
     if (uploadMethod === "upload" && authLoading) {
       return;
@@ -127,7 +129,8 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
         } | null;
         throw new Error(data?.error || "Failed to submit link");
       }
-      toast.success("Link submitted! It will be reviewed by an admin.");
+      toast.success("Resource submitted! It will be reviewed by an admin.");
+      setSubmitted(true);
       // Confetti is decoration only; skip the dynamic import and animation for
       // visitors who ask for reduced motion.
       const prefersReducedMotion =
@@ -170,7 +173,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
       <PageHeader
         eyebrow="Contribute"
         title="Share Resources"
-        description="Help the PU community by sharing study materials. Submit a Google Drive or Docs link and our admins will review it."
+        description="Help the PU community by sharing study materials. Submit a Google Drive or Docs link, or upload a PDF or DOCX directly. Our admins review every submission before it is published."
         className="mb-8"
       />
 
@@ -205,15 +208,30 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
         <div className="min-w-0 lg:col-span-3">
           <Card className="min-w-0 overflow-hidden py-0">
             <CardContent className="min-w-0 p-6 sm:p-8">
+              {submitted ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mb-6 flex items-start gap-3 rounded-xl border border-success/30 bg-success/5 p-4 text-sm"
+                >
+                  <CheckCircle className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                  <div>
+                    <p className="font-medium text-foreground">Submission received</p>
+                    <p className="mt-0.5 text-muted-foreground">
+                      Your resource is queued for admin review. You can submit another below.
+                    </p>
+                  </div>
+                </div>
+              ) : null}
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Upload Method Toggle */}
                 <Tabs value={uploadMethod} onValueChange={handleUploadMethodChange}>
                   <TabsList className="w-full">
-                    <TabsTrigger value="link" className="flex-1 gap-1.5 px-2 text-xs sm:gap-2 sm:text-sm">
+                    <TabsTrigger value="link" className="h-11 flex-1 gap-1.5 px-2 text-xs sm:h-10 sm:gap-2 sm:text-sm">
                       <Link2 className="hidden size-4 sm:block" aria-hidden="true" />
                       Google Drive / Docs
                     </TabsTrigger>
-                    <TabsTrigger value="upload" className="flex-1 gap-1.5 px-2 text-xs sm:gap-2 sm:text-sm">
+                    <TabsTrigger value="upload" className="h-11 flex-1 gap-1.5 px-2 text-xs sm:h-10 sm:gap-2 sm:text-sm">
                       <Upload className="hidden size-4 sm:block" aria-hidden="true" />
                       Upload File
                     </TabsTrigger>
@@ -229,6 +247,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                       value={form.url}
                       onChange={(e) => { setForm({ ...form, url: e.target.value }); if (errors.url) setErrors((p) => ({ ...p, url: "" })); }}
                       required
+                      className="h-11 sm:h-10"
                       aria-invalid={!!errors.url}
                       aria-describedby={errors.url ? "url-error" : undefined}
                     />
@@ -255,7 +274,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                         <p className="mt-1 text-xs text-muted-foreground">
                           Guests can still share resources with a Google Drive or Docs link.
                         </p>
-                        <Button asChild size="sm" variant="outline" className="mt-4 h-9 sm:h-8">
+                        <Button asChild size="sm" variant="outline" className="mt-4 h-11 sm:h-9">
                           <Link href="/handler/sign-in">Sign in to upload</Link>
                         </Button>
                       </div>
@@ -297,6 +316,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                     value={form.title}
                     onChange={(e) => { setForm({ ...form, title: e.target.value }); if (errors.title) setErrors((p) => ({ ...p, title: "" })); }}
                     required
+                    className="h-11 sm:h-10"
                     aria-invalid={!!errors.title}
                     aria-describedby={errors.title ? "title-error" : undefined}
                   />
@@ -310,7 +330,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                     value={form.type}
                     onValueChange={(v) => setForm({ ...form, type: v as typeof form.type })}
                   >
-                    <SelectTrigger id="share-type" className="w-full">
+                    <SelectTrigger id="share-type" className="h-11 w-full sm:h-10" aria-required="true">
                       <SelectValue>
                         <span className="flex items-center gap-2">
                           <SelectedTypeIcon className="size-4" aria-hidden="true" />
@@ -343,6 +363,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                       placeholder="e.g., Mathematics, Physics"
                       value={form.subject}
                       onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                      className="h-11 sm:h-10"
                     />
                   </div>
                 )}
@@ -364,6 +385,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                         if (errors.year) setErrors((p) => ({ ...p, year: "" }));
                       }}
                       required
+                      className="h-11 sm:h-10"
                       aria-invalid={!!errors.year}
                       aria-describedby={errors.year ? "year-error" : undefined}
                     />
@@ -385,7 +407,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                       value={form.branch}
                       onValueChange={(v) => { setForm({ ...form, branch: v }); if (errors.branch) setErrors((p) => ({ ...p, branch: "" })); }}
                     >
-                      <SelectTrigger id="share-branch" className="w-full" aria-invalid={!!errors.branch} aria-describedby={errors.branch ? "branch-error" : undefined} aria-required="true">
+                      <SelectTrigger id="share-branch" className="h-11 w-full sm:h-10" aria-invalid={!!errors.branch} aria-describedby={errors.branch ? "branch-error" : undefined} aria-required="true">
                         <SelectValue placeholder="Select branch" />
                       </SelectTrigger>
                       <SelectContent>
@@ -406,7 +428,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                       value={form.semester}
                       onValueChange={(v) => { setForm({ ...form, semester: v }); if (errors.semester) setErrors((p) => ({ ...p, semester: "" })); }}
                     >
-                      <SelectTrigger id="share-semester" className="w-full" aria-invalid={!!errors.semester} aria-describedby={errors.semester ? "semester-error" : undefined} aria-required="true">
+                      <SelectTrigger id="share-semester" className="h-11 w-full sm:h-10" aria-invalid={!!errors.semester} aria-describedby={errors.semester ? "semester-error" : undefined} aria-required="true">
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
                       <SelectContent>
@@ -436,7 +458,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                 <Button
                   type="submit"
                   size="lg"
-                  className="w-full"
+                  className="h-11 w-full sm:h-10"
                   disabled={
                     isSubmitting || (uploadMethod === "upload" && authLoading)
                   }
@@ -448,7 +470,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                     </>
                   ) : (
                     <>
-                      Submit
+                      Submit for review
                       <CheckCircle className="size-4" aria-hidden="true" />
                     </>
                   )}
@@ -459,7 +481,7 @@ export default function ShareClient({ branches, stats }: ShareClientProps) {
                     You&apos;re submitting as a guest.{" "}
                     <Link
                       href="/handler/sign-in"
-                      className="rounded-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
+                      className="inline-flex min-h-11 items-center rounded-sm px-0.5 font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/40 sm:min-h-0"
                     >
                       Sign in
                     </Link>{" "}

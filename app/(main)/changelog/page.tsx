@@ -51,13 +51,53 @@ type Release = {
 
 const releases: Release[] = [
   {
+    version: "v2.5.0",
+    date: "2026-12-31",
+    dateLabel: "December 31, 2026",
+    title: "Clearer analytics, a full UI polish, and AdSense readiness",
+    description:
+      "A site-wide usability pass, richer public analytics, and a privacy-first ad setup that keeps ads off tools, forms, and private pages.",
+    latest: true,
+    changes: [
+      {
+        icon: BarChart3,
+        title: "More useful analytics and new charts",
+        description:
+          "The analytics page now uses Bklit charts for traffic trends, user growth, popular pages, traffic sources, devices, and content distribution. It also shows 30-day views, unique visitors, average views per visitor, active users, and pages visited, with popular pages backed by a ranked list so the data is always readable.",
+      },
+      {
+        icon: ShieldCheck,
+        title: "AdSense-ready and privacy-conscious",
+        description:
+          "Added the AdSense verification script and account meta, published ads.txt, and documented advertising and cookies in the privacy policy. Manual ad units only render on public content pages when slot IDs are configured, and never appear in admin tools, auth prompts, forms, favorites, requests, or empty states.",
+      },
+      {
+        icon: Sparkles,
+        title: "Sharper everyday flows",
+        description:
+          "Search deep links now scroll to and highlight the focused resource, favorites refetch enriched metadata safely, sharing uses X branding with a native device share option, and the admin area gains clearer navigation plus searchable audit logs with readable dates.",
+      },
+      {
+        icon: Smartphone,
+        title: "Forms and touch targets refined",
+        description:
+          "Request, feedback, share, semester, and upload forms now show required markers, per-field errors with accessible descriptions, and consistent success states. Touch targets, dialogs, footer links, and FAQ links are easier to use on small screens.",
+      },
+      {
+        icon: Users,
+        title: "Clearer public metrics",
+        description:
+          "Public analytics no longer expose admin-only moderation metrics. Visit dates are stored and formatted consistently in UTC, invalid cached chart dates are filtered safely, and the analytics cache refreshes with the expanded dataset.",
+      },
+    ],
+  },
+  {
     version: "v2.4.0",
     date: "2026-12-30",
     dateLabel: "December 30, 2026",
     title: "Your semester, resource requests, and demand insights",
     description:
       "Save your semester to your account, ask for resources the library is missing, and give admins a private view of what students actually need.",
-    latest: true,
     changes: [
       {
         icon: GraduationCap,

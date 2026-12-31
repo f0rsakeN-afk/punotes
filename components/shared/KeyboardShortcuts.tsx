@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { applyThemePreference, persistThemeMode } from "@/lib/theme";
+import { openSearchDialog } from "@/lib/searchEvents";
 import {
   Dialog,
   DialogContent,
@@ -22,7 +23,8 @@ function notifySuccess(
 }
 
 const shortcuts: Array<{ keys: string; label: string }> = [
-  { keys: "/", label: "Focus search" },
+  { keys: "⌘/Ctrl K", label: "Open search" },
+  { keys: "/", label: "Open search" },
   { keys: "d", label: "Toggle dark mode" },
   { keys: "f", label: "Go to favorites" },
   { keys: "s", label: "Go to share" },
@@ -95,14 +97,7 @@ export function KeyboardShortcuts() {
 
       if (key === "/") {
         e.preventDefault();
-        const searchInput = document.querySelector<HTMLInputElement>(
-          'input[placeholder*="Search"]'
-        );
-        if (searchInput) {
-          searchInput.focus();
-        } else {
-          router.push("/pdfs");
-        }
+        openSearchDialog();
         return;
       }
 

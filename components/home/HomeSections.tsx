@@ -9,6 +9,7 @@ import {
   UsersIcon,
 } from "@/components/shared/ClientIcons";
 import { shellButtonClass } from "@/components/shared/shellStyles";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { HomeQuickCount } from "@/components/home/HomeQuickCount";
 import { HomeAnalyticsSection } from "@/components/home/HomeAnalyticsSection";
 import { MySemesterSection } from "@/components/home/MySemesterSection";
@@ -217,7 +218,7 @@ function FeaturesSection() {
     {
       icon: StarIcon,
       title: "Always free",
-      desc: "No paywalls, no account required to browse.",
+      desc: "Free to browse, with no paywalls or hidden costs.",
     },
   ];
 
@@ -300,6 +301,9 @@ export async function HomeSections() {
         initialOverview={semesterOverview}
       />
       <QuickAccessSection stats={stats} />
+      <div className="mx-auto max-w-4xl">
+        <AdSlot placement="home" className="my-4 sm:my-6" />
+      </div>
       <ContributeSection />
       <FeaturesSection />
       <HomeAnalyticsSection data={analytics} />

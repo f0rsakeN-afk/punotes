@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "react-hot-toast";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -18,10 +18,10 @@ function FacebookIcon({ className }: { className?: string }) {
   );
 }
 
-function TwitterIcon({ className }: { className?: string }) {
+function XIcon({ className }: { className?: string }) {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" />
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.66l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
     </svg>
   );
 }
@@ -36,6 +36,13 @@ interface ShareQRDialogProps {
 
 export function ShareQRDialog({ url, title, open, onOpenChange, tracking }: ShareQRDialogProps) {
   const [copied, setCopied] = useState(false);
+  const canNativeShare = useSyncExternalStore(
+    () => () => {},
+    () =>
+      typeof navigator !== "undefined" &&
+      typeof navigator.share === "function",
+    () => false
+  );
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const qrId = useId();
 
@@ -63,9 +70,9 @@ export function ShareQRDialog({ url, title, open, onOpenChange, tracking }: Shar
       href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
     },
     {
-      name: "Twitter",
-      icon: TwitterIcon as ComponentType<{ className?: string }>,
-      href: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
+      name: "X",
+      icon: XIcon as ComponentType<{ className?: string }>,
+      href: `https://x.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
     },
     {
       name: "Email",
@@ -87,6 +94,16 @@ export function ShareQRDialog({ url, title, open, onOpenChange, tracking }: Shar
       resetTimerRef.current = null;
       setCopied(false);
     }, 2000);
+  };
+
+  const handleNativeShare = async () => {
+    try {
+      await navigator.share({ title, url });
+      if (tracking) trackUsageEvent("OUTBOUND_OPEN", tracking);
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      toast.error("Couldn't open the share sheet.");
+    }
   };
 
   const handleDownload = () => {
@@ -119,13 +136,13 @@ export function ShareQRDialog({ url, title, open, onOpenChange, tracking }: Shar
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-sm">
-        <DialogTitle className="sr-only">Share {title}</DialogTitle>
-        <DialogDescription className="sr-only">Share this resource via QR code or social links</DialogDescription>
-        <div className="p-6 text-center">
-          <h2 className="mb-1 font-heading text-base font-semibold">
-            Share this resource
-          </h2>
-          <p className="mb-4 truncate text-xs text-muted-foreground">{title}</p>
+        <DialogTitle className="px-6 pt-6 text-center font-heading text-base font-semibold">
+          Share this resource
+        </DialogTitle>
+        <DialogDescription className="px-6 pt-1 text-center text-xs text-muted-foreground">
+          <span className="block break-words">{title}</span>
+        </DialogDescription>
+        <div className="p-6 pt-4 text-center">
 
           {/* QR Code */}
           <div className="mx-auto mb-4 w-fit rounded-xl border border-border bg-white p-4">
@@ -159,11 +176,22 @@ export function ShareQRDialog({ url, title, open, onOpenChange, tracking }: Shar
             ))}
           </div>
 
+          {canNativeShare ? (
+            <Button
+              variant="outline"
+              className="mb-2 h-11 w-full sm:h-10"
+              onClick={handleNativeShare}
+            >
+              <Link2 aria-hidden="true" />
+              Share via device
+            </Button>
+          ) : null}
+
           {/* Copy & Download */}
           <div className="flex gap-2">
             <Button
               variant="outline"
-              className="flex-1"
+              className="h-11 flex-1 sm:h-10"
               onClick={handleCopy}
             >
               {copied ? <Check aria-hidden="true" /> : <Link2 aria-hidden="true" />}
@@ -171,7 +199,7 @@ export function ShareQRDialog({ url, title, open, onOpenChange, tracking }: Shar
             </Button>
             <Button
               variant="outline"
-              className="flex-1"
+              className="h-11 flex-1 sm:h-10"
               onClick={handleDownload}
             >
               <Download aria-hidden="true" />

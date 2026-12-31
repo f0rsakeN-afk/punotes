@@ -14,6 +14,7 @@ import { QueryProvider } from "@/components/shared/QueryProvider";
 import { getCurrentUser } from "@/lib/auth";
 import { MAX_UPLOAD_SIZE_MB } from "@/lib/uploadLimits";
 import { PageHeader } from "@/components/shared/PageHeader";
+import { AdminNav } from "@/components/shared/AdminNav";
 
 export default async function Page() {
   const userData = await getCurrentUser();
@@ -24,6 +25,7 @@ export default async function Page() {
 
   return (
     <QueryProvider>
+      <AdminNav className="mb-6" />
       <PageHeader
         eyebrow="Admin"
         title="Upload Resources"

@@ -182,7 +182,8 @@ export default function UploadNotes() {
         <DialogTitle>Upload Notes</DialogTitle>
         <DialogDescription>
           Drop your notes file first — we&apos;ll guess the subject, title,
-          branch and semester from its name. Edit anything before publishing.
+          branch and semester from its name. All fields are required; edit
+          anything before publishing.
         </DialogDescription>
       </DialogHeader>
 
@@ -201,7 +202,7 @@ export default function UploadNotes() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
-                        Semester
+                        Semester <span className="text-destructive" aria-hidden="true">*</span>
                         {autoFields.semester && <AutoBadge />}
                       </FormLabel>
                       <FormControl>
@@ -215,7 +216,7 @@ export default function UploadNotes() {
                         >
                           <SelectTrigger
                             aria-label="Select semester"
-                            className="w-full"
+                            className="h-11 w-full sm:h-10"
                           >
                             <SelectValue placeholder="Select semester" />
                           </SelectTrigger>
@@ -239,7 +240,7 @@ export default function UploadNotes() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
-                        Branch
+                        Branch <span className="text-destructive" aria-hidden="true">*</span>
                         {autoFields.branch && <AutoBadge />}
                       </FormLabel>
                       <FormControl>
@@ -253,7 +254,7 @@ export default function UploadNotes() {
                         >
                           <SelectTrigger
                             aria-label="Select branch"
-                            className="w-full"
+                            className="h-11 w-full sm:h-10"
                           >
                             <SelectValue placeholder="Select branch" />
                           </SelectTrigger>
@@ -278,7 +279,7 @@ export default function UploadNotes() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="flex items-center gap-2">
-                      Subject
+                      Subject <span className="text-destructive" aria-hidden="true">*</span>
                       {autoFields.subject && <AutoBadge />}
                     </FormLabel>
                     <FormControl>
@@ -286,6 +287,7 @@ export default function UploadNotes() {
                         type="text"
                         placeholder="e.g., Data Structures and Algorithms"
                         disabled={submitting}
+                        className="h-11 sm:h-10"
                         {...field}
                         onChange={(event) => {
                           field.onChange(event);
@@ -304,7 +306,7 @@ export default function UploadNotes() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="flex items-center gap-2">
-                      Notes title
+                      Notes title <span className="text-destructive" aria-hidden="true">*</span>
                       {autoFields.name && <AutoBadge />}
                     </FormLabel>
                     <FormControl>
@@ -312,6 +314,7 @@ export default function UploadNotes() {
                         type="text"
                         placeholder="e.g., Unit 1–5 Complete Notes"
                         disabled={submitting}
+                        className="h-11 sm:h-10"
                         {...field}
                         onChange={(event) => {
                           field.onChange(event);

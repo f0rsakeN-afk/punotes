@@ -8,6 +8,7 @@ import { Download, Eye, FileSearch, FileText, Filter, X } from "lucide-react";
 import { useAuth } from "@/components/shared/AuthProvider";
 
 import { Button } from "@/components/ui/button";
+import { AdSlot } from "@/components/ads/AdSlot";
 import { getDownloadUrl } from "@/utils/googleDrive";
 import {
   Breadcrumb,
@@ -29,6 +30,7 @@ import {
   requestHrefForPreference,
 } from "@/lib/academicOptions";
 import { trackUsageEvent } from "@/lib/usageClient";
+import { resourceElementId, useFocusTarget } from "@/hooks/useFocusTarget";
 import {
   ResourceCard,
   ResourceGrid,
@@ -98,6 +100,7 @@ export function SearchNotesClient({
   const [activeSubject, setActiveSubject] = useState<string | null>(null);
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const { user, isLoading: authLoading } = useAuth();
+  const focusHighlightId = useFocusTarget();
 
   // Merge case and whitespace variants ("ai" and "AI") into one filter chip.
   // Keep the variant used most often as its label.
@@ -162,7 +165,11 @@ export function SearchNotesClient({
 
   return (
     <>
-      <AuthGateDialog open={authGateOpen} onOpenChange={setAuthGateOpen} />
+      <AuthGateDialog
+        open={authGateOpen}
+        onOpenChange={setAuthGateOpen}
+        resourceLabel="notes"
+      />
 
       <Breadcrumb className="mb-6">
         <BreadcrumbList>
@@ -267,8 +274,29 @@ export function SearchNotesClient({
               ? "Nothing matches your current search and filters."
               : "Notes for this semester will appear here once they are uploaded."
           }
-          actionLabel="Request this resource"
-          actionHref={requestHref}
+          action={
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {query || activeSubject ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    setQuery("");
+                    setActiveSubject(null);
+                  }}
+                >
+                  Clear filters
+                </Button>
+              ) : null}
+              <Button
+                asChild
+                size="sm"
+                variant={query || activeSubject ? "outline" : "default"}
+              >
+                <Link href={requestHref}>Request this resource</Link>
+              </Button>
+            </div>
+          }
         />
       ) : (
         <ResourceGrid>
@@ -280,6 +308,8 @@ export function SearchNotesClient({
             return (
             <ResourceCard
               key={note.id}
+              id={resourceElementId(note.id)}
+              highlighted={focusHighlightId === note.id}
               icon={FileText}
               title={note.name}
               subtitle={
@@ -361,6 +391,10 @@ export function SearchNotesClient({
           })}
         </ResourceGrid>
       )}
+
+      {!isLoading && filtered.length > 0 ? (
+        <AdSlot placement="listing" className="mt-10" />
+      ) : null}
     </>
   );
 }

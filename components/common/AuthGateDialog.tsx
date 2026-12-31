@@ -9,16 +9,24 @@ import { usePathname } from "next/navigation";
 interface AuthGateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Resource noun shown in the gate copy, e.g. "notes" or "resources". */
+  resourceLabel?: string;
 }
 
-export function AuthGateDialog({ open, onOpenChange }: AuthGateDialogProps) {
+export function AuthGateDialog({
+  open,
+  onOpenChange,
+  resourceLabel = "resources",
+}: AuthGateDialogProps) {
   const pathname = usePathname();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-sm">
         <DialogTitle className="sr-only">Sign in required</DialogTitle>
-        <DialogDescription className="sr-only">You need to sign in to view and download notes</DialogDescription>
+        <DialogDescription className="sr-only">
+          You need to sign in to view and download {resourceLabel}
+        </DialogDescription>
         {/* Header */}
         <div className="border-b border-line bg-muted/30 px-6 py-5">
           <div className="flex items-start gap-3">
@@ -33,7 +41,7 @@ export function AuthGateDialog({ open, onOpenChange }: AuthGateDialogProps) {
                 Sign in to continue
               </h2>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Create a free account to view and download notes.
+                Create a free account to view and download {resourceLabel}.
               </p>
             </div>
           </div>

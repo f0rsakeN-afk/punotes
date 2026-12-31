@@ -168,7 +168,8 @@ export default function UploadPYQ() {
         <DialogTitle>Upload Past Questions</DialogTitle>
         <DialogDescription>
           Drop the question paper first — we&apos;ll fill in the year, semester
-          and branch from its name. Edit anything before publishing.
+          and branch from its name. All fields are required; edit anything
+          before publishing.
         </DialogDescription>
       </DialogHeader>
 
@@ -187,7 +188,7 @@ export default function UploadPYQ() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
-                        Semester
+                        Semester <span className="text-destructive" aria-hidden="true">*</span>
                         {autoFields.semester && <AutoBadge />}
                       </FormLabel>
                       <FormControl>
@@ -201,7 +202,7 @@ export default function UploadPYQ() {
                         >
                           <SelectTrigger
                             aria-label="Select semester"
-                            className="w-full"
+                            className="h-11 w-full sm:h-10"
                           >
                             <SelectValue placeholder="Select semester" />
                           </SelectTrigger>
@@ -225,7 +226,7 @@ export default function UploadPYQ() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-2">
-                        Exam year
+                        Exam year <span className="text-destructive" aria-hidden="true">*</span>
                         {autoFields.year && <AutoBadge />}
                       </FormLabel>
                       <FormControl>
@@ -235,6 +236,7 @@ export default function UploadPYQ() {
                           maxLength={4}
                           placeholder="e.g., 2025"
                           disabled={submitting}
+                          className="h-11 sm:h-10"
                           {...field}
                           onChange={(event) => {
                             field.onChange(
@@ -256,7 +258,7 @@ export default function UploadPYQ() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="flex items-center gap-2">
-                      Branch
+                      Branch <span className="text-destructive" aria-hidden="true">*</span>
                       {autoFields.branch && <AutoBadge />}
                     </FormLabel>
                     <FormControl>
@@ -270,7 +272,7 @@ export default function UploadPYQ() {
                       >
                         <SelectTrigger
                           aria-label="Select branch"
-                          className="w-full"
+                          className="h-11 w-full sm:h-10"
                         >
                           <SelectValue placeholder="Select branch" />
                         </SelectTrigger>
