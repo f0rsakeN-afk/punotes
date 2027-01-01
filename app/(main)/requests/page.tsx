@@ -6,19 +6,35 @@ import {
   parseResourceRequestPrefill,
   type ResourceRequestPrefill,
 } from "@/lib/resourceRequests";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+} from "@/lib/seo";
+import { MAIN_SITE_URL, PERSON_NAME, SITE_URL } from "@/lib/site";
 import RequestsClient from "./requests-client";
 
 export const metadata: Metadata = {
   title: "Request a Resource",
   description:
     "Can't find notes, syllabus, or past questions for your branch and semester? Request a resource and help us prioritize what PuNotes adds next.",
+  authors: [{ name: PERSON_NAME, url: MAIN_SITE_URL }],
   alternates: { canonical: "/requests" },
   openGraph: {
     title: "Request a Resource | PuNotes",
     description:
       "Tell us which notes, syllabus, or past questions you need for your Purbanchal University semester.",
-    url: "https://punotes.vercel.app/requests",
+    url: `${SITE_URL}/requests`,
+    siteName: "PuNotes",
+    locale: "en_US",
     type: "website",
+    images: DEFAULT_OG_IMAGES,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Request a Resource | PuNotes",
+    description:
+      "Tell us which notes, syllabus, or past questions you need for your Purbanchal University semester.",
+    images: DEFAULT_TWITTER_IMAGES,
   },
 };
 

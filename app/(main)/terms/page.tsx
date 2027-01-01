@@ -2,10 +2,35 @@ import type { Metadata } from "next";
 import { AlertTriangle, FileText, Shield } from "lucide-react";
 
 import { LegalPage, type LegalSection } from "@/components/shared/LegalPage";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+} from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "Terms and conditions for using PuNotes.",
+  description:
+    "Terms and conditions for using PuNotes, the free Purbanchal University study resource library by Naresh Rajbanshi.",
+  alternates: { canonical: "/terms" },
+  openGraph: {
+    title: "Terms of Service | PuNotes",
+    description:
+      "Terms and conditions for using PuNotes and its free Purbanchal University study resources.",
+    url: `${SITE_URL}/terms`,
+    siteName: "PuNotes",
+    locale: "en_US",
+    type: "website",
+    images: DEFAULT_OG_IMAGES,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Terms of Service | PuNotes",
+    description:
+      "Terms and conditions for using PuNotes and its free Purbanchal University study resources.",
+    images: DEFAULT_TWITTER_IMAGES,
+  },
+  robots: { index: true, follow: true },
 };
 
 const lastUpdated = "December 13, 2026";

@@ -8,6 +8,7 @@ import { FilterChip } from "@/components/shared/FilterChip";
 import { SearchInput } from "@/components/shared/SearchInput";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { Button } from "@/components/ui/button";
 
 const branches = [
   "Computer Engineering",
@@ -73,6 +74,14 @@ export default function BranchesPage() {
       <PageHeader
         title="Explore Branches"
         description="Choose your department to access notes, syllabus, and past questions."
+        action={
+          <Button asChild variant="outline" size="sm">
+            <Link href="/subjects">
+              <Layers className="mr-1.5 size-3.5" aria-hidden="true" />
+              Browse by subject
+            </Link>
+          </Button>
+        }
         className="mb-8"
       />
 

@@ -232,10 +232,10 @@ export default async function AboutPage() {
                 <a
                   href="https://nareshrajbanshi.com.np"
                   target="_blank"
-                  rel="author noopener"
+                  rel="author me noopener"
                   className="group inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-foreground underline decoration-line decoration-1 underline-offset-4 transition-colors duration-200 outline-none hover:text-primary hover:decoration-primary/40 focus-visible:ring-2 focus-visible:ring-ring/40"
                 >
-                  Portfolio
+                  nareshrajbanshi.com.np
                   <ArrowUpRightIcon
                     className="size-3.5 text-muted-foreground transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
                     aria-hidden="true"

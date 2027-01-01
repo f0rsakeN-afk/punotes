@@ -1,4 +1,5 @@
 const ALLOWED_ORIGINS = [
+  "https://notes.nareshrajbanshi.com.np",
   "https://punotes.vercel.app",
   "https://nareshrajbanshi.com.np",
 ];

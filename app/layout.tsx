@@ -2,8 +2,21 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import { LazyToaster } from "@/components/shared/LazyToaster";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { caveat, hankenGrotesk } from "@/lib/fonts";
 import { getAdSenseClient } from "@/lib/ads";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+  siteGraphJsonLd,
+} from "@/lib/seo";
+import {
+  MAIN_SITE_URL,
+  PERSON_NAME,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/site";
 
 export const viewport: Viewport = {
   themeColor: [
@@ -16,13 +29,12 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://punotes.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "PuNotes | Purbanchal University Notes, Syllabus & PYQs",
+    default: "PuNotes by Naresh Rajbanshi | Purbanchal University Notes, Syllabus & PYQs",
     template: "%s | PuNotes",
   },
-  description:
-    "Your one-stop destination for Purbanchal University (PU) notes, syllabus, previous year questions (PYQs), and academic resources for all engineering branches and semesters. Download PDFs for free.",
+  description: SITE_DESCRIPTION,
   keywords: [
     "Purbanchal University",
     "PU Notes",
@@ -38,13 +50,14 @@ export const metadata: Metadata = {
     "Academic Resources",
     "PU PDF Downloads",
     "Purbanchal University Engineering Syllabus",
+    "Naresh Rajbanshi",
+    "PuNotes by Naresh Rajbanshi",
+    "nareshrajbanshi.com.np",
   ],
-  authors: [{ name: "Naresh Rajbanshi", url: "https://nareshrajbanshi.com.np" }],
-  creator: "Naresh Rajbanshi",
-  publisher: "PuNotes",
-  alternates: {
-    canonical: "/",
-  },
+  authors: [{ name: PERSON_NAME, url: MAIN_SITE_URL }],
+  creator: PERSON_NAME,
+  publisher: SITE_NAME,
+  category: "Education",
   manifest: "/manifest.json",
   other: {
     "google-adsense-account": getAdSenseClient(),
@@ -52,26 +65,17 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://punotes.vercel.app",
-    siteName: "PuNotes",
-    title: "PuNotes | Purbanchal University Academic Resources",
-    description:
-      "Access comprehensive notes, syllabus, and question papers for Purbanchal University engineering students. The ultimate academic companion.",
-    images: [
-      {
-        url: "/logo.webp",
-        width: 512,
-        height: 512,
-        alt: "PuNotes - Purbanchal University Resources",
-      },
-    ],
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: "PuNotes by Naresh Rajbanshi | PU Notes, Syllabus & PYQs",
+    description: SITE_DESCRIPTION,
+    images: DEFAULT_OG_IMAGES,
   },
   twitter: {
     card: "summary_large_image",
-    title: "PuNotes | Purbanchal University Notes & Syllabus",
-    description:
-      "The best academic resource for Purbanchal University students. Get notes, syllabus, and PYQs instantly.",
-    images: ["/logo.webp"],
+    title: "PuNotes by Naresh Rajbanshi | PU Notes & Syllabus",
+    description: SITE_DESCRIPTION,
+    images: DEFAULT_TWITTER_IMAGES,
     creator: "@punotes",
   },
   icons: {
@@ -97,54 +101,6 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const organizationJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "PuNotes",
-    "url": "https://punotes.vercel.app",
-    "logo": "https://punotes.vercel.app/logo.webp",
-    "description": "Free academic resources for Purbanchal University students - notes, syllabus, and past year questions.",
-    "founder": {
-      "@type": "Person",
-      "name": "Naresh Rajbanshi",
-      "alternateName": "f0rsakeN-afk",
-      "url": "https://nareshrajbanshi.com.np",
-      "sameAs": [
-        "https://github.com/f0rsakeN-afk",
-        "https://nareshrajbanshi.com.np",
-      ],
-    },
-    "sameAs": [
-      "https://github.com/f0rsakeN-afk/punotes",
-      "https://nareshrajbanshi.com.np",
-    ],
-  };
-
-  const websiteJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "PuNotes",
-    "url": "https://punotes.vercel.app",
-    "description": "Free academic resources for Purbanchal University students.",
-    "publisher": {
-      "@type": "Organization",
-      "name": "PuNotes",
-      "logo": {
-        "@type": "ImageObject",
-        "url": "https://punotes.vercel.app/logo.webp",
-      },
-    },
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": {
-        "@type": "EntryPoint",
-        "urlTemplate": "https://punotes.vercel.app/search?q={search_term_string}",
-      },
-      "query-input": "required name=search_term_string",
-      "description": "Search for study notes and resources",
-    },
-  };
-
   return (
     <html
       lang="en"
@@ -172,14 +128,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
         <meta name="apple-mobile-web-app-title" content="PuNotes" />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
-        />
+        <JsonLd data={siteGraphJsonLd()} />
       </head>
       <body className="antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>

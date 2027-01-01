@@ -14,6 +14,7 @@ export const CONTENT_CACHE_KEYS = {
   syllabusAllPrefix: "syllabus:all",
   searchAll: "search:all",
   searchQueryPrefix: "search:query:",
+  subjectsPrefix: "subjects:",
   statsAbout: "stats:about",
   analyticsStats: "analytics:stats",
   feedbackAll: "feedback:all:v3",
@@ -61,8 +62,17 @@ export async function invalidateStatsCaches(): Promise<void> {
   safeRevalidatePath("/about");
 }
 
+async function invalidateSubjectCaches(): Promise<void> {
+  await cacheDeletePattern(`${CONTENT_CACHE_KEYS.subjectsPrefix}*`);
+  safeRevalidatePath("/(main)/subjects", "layout");
+}
+
 async function invalidateDiscoveryCaches(): Promise<void> {
-  await Promise.allSettled([invalidateSearchCaches(), invalidateStatsCaches()]);
+  await Promise.allSettled([
+    invalidateSearchCaches(),
+    invalidateStatsCaches(),
+    invalidateSubjectCaches(),
+  ]);
 }
 
 export async function invalidateNotesContent(
@@ -97,7 +107,10 @@ export async function invalidateSyllabusContent(): Promise<void> {
 
 export async function invalidateReadmeContent(slug?: string): Promise<void> {
   safeRevalidateTag("readme-content", { expire: 0 });
-  await invalidateSearchCaches();
+  await Promise.allSettled([
+    invalidateSearchCaches(),
+    invalidateSubjectCaches(),
+  ]);
   if (slug) {
     safeRevalidatePath(`/notes/${slug}`);
   } else {
@@ -123,6 +136,9 @@ export async function invalidatePublicContributorContent(): Promise<void> {
   safeRevalidatePath("/syllabus");
   safeRevalidatePath("/pyqs");
   safeRevalidatePath("/(main)/pdfs", "layout");
+  // Contributor names/avatars are attached after base subject cache reads;
+  // revalidate subject routes so updated public profiles are reflected.
+  safeRevalidatePath("/(main)/subjects", "layout");
 }
 
 /**

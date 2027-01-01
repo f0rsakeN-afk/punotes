@@ -26,7 +26,7 @@ export default function DesignPreviewPage() {
       </div>
       <AuthGateDialog open={authOpen} onOpenChange={setAuthOpen} />
       <ShareQRDialog
-        url="https://punotes.vercel.app/pdfs/Computer%20Engineering/3"
+        url="https://notes.nareshrajbanshi.com.np/pdfs/Computer%20Engineering/3"
         title="Data Structures Notes - Semester 3"
         open={shareOpen}
         onOpenChange={setShareOpen}

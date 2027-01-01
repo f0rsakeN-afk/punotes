@@ -11,10 +11,35 @@ import {
 } from "lucide-react";
 
 import { LegalPage, type LegalSection } from "@/components/shared/LegalPage";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+} from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Privacy policy for PuNotes.",
+  description:
+    "Privacy policy for PuNotes, the free Purbanchal University study resource library by Naresh Rajbanshi.",
+  alternates: { canonical: "/privacy" },
+  openGraph: {
+    title: "Privacy Policy | PuNotes",
+    description:
+      "How PuNotes collects, uses, and protects information for Purbanchal University students.",
+    url: `${SITE_URL}/privacy`,
+    siteName: "PuNotes",
+    locale: "en_US",
+    type: "website",
+    images: DEFAULT_OG_IMAGES,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Privacy Policy | PuNotes",
+    description:
+      "How PuNotes collects, uses, and protects information for Purbanchal University students.",
+    images: DEFAULT_TWITTER_IMAGES,
+  },
+  robots: { index: true, follow: true },
 };
 
 const lastUpdated = "December 31, 2026";

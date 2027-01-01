@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { FileSearch, ScrollText, Eye } from "lucide-react";
@@ -26,7 +26,8 @@ import { formatFileSize, formatResourceDate } from "@/lib/resourceMeta";
 import type { PublicUserProfile } from "@/lib/userProfile";
 import { requestHrefForPreference } from "@/lib/academicOptions";
 import { trackUsageEvent } from "@/lib/usageClient";
-import { resourceElementId, useFocusTarget } from "@/hooks/useFocusTarget";
+import { resourceElementId } from "@/hooks/useFocusTarget";
+import { FocusTargetSync } from "@/components/shared/FocusTargetSync";
 
 const PDFViewerDialog = dynamic(
   () => import("@/components/common/PDFViewerDialog").then((m) => m.PDFViewerDialog),
@@ -64,7 +65,7 @@ export function SearchPYQClient({
   isLoading?: boolean;
 }) {
   const [query, setQuery] = useState("");
-  const focusHighlightId = useFocusTarget();
+  const [focusHighlightId, setFocusHighlightId] = useState<string | null>(null);
 
   const filtered = initialData.filter((el) =>
     `${toOrdinalWord(Number(el.semester))} ${el.semester} ${el.branch} ${formatFileSize(el.fileSize)} ${el.year}`
@@ -74,6 +75,9 @@ export function SearchPYQClient({
 
   return (
     <>
+      <Suspense fallback={null}>
+        <FocusTargetSync onFocus={setFocusHighlightId} />
+      </Suspense>
       <div className="frame-line-bottom mb-8 pb-6">
         <SearchInput
           value={query}

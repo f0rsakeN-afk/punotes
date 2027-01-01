@@ -6,14 +6,26 @@ import { attachPublicContributors } from "@/lib/publicLinks";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { FavoritesProvider } from "@/hooks/useFavorites";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+  absoluteUrl,
+  breadcrumbListJsonLd,
+  collectionPageJsonLd,
+} from "@/lib/seo";
+import { MAIN_SITE_URL, PERSON_NAME, SITE_URL } from "@/lib/site";
 import { SearchPYQClient as PyqsClient } from "./pyqs-client";
 
 export const revalidate = 3600;
 
+const PAGE_TITLE = "Past Year Questions – Purbanchal University PYQs";
+const PAGE_DESCRIPTION =
+  "Download previous year question papers (PYQs) for Purbanchal University, all branches and semesters covered. Computer Engineering, Civil, Electrical, BCA, BIT and more.";
+
 export const metadata: Metadata = {
-  title: "Past Year Questions – Purbanchal University PYQs",
-  description:
-    "Download previous year question papers (PYQs) for Purbanchal University, all branches and semesters covered. Computer Engineering, Civil, Electrical, BCA, BIT and more.",
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   keywords: [
     "PU PYQs",
     "Purbanchal University Past Questions",
@@ -33,21 +45,24 @@ export const metadata: Metadata = {
     "PU Final Year Papers",
     "Semester Papers PU Nepal",
   ],
+  authors: [{ name: PERSON_NAME, url: MAIN_SITE_URL }],
   alternates: { canonical: "/pyqs" },
   openGraph: {
     title: "Past Year Questions | PuNotes",
     description:
       "Free PYQ downloads for all Purbanchal University branches and semesters.",
-    url: "https://punotes.vercel.app/pyqs",
+    url: `${SITE_URL}/pyqs`,
     siteName: "PuNotes",
     locale: "en_US",
     type: "website",
+    images: DEFAULT_OG_IMAGES,
   },
   twitter: {
     card: "summary_large_image",
     title: "PU Past Year Questions | PuNotes",
     description:
       "Download free previous year question papers for Purbanchal University, all branches and semesters.",
+    images: DEFAULT_TWITTER_IMAGES,
   },
   robots: { index: true, follow: true },
 };
@@ -80,6 +95,23 @@ export default async function PyqsPage() {
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbListJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Past Questions", path: "/pyqs" },
+          ]),
+          collectionPageJsonLd({
+            name: PAGE_TITLE,
+            description: PAGE_DESCRIPTION,
+            path: "/pyqs",
+            items: pyqsData.map((item) => ({
+              name: `Semester ${item.semester} · ${item.branch} (${item.year})`,
+              url: `${absoluteUrl("/pyqs")}#resource-${item.id}`,
+            })),
+          }),
+        ]}
+      />
       <div className="mb-8">
         <PageHeader
           title="Past Questions"

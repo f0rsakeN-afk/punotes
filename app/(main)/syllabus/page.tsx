@@ -6,12 +6,24 @@ import { attachPublicContributors } from "@/lib/publicLinks";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { FavoritesProvider } from "@/hooks/useFavorites";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+  absoluteUrl,
+  breadcrumbListJsonLd,
+  collectionPageJsonLd,
+} from "@/lib/seo";
+import { MAIN_SITE_URL, PERSON_NAME, SITE_URL } from "@/lib/site";
 import { SearchSyllabusClient as SyllabusClient } from "./syllabus-client";
 
+const PAGE_TITLE = "Syllabus – Purbanchal University Complete Syllabus";
+const PAGE_DESCRIPTION =
+  "Browse and download the official Purbanchal University syllabus for all engineering branches, Computer, Civil, Electrical, Electronics, BCA, and BIT. Updated semester-wise curriculum.";
+
 export const metadata: Metadata = {
-  title: "Syllabus – Purbanchal University Complete Syllabus",
-  description:
-    "Browse and download the official Purbanchal University syllabus for all engineering branches, Computer, Civil, Electrical, Electronics, BCA, and BIT. Updated semester-wise curriculum.",
+  title: PAGE_TITLE,
+  description: PAGE_DESCRIPTION,
   keywords: [
     "PU Syllabus",
     "Purbanchal University Syllabus",
@@ -30,21 +42,24 @@ export const metadata: Metadata = {
     "Semester Syllabus PU",
     "Engineering Syllabus Download",
   ],
+  authors: [{ name: PERSON_NAME, url: MAIN_SITE_URL }],
   alternates: { canonical: "/syllabus" },
   openGraph: {
     title: "Syllabus | PuNotes",
     description:
       "Official Purbanchal University syllabus for all branches and semesters.",
-    url: "https://punotes.vercel.app/syllabus",
+    url: `${SITE_URL}/syllabus`,
     siteName: "PuNotes",
     locale: "en_US",
     type: "website",
+    images: DEFAULT_OG_IMAGES,
   },
   twitter: {
     card: "summary_large_image",
     title: "PU Syllabus All Branches | PuNotes",
     description:
       "Download official Purbanchal University syllabus for Computer, Civil, Electrical, Electronics, BCA, BIT.",
+    images: DEFAULT_TWITTER_IMAGES,
   },
   robots: { index: true, follow: true },
 };
@@ -78,6 +93,23 @@ export default async function SyllabusPage() {
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbListJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Syllabus", path: "/syllabus" },
+          ]),
+          collectionPageJsonLd({
+            name: PAGE_TITLE,
+            description: PAGE_DESCRIPTION,
+            path: "/syllabus",
+            items: syllabusData.map((item) => ({
+              name: `Semester ${item.semester} · ${item.branch}`,
+              url: `${absoluteUrl("/syllabus")}#resource-${item.id}`,
+            })),
+          }),
+        ]}
+      />
       <div className="mb-8">
         <PageHeader
           title="Syllabus"

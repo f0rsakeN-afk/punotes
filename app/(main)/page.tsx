@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import { HomeSections } from "@/components/home/HomeSections";
+import { DEFAULT_OG_IMAGES, DEFAULT_TWITTER_IMAGES } from "@/lib/seo";
+import { MAIN_SITE_URL, PERSON_NAME } from "@/lib/site";
 
 // Stats and analytics remain cached independently via unstable_cache; the
 // page reads the optional session to render the signed-in My Semester summary.
 
 export const metadata: Metadata = {
-  title: "Purbanchal University Notes, Syllabus & PYQs",
+  title: {
+    absolute:
+      "PuNotes by Naresh Rajbanshi | Purbanchal University Notes, Syllabus & PYQs",
+  },
   description:
-    "Your one-stop destination for Purbanchal University (PU) notes, syllabus, previous year questions (PYQs), and academic resources for all engineering branches and semesters. Download PDFs for free.",
+    "Free Purbanchal University (PU) notes, syllabus, previous year questions (PYQs), and academic resources for every branch and semester. Created by Naresh Rajbanshi.",
   keywords: [
     "PuNotes",
     "Purbanchal University Notes",
@@ -25,24 +30,29 @@ export const metadata: Metadata = {
     "Free Engineering Notes Nepal",
     "PU Study Materials",
     "Semester Notes PU",
+    "Naresh Rajbanshi",
+    "PuNotes by Naresh Rajbanshi",
+    "nareshrajbanshi.com.np",
   ],
-  authors: [{ name: "Naresh Rajbanshi", url: "https://nareshrajbanshi.com.np" }],
-  creator: "Naresh Rajbanshi",
+  authors: [{ name: PERSON_NAME, url: MAIN_SITE_URL }],
+  creator: PERSON_NAME,
   alternates: { canonical: "/" },
   openGraph: {
-    title: "PuNotes | Free Notes & Resources for PU Students",
+    title: "PuNotes by Naresh Rajbanshi | Free PU Notes & Resources",
     description:
-      "Access comprehensive study materials, syllabus, and past questions for Purbanchal University, all free.",
-    url: "https://punotes.vercel.app",
+      "Access free study materials, syllabus, and past questions for Purbanchal University, all branches and semesters.",
+    url: "https://notes.nareshrajbanshi.com.np",
     siteName: "PuNotes",
     locale: "en_US",
     type: "website",
+    images: DEFAULT_OG_IMAGES,
   },
   twitter: {
     card: "summary_large_image",
-    title: "PuNotes | Free PU Notes, Syllabus & PYQs",
+    title: "PuNotes by Naresh Rajbanshi | Free PU Notes, Syllabus & PYQs",
     description:
       "Download free study materials, syllabus, and past year questions for Purbanchal University, all branches and semesters.",
+    images: DEFAULT_TWITTER_IMAGES,
     creator: "@punotes",
   },
   robots: { index: true, follow: true },

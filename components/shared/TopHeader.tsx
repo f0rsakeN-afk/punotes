@@ -37,6 +37,7 @@ function loadMobileMenu() {
 
 const navItems = [
   { name: "Notes", route: "/pdfs" },
+  { name: "Subjects", route: "/subjects" },
   { name: "Syllabus", route: "/syllabus" },
   { name: "Past Questions", route: "/pyqs" },
   { name: "Share", route: "/share" },

@@ -1,10 +1,10 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import { Suspense, useDeferredValue, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Download, Eye, FileSearch, FileText, Filter, X } from "lucide-react";
+import { Download, Eye, FileSearch, FileText, Filter, Layers, X } from "lucide-react";
 import { useAuth } from "@/components/shared/AuthProvider";
 
 import { Button } from "@/components/ui/button";
@@ -29,8 +29,19 @@ import {
   normalizeAcademicSemester,
   requestHrefForPreference,
 } from "@/lib/academicOptions";
+import {
+  branchFromRouteParam,
+  buildSubjectSummaries,
+  canonicalBranchLabel,
+  cleanSubjectLabel,
+  normalizeSemesterLabel,
+  semesterSubjectsHref,
+  subjectHref,
+  subjectSlug,
+} from "@/lib/subjects";
 import { trackUsageEvent } from "@/lib/usageClient";
-import { resourceElementId, useFocusTarget } from "@/hooks/useFocusTarget";
+import { resourceElementId } from "@/hooks/useFocusTarget";
+import { FocusTargetSync } from "@/components/shared/FocusTargetSync";
 import {
   ResourceCard,
   ResourceGrid,
@@ -76,9 +87,7 @@ interface NotesData {
   contributor: PublicUserProfile | null;
 }
 
-const subjectOf = (note: NotesData) => note.subject?.trim() ?? "";
-const subjectKeyOf = (note: NotesData) =>
-  subjectOf(note).toLowerCase().replace(/\s+/g, " ");
+const subjectSlugOf = (note: NotesData) => subjectSlug(note.subject);
 
 export function SearchNotesClient({
   initialData,
@@ -92,6 +101,8 @@ export function SearchNotesClient({
   const formattedBranch = decodedBranch
     .replace(/-/g, " ")
     .replace(/\b\w/g, (c) => c.toUpperCase());
+  const routeBranch = canonicalBranchLabel(branchFromRouteParam(branch));
+  const routeSemester = normalizeSemesterLabel(semester);
 
   const [query, setQuery] = useState("");
   // Keep typing responsive while filtering a long semester list in the
@@ -100,42 +111,29 @@ export function SearchNotesClient({
   const [activeSubject, setActiveSubject] = useState<string | null>(null);
   const [authGateOpen, setAuthGateOpen] = useState(false);
   const { user, isLoading: authLoading } = useAuth();
-  const focusHighlightId = useFocusTarget();
+  const [focusHighlightId, setFocusHighlightId] = useState<string | null>(null);
 
-  // Merge case and whitespace variants ("ai" and "AI") into one filter chip.
-  // Keep the variant used most often as its label.
-  const { subjects, subjectLabels } = useMemo(() => {
-    const groups = new Map<string, Map<string, number>>();
-    for (const note of initialData) {
-      const raw = subjectOf(note);
-      if (!raw) continue;
-      const key = raw.toLowerCase().replace(/\s+/g, " ");
-      const variants = groups.get(key) ?? new Map<string, number>();
-      variants.set(raw, (variants.get(raw) ?? 0) + 1);
-      groups.set(key, variants);
-    }
-    const labels = new Map<string, string>();
-    const list: { key: string; label: string }[] = [];
-    for (const [key, variants] of groups) {
-      const [label] = Array.from(variants.entries()).sort(
-        (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
-      )[0];
-      labels.set(key, label);
-      list.push({ key, label });
-    }
-    list.sort((a, b) => a.label.localeCompare(b.label));
-    return { subjects: list, subjectLabels: labels };
-  }, [initialData]);
+  // Merge case and punctuation variants ("ai" and "AI", "CAD " and "CAD")
+  // into one filter chip. Keep the variant used most often as its label.
+  const subjects = useMemo(
+    () => buildSubjectSummaries(initialData),
+    [initialData]
+  );
+  const subjectLabels = useMemo(
+    () => new Map(subjects.map((subject) => [subject.slug, subject.label])),
+    [subjects]
+  );
 
   const filtered = useMemo(() => {
     const normalizedQuery = deferredQuery.trim().toLowerCase();
     return initialData.filter((n) => {
-      const key = subjectKeyOf(n);
-      const subject = subjectLabels.get(key) ?? subjectOf(n);
+      const slug = subjectSlugOf(n);
+      const subject =
+        subjectLabels.get(slug) ?? cleanSubjectLabel(n.subject);
       const matchesQuery =
         !normalizedQuery ||
         `${n.name} ${subject}`.toLowerCase().includes(normalizedQuery);
-      const matchesSubject = !activeSubject || key === activeSubject;
+      const matchesSubject = !activeSubject || slug === activeSubject;
       return matchesQuery && matchesSubject;
     });
   }, [initialData, deferredQuery, activeSubject, subjectLabels]);
@@ -165,6 +163,9 @@ export function SearchNotesClient({
 
   return (
     <>
+      <Suspense fallback={null}>
+        <FocusTargetSync onFocus={setFocusHighlightId} />
+      </Suspense>
       <AuthGateDialog
         open={authGateOpen}
         onOpenChange={setAuthGateOpen}
@@ -216,27 +217,34 @@ export function SearchNotesClient({
           aria-label="Search notes by name or subject"
         />
 
-        {subjects.length > 0 && (
-          <div className="scrollbar-hide -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+        <div className="scrollbar-hide -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+          {subjects.length > 0 && (
             <FilterChip active={!activeSubject} onClick={() => setActiveSubject(null)}>
               <Filter className="size-3" aria-hidden="true" />
               All
             </FilterChip>
-            {subjects.map((subject) => (
-              <FilterChip
-                key={subject.key}
-                active={activeSubject === subject.key}
-                onClick={() =>
-                  setActiveSubject(
-                    activeSubject === subject.key ? null : subject.key
-                  )
-                }
-              >
-                {subject.label}
-              </FilterChip>
-            ))}
-          </div>
-        )}
+          )}
+          {subjects.map((subject) => (
+            <FilterChip
+              key={subject.slug}
+              active={activeSubject === subject.slug}
+              onClick={() =>
+                setActiveSubject(
+                  activeSubject === subject.slug ? null : subject.slug
+                )
+              }
+            >
+              {subject.label}
+            </FilterChip>
+          ))}
+          <Link
+            href={semesterSubjectsHref(routeBranch, routeSemester)}
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-primary/25 bg-primary/5 px-3.5 text-[0.8125rem] font-medium text-primary transition-[background-color,border-color] duration-150 outline-none hover:border-primary/40 hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-ring/40 sm:h-9"
+          >
+            <Layers className="size-3.5" aria-hidden="true" />
+            Subject hubs
+          </Link>
+        </div>
       </div>
 
       {activeSubject && (
@@ -256,6 +264,12 @@ export function SearchNotesClient({
           <span className="text-xs text-muted-foreground">
             {filtered.length} result{filtered.length !== 1 ? "s" : ""}
           </span>
+          <Link
+            href={subjectHref(routeBranch, routeSemester, activeSubject)}
+            className="inline-flex items-center gap-1 rounded-sm text-xs font-medium text-primary transition-colors outline-none hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            Open subject hub
+          </Link>
         </div>
       )}
 
@@ -305,6 +319,10 @@ export function SearchNotesClient({
               resourceType: "NOTES" as const,
               resourceId: note.id,
             };
+            const noteSubjectSlug = subjectSlugOf(note);
+            const noteSubjectLabel =
+              subjectLabels.get(noteSubjectSlug) ??
+              cleanSubjectLabel(note.subject);
             return (
             <ResourceCard
               key={note.id}
@@ -313,9 +331,16 @@ export function SearchNotesClient({
               icon={FileText}
               title={note.name}
               subtitle={
-                subjectLabels.get(subjectKeyOf(note)) ||
-                subjectOf(note) ||
-                undefined
+                <Link
+                  href={subjectHref(
+                    routeBranch,
+                    routeSemester,
+                    noteSubjectSlug
+                  )}
+                  className="rounded-sm underline-offset-2 transition-colors outline-none hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring/40"
+                >
+                  {noteSubjectLabel}
+                </Link>
               }
               meta={
                 <>

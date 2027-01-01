@@ -5,6 +5,15 @@ import { getCachedOrSet, buildCacheKey } from "@/lib/cache";
 import { attachPublicContributors } from "@/lib/publicLinks";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { FavoritesProvider } from "@/hooks/useFavorites";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+  absoluteUrl,
+  breadcrumbListJsonLd,
+  collectionPageJsonLd,
+} from "@/lib/seo";
+import { MAIN_SITE_URL, PERSON_NAME, SITE_URL } from "@/lib/site";
 import { SearchNotesClient as NotesClient } from "./notes-client";
 
 export const revalidate = 3600;
@@ -51,18 +60,21 @@ export async function generateMetadata({
       `PU Exam Preparation Materials`,
     ],
     alternates: { canonical: `/pdfs/${encodeURIComponent(decodedBranch)}/${semester}` },
+    authors: [{ name: PERSON_NAME, url: MAIN_SITE_URL }],
     openGraph: {
       title: `${decodedBranch} Semester ${semester} Notes`,
       description: `Access all notes for ${decodedBranch} Semester ${semester}, Purbanchal University.`,
-      url: `https://punotes.vercel.app/pdfs/${encodeURIComponent(decodedBranch)}/${semester}`,
+      url: `${SITE_URL}/pdfs/${encodeURIComponent(decodedBranch)}/${semester}`,
       siteName: "PuNotes",
       locale: "en_US",
       type: "website",
+      images: DEFAULT_OG_IMAGES,
     },
     twitter: {
       card: "summary_large_image",
       title: `${decodedBranch} S${semester} Notes`,
       description: `Free ${decodedBranch} Semester ${semester} study notes, Purbanchal University.`,
+      images: DEFAULT_TWITTER_IMAGES,
     },
     robots: { index: true, follow: true },
   };
@@ -107,14 +119,42 @@ export default async function NotesPage({
 }) {
   const { branch, semester } = await params;
   const notesData = await getNotes(branch, semester);
+  const decodedBranch = decodeURIComponent(branch).replace(/-/g, " ");
+  const formattedBranch = decodedBranch.replace(/\b\w/g, (c) => c.toUpperCase());
+  const path = `/pdfs/${encodeURIComponent(decodedBranch)}/${encodeURIComponent(semester)}`;
+  const pageTitle = `${formattedBranch} Semester ${semester} Notes`;
 
   return (
-    <QueryProvider>
-      <FavoritesProvider>
-        <Suspense fallback={null}>
+    <>
+      <JsonLd
+        data={[
+          breadcrumbListJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Notes", path: "/pdfs" },
+            {
+              name: formattedBranch,
+              path: `/pdfs/${encodeURIComponent(decodedBranch)}`,
+            },
+            { name: `Semester ${semester}`, path },
+          ]),
+          collectionPageJsonLd({
+            name: pageTitle,
+            description: `Download free study notes for ${decodedBranch}, Semester ${semester} at Purbanchal University.`,
+            path,
+            items: notesData.map((note) => ({
+              name: note.name,
+              url: `${absoluteUrl(path)}#resource-${note.id}`,
+            })),
+          }),
+        ]}
+      />
+      <QueryProvider>
+        <FavoritesProvider>
+          <Suspense fallback={null}>
             <NotesClient initialData={notesData} />
           </Suspense>
-      </FavoritesProvider>
-    </QueryProvider>
+        </FavoritesProvider>
+      </QueryProvider>
+    </>
   );
 }

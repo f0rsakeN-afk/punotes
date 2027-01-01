@@ -1,4 +1,13 @@
 import { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+  absoluteUrl,
+  breadcrumbListJsonLd,
+  collectionPageJsonLd,
+} from "@/lib/seo";
+import { MAIN_SITE_URL, PERSON_NAME, SITE_URL } from "@/lib/site";
 import BranchPage from "./branch-client";
 
 export const revalidate = 3600;
@@ -91,23 +100,58 @@ export async function generateMetadata({
       ...(branchKeywords[decoded] || []),
     ],
     alternates: { canonical: `/pdfs/${encodeURIComponent(decoded)}` },
+    authors: [{ name: PERSON_NAME, url: MAIN_SITE_URL }],
     openGraph: {
       title: `${formatted} Notes`,
       description: `Browse all semesters for ${formatted}, Purbanchal University notes and resources.`,
-      url: `https://punotes.vercel.app/pdfs/${encodeURIComponent(decoded)}`,
+      url: `${SITE_URL}/pdfs/${encodeURIComponent(decoded)}`,
       siteName: "PuNotes",
       locale: "en_US",
       type: "website",
+      images: DEFAULT_OG_IMAGES,
     },
     twitter: {
       card: "summary_large_image",
       title: `${formatted} Notes`,
       description: `Free ${formatted} study notes for Purbanchal University, all semesters.`,
+      images: DEFAULT_TWITTER_IMAGES,
     },
     robots: { index: true, follow: true },
   };
 }
 
-export default function BranchSemestersPage() {
-  return <BranchPage />;
+export default async function BranchSemestersPage({
+  params,
+}: {
+  params: Promise<{ branch: string }>;
+}) {
+  const { branch } = await params;
+  const decoded = decodeURIComponent(branch).replace(/-/g, " ");
+  const formatted = decoded.replace(/\b\w/g, (c) => c.toUpperCase());
+  const path = `/pdfs/${encodeURIComponent(decoded)}`;
+  const description = `Access free ${formatted} study notes and semester-wise PDF resources for Purbanchal University.`;
+
+  return (
+    <>
+      <JsonLd
+        data={[
+          breadcrumbListJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Notes", path: "/pdfs" },
+            { name: formatted, path },
+          ]),
+          collectionPageJsonLd({
+            name: `${formatted} Notes & PDFs`,
+            description,
+            path,
+            items: Array.from({ length: 8 }, (_, index) => ({
+              name: `Semester ${index + 1}`,
+              url: absoluteUrl(`${path}/${index + 1}`),
+            })),
+          }),
+        ]}
+      />
+      <BranchPage />
+    </>
+  );
 }

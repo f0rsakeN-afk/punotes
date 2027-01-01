@@ -1,5 +1,10 @@
 import { Metadata } from "next";
 import { QueryProvider } from "@/components/shared/QueryProvider";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+} from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 import FeedbackPage from "./feedback-client";
 
 export const metadata: Metadata = {
@@ -11,8 +16,18 @@ export const metadata: Metadata = {
     title: "Share Feedback",
     description:
       "Your feedback helps us improve. Tell us what you think about PuNotes.",
-    url: "https://punotes.vercel.app/feedback",
+    url: `${SITE_URL}/feedback`,
+    siteName: "PuNotes",
+    locale: "en_US",
     type: "website",
+    images: DEFAULT_OG_IMAGES,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Share Feedback | PuNotes",
+    description:
+      "Your feedback helps us improve. Tell us what you think about PuNotes.",
+    images: DEFAULT_TWITTER_IMAGES,
   },
   robots: { index: false, follow: true },
 };

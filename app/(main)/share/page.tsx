@@ -1,6 +1,11 @@
 import { Metadata } from "next";
 import { QueryProvider } from "@/components/shared/QueryProvider";
 import { getAboutStats } from "@/lib/stats";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+} from "@/lib/seo";
+import { MAIN_SITE_URL, PERSON_NAME, SITE_URL } from "@/lib/site";
 import ShareClient from "./share-client";
 
 export const metadata: Metadata = {
@@ -14,17 +19,22 @@ export const metadata: Metadata = {
     "Upload Syllabus Nepal",
     "f0rsakeN-afk",
   ],
+  authors: [{ name: PERSON_NAME, url: MAIN_SITE_URL }],
   alternates: { canonical: "/share" },
   openGraph: {
     title: "Share Resources",
     description: "Help the PU community by sharing study materials. Submit a Google Drive or Docs link.",
-    url: "https://punotes.vercel.app/share",
+    url: `${SITE_URL}/share`,
+    siteName: "PuNotes",
+    locale: "en_US",
     type: "website",
+    images: DEFAULT_OG_IMAGES,
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: "Share Resources",
     description: "Help the PU community by sharing study materials.",
+    images: DEFAULT_TWITTER_IMAGES,
   },
   robots: { index: true, follow: true },
 };

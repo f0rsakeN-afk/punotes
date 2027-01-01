@@ -75,6 +75,7 @@ export interface AnalyticsData {
 const STATIC_PAGE_LABELS: Record<string, string> = {
   "/": "Home",
   "/pdfs": "Notes",
+  "/subjects": "Subjects",
   "/syllabus": "Syllabus",
   "/pyqs": "Past Questions",
   "/favorites": "Favorites",
@@ -108,6 +109,13 @@ export function formatPageLabel(path: string): string {
     if (decoded[0] === "pdfs" && decoded[1]) {
       const branch = titleCase(decoded[1]);
       return decoded[2] ? `${branch} · Sem ${decoded[2]}` : branch;
+    }
+    if (decoded[0] === "subjects") {
+      if (!decoded[1]) return "Subjects";
+      const branch = titleCase(decoded[1]);
+      if (!decoded[2]) return `Subjects · ${branch}`;
+      if (!decoded[3]) return `Subjects · ${branch} · Sem ${decoded[2]}`;
+      return `${titleCase(decoded[3])} · ${branch} · Sem ${decoded[2]}`;
     }
     return titleCase(decoded.join(" · "));
   } catch {

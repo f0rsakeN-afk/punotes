@@ -24,6 +24,7 @@ function GithubIcon({ className }: { className?: string }) {
 
 const resources = [
   { title: "Browse Notes", href: "/pdfs" },
+  { title: "Browse by Subject", href: "/subjects" },
   { title: "Syllabus", href: "/syllabus" },
   { title: "Past Questions", href: "/pyqs" },
   { title: "Share Resources", href: "/share" },

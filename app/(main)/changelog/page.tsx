@@ -25,12 +25,35 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/shared/PageHeader";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+} from "@/lib/seo";
+import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Changelog",
   description:
     "New features, fixes, and polish shipping to PuNotes, the free study resource library for Purbanchal University students.",
   alternates: { canonical: "/changelog" },
+  openGraph: {
+    title: "Changelog | PuNotes",
+    description:
+      "New features, fixes, and polish shipping to PuNotes for Purbanchal University students.",
+    url: `${SITE_URL}/changelog`,
+    siteName: "PuNotes",
+    locale: "en_US",
+    type: "website",
+    images: DEFAULT_OG_IMAGES,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Changelog | PuNotes",
+    description:
+      "New features, fixes, and polish shipping to PuNotes for Purbanchal University students.",
+    images: DEFAULT_TWITTER_IMAGES,
+  },
+  robots: { index: true, follow: true },
 };
 
 type Change = {

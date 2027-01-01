@@ -1,15 +1,33 @@
 import { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { MAX_UPLOAD_SIZE_MB } from "@/lib/uploadLimits";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+  breadcrumbListJsonLd,
+  personJsonLd,
+} from "@/lib/seo";
+import {
+  MAIN_SITE_URL,
+  ORGANIZATION_ID,
+  PERSON_ID,
+  PERSON_NAME,
+  SITE_URL,
+  WEBSITE_ID,
+} from "@/lib/site";
 import AboutPage from "./about-client";
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "About – Free Academic Platform for PU Students",
+  title: "About PuNotes & Naresh Rajbanshi",
   description:
-    "Learn about PuNotes, the open-source academic platform built by Purbanchal University students. Meet the team, explore the tech stack, and understand our mission of free education.",
+    "Learn about PuNotes, the free open-source study platform for Purbanchal University students, created by Naresh Rajbanshi. Meet the maintainer, explore the stack, and read our mission.",
   keywords: [
     "PuNotes About",
+    "PuNotes Naresh Rajbanshi",
+    "Naresh Rajbanshi",
+    "nareshrajbanshi.com.np",
     "Purbanchal University Academic Platform",
     "PU Student Project",
     "Free Education Nepal",
@@ -20,46 +38,44 @@ export const metadata: Metadata = {
     "PU Student Initiative",
     "Study Materials Nepal",
     "f0rsakeN-afk",
-    "naresh rajbanshi",
   ],
-  authors: [{ name: "Naresh Rajbanshi", url: "https://nareshrajbanshi.com.np" }],
+  authors: [{ name: PERSON_NAME, url: MAIN_SITE_URL }],
   alternates: { canonical: "/about" },
   openGraph: {
-    title: "About PuNotes",
+    title: "About PuNotes & Naresh Rajbanshi",
     description:
-      "Built by PU students, for PU students. Our mission is free, accessible education for everyone.",
-    url: "https://punotes.vercel.app/about",
+      "Built by Naresh Rajbanshi and PU students. Our mission is free, accessible study resources for everyone.",
+    url: `${SITE_URL}/about`,
     siteName: "PuNotes",
     locale: "en_US",
     type: "website",
+    images: DEFAULT_OG_IMAGES,
   },
   twitter: {
-    card: "summary",
-    title: "About PuNotes",
+    card: "summary_large_image",
+    title: "About PuNotes & Naresh Rajbanshi",
     description:
-      "Free academic resources for Purbanchal University students, built by students, for students.",
+      "Free academic resources for Purbanchal University students, created by Naresh Rajbanshi.",
+    images: DEFAULT_TWITTER_IMAGES,
   },
   robots: { index: true, follow: true },
 };
 
 export default async function About() {
-  const personJsonLd = {
+  const aboutPageJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Naresh Rajbanshi",
-    alternateName: "f0rsakeN-afk",
-    url: "https://nareshrajbanshi.com.np",
-    image: "https://avatars.githubusercontent.com/u/125626718?v=4",
-    sameAs: [
-      "https://github.com/f0rsakeN-afk",
-      "https://nareshrajbanshi.com.np",
-    ],
+    "@type": "AboutPage",
+    "@id": `${SITE_URL}/about#webpage`,
+    url: `${SITE_URL}/about`,
+    name: "About PuNotes & Naresh Rajbanshi",
     description:
-      "Computer Engineering Student at Purbanchal University, Nepal. Creator of PuNotes.",
-    affiliation: {
-      "@type": "Organization",
-      name: "Purbanchal University",
-    },
+      "PuNotes is a free open-source study platform for Purbanchal University students, created by Naresh Rajbanshi.",
+    inLanguage: "en",
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": PERSON_ID },
+    mainEntity: { "@id": PERSON_ID },
+    author: { "@id": PERSON_ID },
+    publisher: { "@id": ORGANIZATION_ID },
   };
 
   const faqJsonLd = {
@@ -127,13 +143,16 @@ export default async function About() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      <JsonLd
+        data={[
+          personJsonLd(),
+          aboutPageJsonLd,
+          breadcrumbListJsonLd([
+            { name: "Home", path: "/" },
+            { name: "About", path: "/about" },
+          ]),
+          faqJsonLd,
+        ]}
       />
       <AboutPage />
     </>

@@ -39,6 +39,10 @@ describe("origin normalization", () => {
 
 describe("isAllowedOrigin", () => {
   test("allows production domains regardless of path", () => {
+    expect(isAllowedOrigin("https://notes.nareshrajbanshi.com.np")).toBe(true);
+    expect(isAllowedOrigin("https://notes.nareshrajbanshi.com.np/about")).toBe(
+      true
+    );
     expect(isAllowedOrigin("https://punotes.vercel.app")).toBe(true);
     expect(isAllowedOrigin("https://nareshrajbanshi.com.np/about")).toBe(true);
   });

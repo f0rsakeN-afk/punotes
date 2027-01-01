@@ -78,6 +78,27 @@ function HeroSection() {
         <p className="mt-6 font-handwritten -rotate-2 text-lg leading-none text-muted-foreground">
           free, always
         </p>
+
+        <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
+          Created by{" "}
+          <a
+            href="https://nareshrajbanshi.com.np"
+            target="_blank"
+            rel="author me noopener"
+            className="rounded-sm font-medium text-foreground underline decoration-line decoration-1 underline-offset-4 transition-colors outline-none hover:text-primary hover:decoration-primary/40 focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            Naresh Rajbanshi
+          </a>{" "}
+          &middot;{" "}
+          <a
+            href="https://nareshrajbanshi.com.np"
+            target="_blank"
+            rel="me noopener"
+            className="rounded-sm transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            nareshrajbanshi.com.np
+          </a>
+        </p>
       </div>
     </section>
   );
@@ -164,6 +185,16 @@ function QuickAccessSection({ stats }: { stats: AboutStatsData | null }) {
               </div>
             </Link>
           ))}
+        </div>
+        <div className="mt-4 flex justify-center sm:justify-end">
+          <Link
+            href="/subjects"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground shadow-xs transition-[border-color,color] duration-150 outline-none hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            <BookMarkedIcon className="size-3.5 text-primary" aria-hidden="true" />
+            Browse by subject
+            <ArrowUpRightIcon className="size-3.5" aria-hidden="true" />
+          </Link>
         </div>
       </div>
     </section>
