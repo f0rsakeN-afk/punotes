@@ -19,15 +19,15 @@ export interface SeoBreadcrumb {
 }
 
 export const DEFAULT_OG_IMAGE = {
-  url: "/opengraph-image",
-  width: 1200,
-  height: 630,
-  type: "image/png",
+  url: "/og.webp",
+  width: 1672,
+  height: 941,
+  type: "image/webp",
   alt: "PuNotes – Purbanchal University notes, syllabus and past questions",
 } as const;
 
 export const DEFAULT_OG_IMAGES = [DEFAULT_OG_IMAGE];
-export const DEFAULT_TWITTER_IMAGES = ["/opengraph-image"];
+export const DEFAULT_TWITTER_IMAGES = [DEFAULT_OG_IMAGE.url];
 
 export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
