@@ -3,11 +3,12 @@ import Link from "next/link";
 import { WifiOff } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "You are offline",
   description: "You are currently offline. Check your connection and try again.",
-  robots: { index: false, follow: false },
+  robots: PRIVATE_ROBOTS,
 };
 
 export default function OfflinePage() {

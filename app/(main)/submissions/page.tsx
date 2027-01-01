@@ -3,11 +3,13 @@ import { getSessionIdentity } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { PUBLIC_SUBMISSION_SELECT } from "@/lib/publicLinks";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 import SubmissionsClient from "./submissions-client";
 
 export const metadata: Metadata = {
   title: "My Submissions",
   description: "Track your submitted Google Drive and Docs links and their status",
+  robots: PRIVATE_ROBOTS,
 };
 
 export default async function SubmissionsPage() {

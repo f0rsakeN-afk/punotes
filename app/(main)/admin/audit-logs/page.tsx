@@ -5,11 +5,12 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import { getAuditLogs } from "@/lib/audit";
 import AuditLogsClient from "./audit-logs-client";
 import { AdminNav } from "@/components/shared/AdminNav";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Audit Logs",
   description: "View administrative actions and audit trail",
-  robots: { index: false, follow: false },
+  robots: PRIVATE_ROBOTS,
 };
 
 export const revalidate = 30; // ISR - revalidate every 30 seconds

@@ -4,6 +4,7 @@ import { getAboutStats } from "@/lib/stats";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
 } from "@/lib/seo";
 import { MAIN_SITE_URL, PERSON_NAME, SITE_URL } from "@/lib/site";
 import ShareClient from "./share-client";
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
     description: "Help the PU community by sharing study materials.",
     images: DEFAULT_TWITTER_IMAGES,
   },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
 };
 
 const branches = [

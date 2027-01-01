@@ -8,11 +8,12 @@ import {
 } from "@/lib/publicLinks";
 import PublicLinksClient from "./public-links-client";
 import { AdminNav } from "@/components/shared/AdminNav";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Public Link Submissions | Admin",
   description: "Review and manage public link submissions",
-  robots: { index: false, follow: false },
+  robots: PRIVATE_ROBOTS,
 };
 
 export default async function PublicLinksPage() {

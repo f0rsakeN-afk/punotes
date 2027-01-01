@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import {
   HelpCircle,
@@ -15,6 +16,12 @@ import { getCurrentUser } from "@/lib/auth";
 import { MAX_UPLOAD_SIZE_MB } from "@/lib/uploadLimits";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { AdminNav } from "@/components/shared/AdminNav";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  title: "Upload Resources",
+  robots: PRIVATE_ROBOTS,
+};
 
 export default async function Page() {
   const userData = await getCurrentUser();

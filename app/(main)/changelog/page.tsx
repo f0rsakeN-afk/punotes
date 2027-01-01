@@ -28,6 +28,7 @@ import { PageHeader } from "@/components/shared/PageHeader";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
 } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
       "New features, fixes, and polish shipping to PuNotes for Purbanchal University students.",
     images: DEFAULT_TWITTER_IMAGES,
   },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
 };
 
 type Change = {

@@ -13,6 +13,7 @@ export interface ReadmeRecord {
   branch: string | null;
   semester: string | null;
   createdAt: string;
+  updatedAt: string;
   content: string;
 }
 
@@ -78,6 +79,7 @@ export async function getReadme(slug: string): Promise<ReadmeResult> {
       branch: row.branch?.trim() || null,
       semester: row.semester?.trim() || null,
       createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
       content: normalizeReadmeContent(content),
     },
     error: false,

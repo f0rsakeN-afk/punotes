@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
   absoluteUrl,
   breadcrumbListJsonLd,
   collectionPageJsonLd,
@@ -61,7 +62,7 @@ export const metadata: Metadata = {
       "Download official Purbanchal University syllabus for Computer, Civil, Electrical, Electronics, BCA, BIT.",
     images: DEFAULT_TWITTER_IMAGES,
   },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
 };
 
 const CACHE_KEY = "syllabus:all";

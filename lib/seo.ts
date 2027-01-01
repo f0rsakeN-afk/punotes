@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import {
   MAIN_SITE_URL,
   ORGANIZATION_ID,
@@ -18,6 +20,37 @@ export interface SeoBreadcrumb {
   path: string;
 }
 
+const GOOGLEBOT_ROBOTS = {
+  index: true,
+  follow: true,
+  "max-video-preview": -1,
+  "max-image-preview": "large",
+  "max-snippet": -1,
+} as const;
+
+/**
+ * Shared robots directives keep Googlebot preview settings intact. A page-level
+ * `robots` object replaces the root layout value in Next.js metadata merging,
+ * so every indexable page must include the same Googlebot hints explicitly.
+ */
+export const INDEXABLE_ROBOTS: Metadata["robots"] = {
+  index: true,
+  follow: true,
+  googleBot: { ...GOOGLEBOT_ROBOTS },
+};
+
+export const NOINDEX_ROBOTS: Metadata["robots"] = {
+  index: false,
+  follow: true,
+  googleBot: { ...GOOGLEBOT_ROBOTS, index: false },
+};
+
+export const PRIVATE_ROBOTS: Metadata["robots"] = {
+  index: false,
+  follow: false,
+  googleBot: { ...GOOGLEBOT_ROBOTS, index: false, follow: false },
+};
+
 export const DEFAULT_OG_IMAGE = {
   url: "/og.webp",
   width: 1672,
@@ -30,7 +63,8 @@ export const DEFAULT_OG_IMAGES = [DEFAULT_OG_IMAGE];
 export const DEFAULT_TWITTER_IMAGES = [DEFAULT_OG_IMAGE.url];
 
 export function absoluteUrl(path: string): string {
-  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return normalized === "/" ? SITE_URL : `${SITE_URL}${normalized}`;
 }
 
 export function personNode() {

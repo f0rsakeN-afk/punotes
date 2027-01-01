@@ -5,6 +5,7 @@ import { LegalPage, type LegalSection } from "@/components/shared/LegalPage";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
 } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
@@ -30,7 +31,7 @@ export const metadata: Metadata = {
       "Terms and conditions for using PuNotes and its free Purbanchal University study resources.",
     images: DEFAULT_TWITTER_IMAGES,
   },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
 };
 
 const lastUpdated = "December 13, 2026";

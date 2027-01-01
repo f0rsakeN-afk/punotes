@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
   absoluteUrl,
   breadcrumbListJsonLd,
   collectionPageJsonLd,
@@ -76,7 +77,7 @@ export async function generateMetadata({
       description: `Free ${decodedBranch} Semester ${semester} study notes, Purbanchal University.`,
       images: DEFAULT_TWITTER_IMAGES,
     },
-    robots: { index: true, follow: true },
+    robots: INDEXABLE_ROBOTS,
   };
 }
 

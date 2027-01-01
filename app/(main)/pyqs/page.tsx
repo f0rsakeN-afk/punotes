@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
   absoluteUrl,
   breadcrumbListJsonLd,
   collectionPageJsonLd,
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
       "Download free previous year question papers for Purbanchal University, all branches and semesters.",
     images: DEFAULT_TWITTER_IMAGES,
   },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
 };
 
 const CACHE_KEY = "pyqs:all";

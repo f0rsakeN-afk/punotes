@@ -25,6 +25,8 @@ import { SharedResourcesSections } from "@/components/subjects/SharedResources";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
+  NOINDEX_ROBOTS,
   absoluteUrl,
   breadcrumbListJsonLd,
   collectionPageJsonLd,
@@ -49,7 +51,7 @@ export async function generateMetadata({
     return {
       title: "Subject Not Found",
       description: "The requested subject hub could not be found.",
-      robots: { index: false, follow: true },
+      robots: NOINDEX_ROBOTS,
     };
   }
 
@@ -90,7 +92,7 @@ export async function generateMetadata({
       description,
       images: DEFAULT_TWITTER_IMAGES,
     },
-    robots: { index: true, follow: true },
+    robots: INDEXABLE_ROBOTS,
   };
 }
 

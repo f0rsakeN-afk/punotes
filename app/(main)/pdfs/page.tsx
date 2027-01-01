@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
   breadcrumbListJsonLd,
   collectionPageJsonLd,
 } from "@/lib/seo";
@@ -62,7 +63,7 @@ export const metadata: Metadata = {
       "Download free engineering notes, study materials, and resources for Purbanchal University.",
     images: DEFAULT_TWITTER_IMAGES,
   },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
 };
 
 export default function PdfsPage() {

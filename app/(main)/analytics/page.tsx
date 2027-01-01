@@ -3,6 +3,7 @@ import { QueryProvider } from "@/components/shared/QueryProvider";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
 } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import AnalyticsClient from "./analytics-client";
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
     description: "Public site performance and engagement analytics for PuNotes.",
     images: DEFAULT_TWITTER_IMAGES,
   },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
 };
 
 export default function AnalyticsPage() {

@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
   absoluteUrl,
   breadcrumbListJsonLd,
   collectionPageJsonLd,
@@ -116,7 +117,7 @@ export async function generateMetadata({
       description: `Free ${formatted} study notes for Purbanchal University, all semesters.`,
       images: DEFAULT_TWITTER_IMAGES,
     },
-    robots: { index: true, follow: true },
+    robots: INDEXABLE_ROBOTS,
   };
 }
 

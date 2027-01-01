@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { HomeSections } from "@/components/home/HomeSections";
-import { DEFAULT_OG_IMAGES, DEFAULT_TWITTER_IMAGES } from "@/lib/seo";
+import {
+  DEFAULT_OG_IMAGES,
+  DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
+} from "@/lib/seo";
 import { MAIN_SITE_URL, PERSON_NAME } from "@/lib/site";
 
 // Stats and analytics remain cached independently via unstable_cache; the
@@ -55,7 +59,7 @@ export const metadata: Metadata = {
     images: DEFAULT_TWITTER_IMAGES,
     creator: "@punotes",
   },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
 };
 
 export default function Home() {

@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import ReportsClient from "./reports-client";
 import { AdminNav } from "@/components/shared/AdminNav";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Usage Reports | Admin",
   description: "Track platform activity and engagement metrics",
-  robots: { index: false, follow: false },
+  robots: PRIVATE_ROBOTS,
 };
 
 export default async function ReportsPage() {

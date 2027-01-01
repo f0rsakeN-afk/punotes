@@ -6,11 +6,12 @@ import { getUsersDirectory } from "@/lib/adminUsersServer";
 import { PageHeader } from "@/components/shared/PageHeader";
 import AdminUsersClient from "./admin-users-client";
 import { AdminNav } from "@/components/shared/AdminNav";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "All Users",
   description: "Browse registered PuNotes members",
-  robots: { index: false, follow: false },
+  robots: PRIVATE_ROBOTS,
 };
 
 export const dynamic = "force-dynamic";

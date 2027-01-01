@@ -5,6 +5,9 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
+  NOINDEX_ROBOTS,
+  absoluteUrl,
   articleJsonLd,
   breadcrumbListJsonLd,
 } from "@/lib/seo";
@@ -33,7 +36,7 @@ export async function generateMetadata({
     return {
       title: "Note Not Found",
       description: "The requested study note could not be found.",
-      robots: { index: false, follow: true },
+      robots: NOINDEX_ROBOTS,
     };
   }
 
@@ -67,7 +70,7 @@ export async function generateMetadata({
       description: descriptor
         ? `${descriptor}, ${readme.title}. Free study notes.`
         : `${readme.title}. Free study notes.`,
-      url: path,
+      url: absoluteUrl(path),
       type: "article",
       siteName: "PuNotes",
       locale: "en_US",
@@ -84,7 +87,7 @@ export async function generateMetadata({
         : `Free study notes for ${readme.title}.`,
       images: DEFAULT_TWITTER_IMAGES,
     },
-    robots: { index: true, follow: true },
+    robots: INDEXABLE_ROBOTS,
   };
 }
 
@@ -124,6 +127,7 @@ export default async function ReadmePage({
                 : `Study notes for ${readme.title}.`,
               path,
               datePublished: readme.createdAt,
+              dateModified: readme.updatedAt,
             }),
           ]}
         />

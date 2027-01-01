@@ -14,6 +14,7 @@ import { LegalPage, type LegalSection } from "@/components/shared/LegalPage";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
 } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
       "How PuNotes collects, uses, and protects information for Purbanchal University students.",
     images: DEFAULT_TWITTER_IMAGES,
   },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
 };
 
 const lastUpdated = "December 31, 2026";

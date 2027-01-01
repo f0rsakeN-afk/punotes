@@ -3,12 +3,13 @@ import { redirect } from "next/navigation";
 import { getSessionIdentity } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { enrichFavorites } from "@/lib/favoritesServer";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 import FavoritesClient from "./favorites-client";
 
 export const metadata: Metadata = {
   title: "My Favorites",
   description: "View your saved notes, syllabus, and past questions",
-  robots: { index: false, follow: false },
+  robots: PRIVATE_ROBOTS,
 };
 
 export default async function FavoritesPage() {

@@ -8,6 +8,7 @@ import { getAdSenseClient } from "@/lib/ads";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
   siteGraphJsonLd,
 } from "@/lib/seo";
 import {
@@ -83,17 +84,7 @@ export const metadata: Metadata = {
     shortcut: "/favicon.svg",
     apple: "/icons/icon-512x512.png",
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  robots: INDEXABLE_ROBOTS,
 };
 
 export default function RootLayout({

@@ -4,6 +4,7 @@ import { MAX_UPLOAD_SIZE_MB } from "@/lib/uploadLimits";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
   breadcrumbListJsonLd,
   personJsonLd,
 } from "@/lib/seo";
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
       "Free academic resources for Purbanchal University students, created by Naresh Rajbanshi.",
     images: DEFAULT_TWITTER_IMAGES,
   },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
 };
 
 export default async function About() {

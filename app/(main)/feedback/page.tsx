@@ -3,6 +3,7 @@ import { QueryProvider } from "@/components/shared/QueryProvider";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  NOINDEX_ROBOTS,
 } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import FeedbackPage from "./feedback-client";
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
       "Your feedback helps us improve. Tell us what you think about PuNotes.",
     images: DEFAULT_TWITTER_IMAGES,
   },
-  robots: { index: false, follow: true },
+  robots: NOINDEX_ROBOTS,
 };
 
 export default function Feedback() {

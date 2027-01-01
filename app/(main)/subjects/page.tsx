@@ -19,6 +19,7 @@ import { requestHrefForPreference } from "@/lib/academicOptions";
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
   breadcrumbListJsonLd,
   collectionPageJsonLd,
 } from "@/lib/seo";
@@ -63,7 +64,7 @@ export const metadata: Metadata = {
     description: SUBJECTS_DESCRIPTION,
     images: DEFAULT_TWITTER_IMAGES,
   },
-  robots: { index: true, follow: true },
+  robots: INDEXABLE_ROBOTS,
 };
 
 export default async function SubjectsPage() {

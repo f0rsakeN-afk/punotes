@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PRIVATE_ROBOTS } from "@/lib/seo";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import {
@@ -11,7 +12,7 @@ import { AdminNav } from "@/components/shared/AdminNav";
 export const metadata: Metadata = {
   title: "Resource Requests | Admin",
   description: "Review resource requests and demand insights",
-  robots: { index: false, follow: false },
+  robots: PRIVATE_ROBOTS,
 };
 
 export default async function AdminRequestsPage() {

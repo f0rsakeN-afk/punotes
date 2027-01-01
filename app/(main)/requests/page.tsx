@@ -9,6 +9,7 @@ import {
 import {
   DEFAULT_OG_IMAGES,
   DEFAULT_TWITTER_IMAGES,
+  INDEXABLE_ROBOTS,
 } from "@/lib/seo";
 import { MAIN_SITE_URL, PERSON_NAME, SITE_URL } from "@/lib/site";
 import RequestsClient from "./requests-client";
@@ -36,6 +37,7 @@ export const metadata: Metadata = {
       "Tell us which notes, syllabus, or past questions you need for your Purbanchal University semester.",
     images: DEFAULT_TWITTER_IMAGES,
   },
+  robots: INDEXABLE_ROBOTS,
 };
 
 export default async function RequestsPage({
