@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useDeferredValue, useMemo, useState } from "react";
+import { Suspense, useCallback, useDeferredValue, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -110,6 +110,7 @@ export function SearchNotesClient({
   const deferredQuery = useDeferredValue(query);
   const [activeSubject, setActiveSubject] = useState<string | null>(null);
   const [authGateOpen, setAuthGateOpen] = useState(false);
+  const [authGateMounted, setAuthGateMounted] = useState(false);
   const { user, isLoading: authLoading } = useAuth();
   const [focusHighlightId, setFocusHighlightId] = useState<string | null>(null);
 
@@ -124,19 +125,36 @@ export function SearchNotesClient({
     [subjects]
   );
 
+  const searchIndex = useMemo(
+    () =>
+      initialData.map((note) => {
+        const slug = subjectSlugOf(note);
+        const subjectLabel =
+          subjectLabels.get(slug) ?? cleanSubjectLabel(note.subject);
+        return {
+          note,
+          slug,
+          subjectLabel,
+          searchText: `${note.name} ${subjectLabel}`.toLowerCase(),
+          tracking: {
+            resourceType: "NOTES" as const,
+            resourceId: note.id,
+          },
+        };
+      }),
+    [initialData, subjectLabels]
+  );
+
   const filtered = useMemo(() => {
     const normalizedQuery = deferredQuery.trim().toLowerCase();
-    return initialData.filter((n) => {
-      const slug = subjectSlugOf(n);
-      const subject =
-        subjectLabels.get(slug) ?? cleanSubjectLabel(n.subject);
+    return searchIndex.filter((item) => {
       const matchesQuery =
-        !normalizedQuery ||
-        `${n.name} ${subject}`.toLowerCase().includes(normalizedQuery);
-      const matchesSubject = !activeSubject || slug === activeSubject;
+        !normalizedQuery || item.searchText.includes(normalizedQuery);
+      const matchesSubject =
+        !activeSubject || item.slug === activeSubject;
       return matchesQuery && matchesSubject;
     });
-  }, [initialData, deferredQuery, activeSubject, subjectLabels]);
+  }, [searchIndex, deferredQuery, activeSubject]);
 
   const canonicalBranch = normalizeAcademicBranch(
     decodedBranch.replace(/-/g, " ")
@@ -153,24 +171,30 @@ export function SearchNotesClient({
     ...(requestSubject ? { subject: requestSubject } : {}),
   });
 
-  const handleGatedAction = (e: React.MouseEvent) => {
-    if (!user && !authLoading) {
-      e.preventDefault();
-      e.stopPropagation();
-      setAuthGateOpen(true);
-    }
-  };
+  const handleGatedAction = useCallback(
+    (e: React.MouseEvent) => {
+      if (!user && !authLoading) {
+        e.preventDefault();
+        e.stopPropagation();
+        setAuthGateMounted(true);
+        setAuthGateOpen(true);
+      }
+    },
+    [user, authLoading]
+  );
 
   return (
     <>
       <Suspense fallback={null}>
         <FocusTargetSync onFocus={setFocusHighlightId} />
       </Suspense>
-      <AuthGateDialog
-        open={authGateOpen}
-        onOpenChange={setAuthGateOpen}
-        resourceLabel="notes"
-      />
+      {authGateMounted ? (
+        <AuthGateDialog
+          open={authGateOpen}
+          onOpenChange={setAuthGateOpen}
+          resourceLabel="notes"
+        />
+      ) : null}
 
       <Breadcrumb className="mb-6">
         <BreadcrumbList>
@@ -314,15 +338,7 @@ export function SearchNotesClient({
         />
       ) : (
         <ResourceGrid>
-          {filtered.map((note) => {
-            const tracking = {
-              resourceType: "NOTES" as const,
-              resourceId: note.id,
-            };
-            const noteSubjectSlug = subjectSlugOf(note);
-            const noteSubjectLabel =
-              subjectLabels.get(noteSubjectSlug) ??
-              cleanSubjectLabel(note.subject);
+          {filtered.map(({ note, slug: noteSubjectSlug, subjectLabel: noteSubjectLabel, tracking }) => {
             return (
             <ResourceCard
               key={note.id}

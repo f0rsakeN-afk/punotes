@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { toast } from "react-hot-toast";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Download, Link2, Check, MessageCircle, Mail } from "lucide-react";
 import type { ComponentType } from "react";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { trackUsageEvent, type UsageTracking } from "@/lib/usageClient";
+import { showErrorToast } from "@/lib/toastClient";
 
 function FacebookIcon({ className }: { className?: string }) {
   return (
@@ -55,36 +55,37 @@ export function ShareQRDialog({ url, title, open, onOpenChange, tracking }: Shar
     };
   }, []);
 
-  const encodedUrl = encodeURIComponent(url);
-  const encodedTitle = encodeURIComponent(title);
+  const socials = useMemo(() => {
+    const encodedUrl = encodeURIComponent(url);
+    const encodedTitle = encodeURIComponent(title);
+    return [
+      {
+        name: "WhatsApp",
+        icon: MessageCircle,
+        href: `https://wa.me/?text=${encodedTitle}%0A%0A${encodedUrl}`,
+      },
+      {
+        name: "Facebook",
+        icon: FacebookIcon as ComponentType<{ className?: string }>,
+        href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+      },
+      {
+        name: "X",
+        icon: XIcon as ComponentType<{ className?: string }>,
+        href: `https://x.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
+      },
+      {
+        name: "Email",
+        icon: Mail,
+        href: `mailto:?subject=${encodedTitle}&body=${encodedUrl}`,
+      },
+    ];
+  }, [url, title]);
 
-  const socials = [
-    {
-      name: "WhatsApp",
-      icon: MessageCircle,
-      href: `https://wa.me/?text=${encodedTitle}%0A%0A${encodedUrl}`,
-    },
-    {
-      name: "Facebook",
-      icon: FacebookIcon as ComponentType<{ className?: string }>,
-      href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
-    },
-    {
-      name: "X",
-      icon: XIcon as ComponentType<{ className?: string }>,
-      href: `https://x.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
-    },
-    {
-      name: "Email",
-      icon: Mail,
-      href: `mailto:?subject=${encodedTitle}&body=${encodedUrl}`,
-    },
-  ];
-
-  const handleCopy = async () => {
+  const handleCopy = useCallback(async () => {
     const ok = await copyTextToClipboard(url);
     if (!ok) {
-      toast.error("Couldn't copy link. Please copy it manually.");
+      showErrorToast("Couldn't copy link. Please copy it manually.");
       return;
     }
     setCopied(true);
@@ -94,26 +95,26 @@ export function ShareQRDialog({ url, title, open, onOpenChange, tracking }: Shar
       resetTimerRef.current = null;
       setCopied(false);
     }, 2000);
-  };
+  }, [url, tracking]);
 
-  const handleNativeShare = async () => {
+  const handleNativeShare = useCallback(async () => {
     try {
       await navigator.share({ title, url });
       if (tracking) trackUsageEvent("OUTBOUND_OPEN", tracking);
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
-      toast.error("Couldn't open the share sheet.");
+      showErrorToast("Couldn't open the share sheet.");
     }
-  };
+  }, [title, url, tracking]);
 
-  const handleDownload = () => {
+  const handleDownload = useCallback(() => {
     const svg = document.getElementById(qrId);
     if (!svg) return;
     const svgData = new XMLSerializer().serializeToString(svg);
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     if (!ctx) {
-      toast.error("Couldn't download QR code");
+      showErrorToast("Couldn't download QR code");
       return;
     }
     const img = new Image();
@@ -129,9 +130,9 @@ export function ShareQRDialog({ url, title, open, onOpenChange, tracking }: Shar
       downloadLink.click();
       downloadLink.remove();
     };
-    img.onerror = () => toast.error("Couldn't download QR code");
+    img.onerror = () => showErrorToast("Couldn't download QR code");
     img.src = "data:image/svg+xml;base64," + btoa(svgData);
-  };
+  }, [qrId, title]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

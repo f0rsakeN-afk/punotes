@@ -1,10 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Check, Link2, Share2, Star } from "lucide-react";
-import { toast } from "react-hot-toast";
 import { useAuth } from "@/components/shared/AuthProvider";
 
 import { Button } from "@/components/ui/button";
@@ -12,6 +11,7 @@ import { copyTextToClipboard } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
 import { useFavorites } from "@/hooks/useFavorites";
 import { trackUsageEvent, type UsageTracking } from "@/lib/usageClient";
+import { showErrorToast } from "@/lib/toastClient";
 
 const ShareQRDialog = dynamic(
   () =>
@@ -22,7 +22,7 @@ const ShareQRDialog = dynamic(
 type ResourceType = "NOTES" | "SYLLABUS" | "PYQ";
 
 /** Star toggle shared by every resource card. */
-export function FavoriteButton({
+export const FavoriteButton = React.memo(function FavoriteButton({
   itemId,
   type,
 }: {
@@ -34,26 +34,29 @@ export function FavoriteButton({
   const [loading, setLoading] = useState(false);
   const favorited = isFavorited(type, itemId);
 
-  const handleClick = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleClick = useCallback(
+    async (e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
 
-    if (authLoading || loading) return;
+      if (authLoading || loading) return;
 
-    if (!user) {
-      toast.error("Sign in to save favorites");
-      return;
-    }
+      if (!user) {
+        showErrorToast("Sign in to save favorites");
+        return;
+      }
 
-    setLoading(true);
-    try {
-      await toggleFavorite(type, itemId);
-    } catch {
-      toast.error("Failed to update favorite");
-    } finally {
-      setLoading(false);
-    }
-  };
+      setLoading(true);
+      try {
+        await toggleFavorite(type, itemId);
+      } catch {
+        showErrorToast("Failed to update favorite");
+      } finally {
+        setLoading(false);
+      }
+    },
+    [authLoading, loading, user, toggleFavorite, type, itemId]
+  );
 
   const label = authLoading
     ? "Checking favorites access"
@@ -84,10 +87,10 @@ export function FavoriteButton({
       />
     </Button>
   );
-}
+});
 
 /** Copy the raw resource URL to the clipboard. */
-export function CopyLinkButton({
+export const CopyLinkButton = React.memo(function CopyLinkButton({
   url,
   tracking,
 }: {
@@ -106,22 +109,25 @@ export function CopyLinkButton({
     };
   }, []);
 
-  const handleCopy = async (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const ok = await copyTextToClipboard(url);
-    if (!ok) {
-      toast.error("Couldn't copy link. Please copy it manually.");
-      return;
-    }
-    setCopied(true);
-    if (tracking) trackUsageEvent("COPY_LINK", tracking);
-    if (resetTimerRef.current !== null) clearTimeout(resetTimerRef.current);
-    resetTimerRef.current = setTimeout(() => {
-      resetTimerRef.current = null;
-      setCopied(false);
-    }, 2000);
-  };
+  const handleCopy = useCallback(
+    async (e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const ok = await copyTextToClipboard(url);
+      if (!ok) {
+        showErrorToast("Couldn't copy link. Please copy it manually.");
+        return;
+      }
+      setCopied(true);
+      if (tracking) trackUsageEvent("COPY_LINK", tracking);
+      if (resetTimerRef.current !== null) clearTimeout(resetTimerRef.current);
+      resetTimerRef.current = setTimeout(() => {
+        resetTimerRef.current = null;
+        setCopied(false);
+      }, 2000);
+    },
+    [url, tracking]
+  );
 
   return (
     <Button
@@ -140,10 +146,10 @@ export function CopyLinkButton({
       )}
     </Button>
   );
-}
+});
 
 /** Open the QR / social share dialog for a resource. */
-export function ShareButton({
+export const ShareButton = React.memo(function ShareButton({
   url,
   title,
   tracking,
@@ -155,19 +161,28 @@ export function ShareButton({
   const [qrOpen, setQrOpen] = useState(false);
   const [qrMounted, setQrMounted] = useState(false);
 
+  const handleOpen = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setQrMounted(true);
+      setQrOpen(true);
+      if (tracking) trackUsageEvent("SHARE_CLICK", tracking);
+    },
+    [tracking]
+  );
+
+  const handleOpenChange = useCallback((open: boolean) => {
+    setQrOpen(open);
+  }, []);
+
   return (
     <>
       <Button
         type="button"
         variant="outline"
         size="icon-sm"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setQrMounted(true);
-          setQrOpen(true);
-          if (tracking) trackUsageEvent("SHARE_CLICK", tracking);
-        }}
+        onClick={handleOpen}
         title="Share"
         aria-label="Share"
         className="size-9 text-muted-foreground sm:size-8"
@@ -179,10 +194,10 @@ export function ShareButton({
           url={url}
           title={title}
           open={qrOpen}
-          onOpenChange={setQrOpen}
+          onOpenChange={handleOpenChange}
           tracking={tracking}
         />
       )}
     </>
   );
-}
+});

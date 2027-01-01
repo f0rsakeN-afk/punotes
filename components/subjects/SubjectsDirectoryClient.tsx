@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Layers, SearchX } from "lucide-react";
 
@@ -31,62 +31,71 @@ export function SubjectsDirectoryClient({
     [directory.branches]
   );
 
-  const visibleBranches = useMemo(
+  const indexedBranches = useMemo(
     () =>
-      directory.branches
-        .filter(
-          (branch) => activeBranch === "all" || branch.branch === activeBranch
-        )
-        .map((branch) => {
-          const semesters = branch.semesters
-            .filter((semester) => {
-              if (!normalizedQuery) return true;
-              if (branch.branch.toLowerCase().includes(normalizedQuery)) {
-                return true;
-              }
-              return (
-                `semester ${semester.semester} s${semester.semester}`
-                  .toLowerCase()
-                  .includes(normalizedQuery) ||
-                semester.subjects.some((subject) =>
-                  `${subject.label} ${subject.slug}`
-                    .toLowerCase()
-                    .includes(normalizedQuery)
-                )
-              );
-            })
-            .map((semester) => ({
-              ...semester,
-              subjects: semester.subjects.filter((subject) => {
-                if (!normalizedQuery) return true;
-                return (
-                  branch.branch.toLowerCase().includes(normalizedQuery) ||
-                  `semester ${semester.semester} s${semester.semester}`
-                    .toLowerCase()
-                    .includes(normalizedQuery) ||
-                  `${subject.label} ${subject.slug}`
-                    .toLowerCase()
-                    .includes(normalizedQuery)
-                );
-              }),
-            }))
-            .filter((semester) => semester.subjects.length > 0)
-            .sort((a, b) => compareSemesterLabels(a.semester, b.semester));
-
-          return { ...branch, semesters };
-        })
-        .filter((branch) => branch.semesters.length > 0),
-    [directory.branches, activeBranch, normalizedQuery]
+      directory.branches.map((branch) => ({
+        branch,
+        branchText: branch.branch.toLowerCase(),
+        semesters: branch.semesters.map((semester) => ({
+          semester,
+          semesterText:
+            `semester ${semester.semester} s${semester.semester}`.toLowerCase(),
+          subjects: semester.subjects.map((subject) => ({
+            subject,
+            subjectText: `${subject.label} ${subject.slug}`.toLowerCase(),
+          })),
+        })),
+      })),
+    [directory.branches]
   );
 
+  const visibleBranches = useMemo(() => {
+    const q = normalizedQuery;
+    const visible = [];
+    for (const { branch, branchText, semesters } of indexedBranches) {
+      if (activeBranch !== "all" && branch.branch !== activeBranch) continue;
+      const branchMatches = !q || branchText.includes(q);
+      const visibleSemesters = [];
+      for (const { semester, semesterText, subjects } of semesters) {
+        const semesterMatches = !q || semesterText.includes(q);
+        const visibleSubjects =
+          branchMatches || semesterMatches
+            ? semester.subjects
+            : subjects
+                .filter((item) => item.subjectText.includes(q))
+                .map((item) => item.subject);
+        if (visibleSubjects.length === 0) continue;
+        visibleSemesters.push({ ...semester, subjects: visibleSubjects });
+      }
+      if (visibleSemesters.length === 0) continue;
+      visibleSemesters.sort((a, b) =>
+        compareSemesterLabels(a.semester, b.semester)
+      );
+      visible.push({ ...branch, semesters: visibleSemesters });
+    }
+    return visible;
+  }, [indexedBranches, activeBranch, normalizedQuery]);
+
   const hasResults = visibleBranches.length > 0;
+
+  const handleQueryChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      setQuery(event.target.value);
+    },
+    []
+  );
+  const clearQuery = useCallback(() => setQuery(""), []);
+  const selectAllBranches = useCallback(() => setActiveBranch("all"), []);
+  const toggleBranch = useCallback((branch: string) => {
+    setActiveBranch((current) => (current === branch ? "all" : branch));
+  }, []);
 
   return (
     <>
       <div className="frame-line-bottom mb-8 flex flex-col gap-3 pb-6">
         <SearchInput
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={handleQueryChange}
           placeholder="Search subjects, branches, or semesters…"
           aria-label="Search subjects by name, branch, or semester"
         />
@@ -94,7 +103,7 @@ export function SubjectsDirectoryClient({
           <div className="scrollbar-hide -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             <FilterChip
               active={activeBranch === "all"}
-              onClick={() => setActiveBranch("all")}
+              onClick={selectAllBranches}
             >
               <Layers className="size-3" aria-hidden="true" />
               All branches
@@ -103,9 +112,7 @@ export function SubjectsDirectoryClient({
               <FilterChip
                 key={branch}
                 active={activeBranch === branch}
-                onClick={() =>
-                  setActiveBranch(activeBranch === branch ? "all" : branch)
-                }
+                onClick={() => toggleBranch(branch)}
               >
                 {branch}
               </FilterChip>
@@ -230,7 +237,7 @@ export function SubjectsDirectoryClient({
           action={
             <div className="flex flex-wrap items-center justify-center gap-2">
               {normalizedQuery ? (
-                <Button type="button" size="sm" onClick={() => setQuery("")}>
+                <Button type="button" size="sm" onClick={clearQuery}>
                   Clear search
                 </Button>
               ) : null}
@@ -239,7 +246,7 @@ export function SubjectsDirectoryClient({
                   type="button"
                   size="sm"
                   variant={normalizedQuery ? "outline" : "default"}
-                  onClick={() => setActiveBranch("all")}
+                  onClick={selectAllBranches}
                 >
                   Show all branches
                 </Button>

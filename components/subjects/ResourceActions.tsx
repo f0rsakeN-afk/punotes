@@ -1,15 +1,23 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useState } from "react";
+import dynamic from "next/dynamic";
 import { Download, Eye } from "lucide-react";
 
-import { AuthGateDialog } from "@/components/common/AuthGateDialog";
 import { PDFViewerDialog } from "@/components/common/PDFViewerDialog";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/shared/AuthProvider";
 import { CopyLinkButton, ShareButton } from "@/components/shared/ResourceButtons";
 import { getDownloadUrl } from "@/utils/googleDrive";
 import { trackUsageEvent, type UsageTracking } from "@/lib/usageClient";
+
+const AuthGateDialog = dynamic(
+  () =>
+    import("@/components/common/AuthGateDialog").then(
+      (mod) => mod.AuthGateDialog
+    ),
+  { ssr: false, loading: () => null }
+);
 
 function ViewButtonFallback() {
   return (
@@ -82,6 +90,12 @@ export function NoteResourceActions({
 }) {
   const { user, isLoading: authLoading } = useAuth();
   const [authGateOpen, setAuthGateOpen] = useState(false);
+  const [authGateMounted, setAuthGateMounted] = useState(false);
+
+  const openAuthGate = useCallback(() => {
+    setAuthGateMounted(true);
+    setAuthGateOpen(true);
+  }, []);
 
   if (authLoading) {
     return (
@@ -95,16 +109,18 @@ export function NoteResourceActions({
   if (!user) {
     return (
       <>
-        <AuthGateDialog
-          open={authGateOpen}
-          onOpenChange={setAuthGateOpen}
-          resourceLabel="notes"
-        />
+        {authGateMounted ? (
+          <AuthGateDialog
+            open={authGateOpen}
+            onOpenChange={setAuthGateOpen}
+            resourceLabel="notes"
+          />
+        ) : null}
         <Button
           type="button"
           size="sm"
           className="h-9 gap-1.5 sm:h-8"
-          onClick={() => setAuthGateOpen(true)}
+          onClick={openAuthGate}
         >
           <Eye className="size-3.5" aria-hidden="true" />
           View
@@ -114,7 +130,7 @@ export function NoteResourceActions({
           variant="outline"
           size="sm"
           className="h-9 gap-1.5 sm:h-8"
-          onClick={() => setAuthGateOpen(true)}
+          onClick={openAuthGate}
         >
           <Download className="size-3.5" aria-hidden="true" />
           Download

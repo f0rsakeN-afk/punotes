@@ -1,36 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { applyThemePreference, persistThemeMode } from "@/lib/theme";
 import { openSearchDialog } from "@/lib/searchEvents";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { showSuccessToast } from "@/lib/toastClient";
 
-function notifySuccess(
-  message: ReactElement | string,
-  options?: { duration?: number }
-) {
-  void import("react-hot-toast")
-    .then(({ toast }) => toast.success(message, options))
-    .catch(() => {});
-}
-
-const shortcuts: Array<{ keys: string; label: string }> = [
-  { keys: "⌘/Ctrl K", label: "Open search" },
-  { keys: "/", label: "Open search" },
-  { keys: "d", label: "Toggle dark mode" },
-  { keys: "f", label: "Go to favorites" },
-  { keys: "s", label: "Go to share" },
-  { keys: "g h", label: "Go home" },
-  { keys: "?", label: "Show shortcuts" },
-];
+const KeyboardShortcutsHelp = dynamic(
+  () =>
+    import("./KeyboardShortcutsHelp").then((mod) => mod.KeyboardShortcutsHelp),
+  { ssr: false, loading: () => null }
+);
 
 function isEditableTarget(target: EventTarget | null) {
   if (target instanceof HTMLInputElement) return true;
@@ -51,8 +33,13 @@ export function KeyboardShortcuts() {
   const router = useRouter();
   const { resolvedTheme, setTheme } = useTheme();
   const [helpOpen, setHelpOpen] = useState(false);
+  const [helpMounted, setHelpMounted] = useState(false);
   const pendingGRef = useRef(false);
   const gTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleHelpOpenChange = useCallback((open: boolean) => {
+    setHelpOpen(open);
+  }, []);
 
   useEffect(() => {
     const clearPendingG = () => {
@@ -87,7 +74,7 @@ export function KeyboardShortcuts() {
         const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
         applyThemePreference(setTheme, nextTheme);
         persistThemeMode(nextTheme);
-        notifySuccess(
+        showSuccessToast(
           `${nextTheme.charAt(0).toUpperCase() + nextTheme.slice(1)} mode`
         );
         return;
@@ -125,6 +112,7 @@ export function KeyboardShortcuts() {
 
       if (e.key === "?") {
         e.preventDefault();
+        setHelpMounted(true);
         setHelpOpen(true);
       }
     };
@@ -136,28 +124,12 @@ export function KeyboardShortcuts() {
     };
   }, [router, resolvedTheme, setTheme]);
 
+  if (!helpMounted) return null;
+
   return (
-    <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Keyboard shortcuts</DialogTitle>
-          <DialogDescription>
-            Move around PuNotes without leaving the keyboard.
-          </DialogDescription>
-        </DialogHeader>
-        <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2.5 text-sm">
-          {shortcuts.map((shortcut) => (
-            <div key={shortcut.keys} className="contents">
-              <dt>
-                <kbd className="inline-flex h-6 min-w-7 items-center justify-center rounded-md border border-border bg-muted/70 px-2 font-mono text-[11px] leading-none text-foreground">
-                  {shortcut.keys}
-                </kbd>
-              </dt>
-              <dd className="text-muted-foreground">{shortcut.label}</dd>
-            </div>
-          ))}
-        </dl>
-      </DialogContent>
-    </Dialog>
+    <KeyboardShortcutsHelp
+      open={helpOpen}
+      onOpenChange={handleHelpOpenChange}
+    />
   );
 }

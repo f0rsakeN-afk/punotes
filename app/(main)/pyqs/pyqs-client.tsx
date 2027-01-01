@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useCallback, useDeferredValue, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { FileSearch, ScrollText, Eye } from "lucide-react";
@@ -65,13 +65,41 @@ export function SearchPYQClient({
   isLoading?: boolean;
 }) {
   const [query, setQuery] = useState("");
+  const deferredQuery = useDeferredValue(query);
   const [focusHighlightId, setFocusHighlightId] = useState<string | null>(null);
 
-  const filtered = initialData.filter((el) =>
-    `${toOrdinalWord(Number(el.semester))} ${el.semester} ${el.branch} ${formatFileSize(el.fileSize)} ${el.year}`
-      .toLowerCase()
-      .includes(query.toLowerCase())
+  const searchIndex = useMemo(
+    () =>
+      initialData.map((el) => ({
+        el,
+        searchText:
+          `${toOrdinalWord(Number(el.semester))} ${el.semester} ${el.branch} ${formatFileSize(el.fileSize)} ${el.year}`.toLowerCase(),
+        tracking: {
+          resourceType: "PYQ" as const,
+          resourceId: el.id,
+        },
+      })),
+    [initialData]
   );
+
+  const normalizedQuery = deferredQuery.trim().toLowerCase();
+  const filtered = useMemo(
+    () =>
+      normalizedQuery
+        ? searchIndex.filter((item) =>
+            item.searchText.includes(normalizedQuery)
+          )
+        : searchIndex,
+    [searchIndex, normalizedQuery]
+  );
+
+  const handleQueryChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>) => {
+      setQuery(event.target.value);
+    },
+    []
+  );
+  const clearQuery = useCallback(() => setQuery(""), []);
 
   return (
     <>
@@ -81,7 +109,7 @@ export function SearchPYQClient({
       <div className="frame-line-bottom mb-8 pb-6">
         <SearchInput
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={handleQueryChange}
           placeholder="Search by year, semester, branch…"
           aria-label="Search past questions by year, semester or branch"
         />
@@ -105,7 +133,7 @@ export function SearchPYQClient({
           action={
             <div className="flex flex-wrap items-center justify-center gap-2">
               {query ? (
-                <Button type="button" size="sm" onClick={() => setQuery("")}>
+                <Button type="button" size="sm" onClick={clearQuery}>
                   Clear search
                 </Button>
               ) : null}
@@ -123,11 +151,7 @@ export function SearchPYQClient({
         />
       ) : (
         <ResourceGrid>
-          {filtered.map((el) => {
-            const tracking = {
-              resourceType: "PYQ" as const,
-              resourceId: el.id,
-            };
+          {filtered.map(({ el, tracking }) => {
             return (
             <ResourceCard
               key={el.id}

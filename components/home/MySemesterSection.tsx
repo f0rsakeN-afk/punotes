@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useState, useTransition } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { toast } from "react-hot-toast";
 import {
   ArrowUpRightIcon,
   BookOpenIcon,
@@ -15,18 +15,7 @@ import {
 import { useAuth } from "@/components/shared/AuthProvider";
 import { shellButtonClass } from "@/components/shared/shellStyles";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  ACADEMIC_BRANCHES,
-  ACADEMIC_SEMESTERS,
   normalizeStudyPreference,
   notesHrefForPreference,
   requestHrefForPreference,
@@ -35,6 +24,24 @@ import {
 import { apiFetch } from "@/lib/apiClient";
 import type { MySemesterOverview } from "@/lib/resourceRequests";
 import { preferencesSchema } from "@/schema/preferencesSchema";
+import { showSuccessToast } from "@/lib/toastClient";
+
+const SemesterSelectors = dynamic(
+  () => import("./SemesterSelectors").then((mod) => mod.SemesterSelectors),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="grid gap-4 sm:grid-cols-2" aria-hidden="true">
+        {[0, 1].map((key) => (
+          <div key={key} className="space-y-1.5">
+            <div className="h-4 w-20 animate-pulse rounded bg-muted" />
+            <div className="h-11 w-full animate-pulse rounded-lg bg-muted sm:h-10" />
+          </div>
+        ))}
+      </div>
+    ),
+  }
+);
 
 interface MySemesterSectionProps {
   signedIn: boolean;
@@ -84,65 +91,82 @@ export function MySemesterSection({
     setFieldErrors({});
   }, []);
 
-  const handleSave = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const parsed = preferencesSchema.safeParse({ branch, semester });
-    if (!parsed.success) {
-      const nextErrors: { branch?: string; semester?: string } = {};
-      for (const issue of parsed.error.issues) {
-        const field = issue.path[0];
-        if (field === "branch" && !nextErrors.branch) {
-          nextErrors.branch = issue.message;
-        }
-        if (field === "semester" && !nextErrors.semester) {
-          nextErrors.semester = issue.message;
-        }
-      }
-      setFieldErrors(nextErrors);
-      setError(
-        nextErrors.branch ||
-          nextErrors.semester ||
-          parsed.error.issues[0]?.message ||
-          "Select a branch and semester"
-      );
-      return;
-    }
+  const handleBranchChange = useCallback((value: string) => {
+    setBranch(value);
+    setFieldErrors((prev) =>
+      prev.branch ? { ...prev, branch: undefined } : prev
+    );
+  }, []);
 
-    setFieldErrors({});
-    setSaving(true);
-    setError(null);
-    try {
-      const result = await apiFetch<{ preferences: StudyPreference }>(
-        "/api/me/preferences",
-        {
-          method: "PATCH",
-          json: parsed.data,
+  const handleSemesterChange = useCallback((value: string) => {
+    setSemester(value);
+    setFieldErrors((prev) =>
+      prev.semester ? { ...prev, semester: undefined } : prev
+    );
+  }, []);
+
+  const handleSave = useCallback(
+    async (event: React.FormEvent) => {
+      event.preventDefault();
+      const parsed = preferencesSchema.safeParse({ branch, semester });
+      if (!parsed.success) {
+        const nextErrors: { branch?: string; semester?: string } = {};
+        for (const issue of parsed.error.issues) {
+          const field = issue.path[0];
+          if (field === "branch" && !nextErrors.branch) {
+            nextErrors.branch = issue.message;
+          }
+          if (field === "semester" && !nextErrors.semester) {
+            nextErrors.semester = issue.message;
+          }
         }
-      );
-      const saved = normalizeStudyPreference(
-        result.preferences?.branch,
-        result.preferences?.semester
-      );
-      if (!saved) {
-        throw new Error("Could not save your semester. Please try again.");
+        setFieldErrors(nextErrors);
+        setError(
+          nextErrors.branch ||
+            nextErrors.semester ||
+            parsed.error.issues[0]?.message ||
+            "Select a branch and semester"
+        );
+        return;
       }
-      setSavedPreference(saved);
-      updatePreferences(saved);
-      setEditing(false);
-      toast.success("Semester saved");
-      startRefresh(() => {
-        router.refresh();
-      });
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Could not save your semester. Please try again."
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+
+      setFieldErrors({});
+      setSaving(true);
+      setError(null);
+      try {
+        const result = await apiFetch<{ preferences: StudyPreference }>(
+          "/api/me/preferences",
+          {
+            method: "PATCH",
+            json: parsed.data,
+          }
+        );
+        const saved = normalizeStudyPreference(
+          result.preferences?.branch,
+          result.preferences?.semester
+        );
+        if (!saved) {
+          throw new Error("Could not save your semester. Please try again.");
+        }
+        setSavedPreference(saved);
+        updatePreferences(saved);
+        setEditing(false);
+        showSuccessToast("Semester saved");
+        startRefresh(() => {
+          router.refresh();
+        });
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Could not save your semester. Please try again."
+        );
+      } finally {
+        setSaving(false);
+      }
+    },
+    [branch, semester, updatePreferences, router]
+  );
 
   if (!signedIn) {
     return (
@@ -225,100 +249,15 @@ export function MySemesterSection({
             </div>
 
             <form onSubmit={handleSave} className="mt-5 space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="my-semester-branch">
-                    Branch <span className="text-destructive" aria-hidden="true">*</span>
-                  </Label>
-                  <Select
-                    value={branch || undefined}
-                    onValueChange={(value) => {
-                      setBranch(value);
-                      setFieldErrors((prev) =>
-                        prev.branch ? { ...prev, branch: undefined } : prev
-                      );
-                    }}
-                    disabled={saving}
-                  >
-                    <SelectTrigger
-                      id="my-semester-branch"
-                      className="h-11 w-full sm:h-10"
-                      aria-required="true"
-                      aria-invalid={!!fieldErrors.branch}
-                      aria-describedby={
-                        fieldErrors.branch ? "my-semester-branch-error" : undefined
-                      }
-                    >
-                      <SelectValue placeholder="Select branch" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {ACADEMIC_BRANCHES.map((item) => (
-                          <SelectItem key={item} value={item}>
-                            {item}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                  {fieldErrors.branch ? (
-                    <p
-                      id="my-semester-branch-error"
-                      role="alert"
-                      className="text-sm text-destructive"
-                    >
-                      {fieldErrors.branch}
-                    </p>
-                  ) : null}
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="my-semester-semester">
-                    Semester <span className="text-destructive" aria-hidden="true">*</span>
-                  </Label>
-                  <Select
-                    value={semester || undefined}
-                    onValueChange={(value) => {
-                      setSemester(value);
-                      setFieldErrors((prev) =>
-                        prev.semester ? { ...prev, semester: undefined } : prev
-                      );
-                    }}
-                    disabled={saving}
-                  >
-                    <SelectTrigger
-                      id="my-semester-semester"
-                      className="h-11 w-full sm:h-10"
-                      aria-required="true"
-                      aria-invalid={!!fieldErrors.semester}
-                      aria-describedby={
-                        fieldErrors.semester
-                          ? "my-semester-semester-error"
-                          : undefined
-                      }
-                    >
-                      <SelectValue placeholder="Select semester" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {ACADEMIC_SEMESTERS.map((item) => (
-                          <SelectItem key={item} value={item}>
-                            Semester {item}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                  {fieldErrors.semester ? (
-                    <p
-                      id="my-semester-semester-error"
-                      role="alert"
-                      className="text-sm text-destructive"
-                    >
-                      {fieldErrors.semester}
-                    </p>
-                  ) : null}
-                </div>
-              </div>
+              <SemesterSelectors
+                branch={branch}
+                semester={semester}
+                saving={saving}
+                branchError={fieldErrors.branch}
+                semesterError={fieldErrors.semester}
+                onBranchChange={handleBranchChange}
+                onSemesterChange={handleSemesterChange}
+              />
 
               {error ? (
                 <p role="alert" className="text-sm text-destructive">

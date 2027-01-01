@@ -1,4 +1,4 @@
-import { StackClientApp } from "@stackframe/stack";
+import { StackClientApp } from "../node_modules/@stackframe/stack/dist/esm/lib/stack-app/apps/interfaces/client-app.js";
 
 export const stackClientApp = new StackClientApp({
   tokenStore: "nextjs-cookie",
